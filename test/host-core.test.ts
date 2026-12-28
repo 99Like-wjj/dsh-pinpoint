@@ -575,7 +575,10 @@ test("MessageBuilder: formats page, region, text, Adjust, artifact and reply fie
     },
     {
       id: "img-1", surfaceKind: "image-region", kind: "region", surfaceKey: "s-1:tab-1:res://assets/pic.png",
-      artifact: { kind: "image", filePath: "assets/pic.png", imageRect: { x: 10, y: 20, width: 30, height: 40 }, naturalWidth: 800, naturalHeight: 600 },
+      artifact: {
+        kind: "image", filePath: "assets/pic.png", imageRect: { x: 10, y: 20, width: 30, height: 40 }, naturalWidth: 800, naturalHeight: 600,
+        strokes: [{ points: [{ x: 10, y: 20 }, { x: 40, y: 60 }], color: "#ef4444", width: 3 }],
+      },
       areaRect: { x: 10, y: 20, width: 30, height: 40 }, comment: "Crop white border",
     },
     {
@@ -631,6 +634,9 @@ test("MessageBuilder: formats page, region, text, Adjust, artifact and reply fie
   assert.ok(text.includes('  Range: "Sheet1!B2:D7"'));
   assert.ok(text.includes("  Image rectangle: x=10, y=20, width=30, height=40"));
   assert.ok(text.includes("  Natural dimensions: 800×600"));
+  assert.ok(text.includes("  Strokes: 1"));
+  assert.ok(text.includes("    Coordinates are in image natural pixels."));
+  assert.ok(text.includes("    - Stroke 1: 2 points, color=#ef4444, width=3: (10,20) (40,60)"));
   assert.ok(text.includes("Reply anchor:"));
   assert.ok(text.includes('  Message id: "m-9"'));
   assert.ok(text.includes("  Block index: 2"));
@@ -664,6 +670,31 @@ test("MessageBuilder: formats page, region, text, Adjust, artifact and reply fie
   assert.ok(!serializedSource.includes("htmlSnippet"));
   assert.ok(!serializedSource.includes("hello</div>"));
   assert.ok(!serializedSource.includes("tmp"));
+});
+
+test("MessageBuilder: image stroke paths are included with bounded strokes and points", async () => {
+  const strokes = Array.from({ length: 25 }, (_, i) => ({
+    points: Array.from({ length: 20 }, (_, j) => ({ x: i, y: j })),
+    color: "#ef4444", width: 3,
+  }));
+  const batch = makeBatch([{
+    id: "img-big", surfaceKind: "image-region", kind: "region", surfaceKey: "s-1:tab-1:res://big.png",
+    artifact: {
+      kind: "image", filePath: "big.png", imageRect: { x: 0, y: 0, width: 10, height: 10 },
+      naturalWidth: 100, naturalHeight: 100, strokes,
+    },
+    comment: "Trace the path",
+  }]);
+  const result = await buildAnnotationMessage({ shotStore: null, attachments: null, llm: null, sites: [], now: () => 1 }, batch, ALWAYS_SETTINGS);
+  const text = textOf(result);
+  assert.ok(text.includes("  Strokes: 25"));
+  assert.ok(text.includes("    Coordinates are in image natural pixels."));
+  assert.ok(text.includes("    - Stroke 1: 20 points, color=#ef4444, width=3: (0,0)"));
+  assert.ok(text.includes("    - (+5 more strokes omitted)"));
+  assert.ok(text.includes("(points omitted)"));
+  const strokeText = text.slice(text.indexOf("  Strokes:"));
+  const tuples = strokeText.match(/\(\d+(?:\.\d+)?,\d+(?:\.\d+)?\)/g) ?? [];
+  assert.equal(tuples.length, 200);
 });
 
 test("MessageBuilder: escapes untrusted strings and injection attempts", async () => {

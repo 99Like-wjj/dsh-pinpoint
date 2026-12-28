@@ -654,6 +654,32 @@ function fmtNum(value, fallback = 0) {
 function rectText(rect) {
   return `x=${fmtNum(rect.x)}, y=${fmtNum(rect.y)}, width=${fmtNum(rect.width)}, height=${fmtNum(rect.height)}`;
 }
+var MAX_STROKES_IN_CONTEXT = 20;
+var MAX_STROKE_POINTS_IN_CONTEXT = 200;
+function appendImageStrokes(lines, strokes) {
+  if (strokes.length === 0) return;
+  lines.push(`  Strokes: ${strokes.length}`);
+  lines.push("    Coordinates are in image natural pixels.");
+  let remaining = MAX_STROKE_POINTS_IN_CONTEXT;
+  const shown = strokes.slice(0, MAX_STROKES_IN_CONTEXT);
+  for (let i = 0; i < shown.length; i++) {
+    const stroke = shown[i];
+    const total = stroke.points.length;
+    const take = Math.min(total, Math.max(0, remaining));
+    remaining -= take;
+    const meta3 = [`${total} points`];
+    if (stroke.color) meta3.push(`color=${safeToken(stroke.color, 32)}`);
+    if (stroke.width !== void 0) meta3.push(`width=${fmtNum(stroke.width)}`);
+    if (take === 0) {
+      lines.push(`    - Stroke ${i + 1}: ${meta3.join(", ")}: (points omitted)`);
+      continue;
+    }
+    const points = stroke.points.slice(0, take).map((point) => `(${fmtNum(point.x)},${fmtNum(point.y)})`).join(" ");
+    const more = take < total ? ` \u2026(+${total - take} more)` : "";
+    lines.push(`    - Stroke ${i + 1}: ${meta3.join(", ")}: ${points}${more}`);
+  }
+  if (strokes.length > shown.length) lines.push(`    - (+${strokes.length - shown.length} more strokes omitted)`);
+}
 function surfaceCategory(item) {
   if (item.surfaceKind === "reply-text") return "reply";
   if (item.surfaceKind.startsWith("browser-")) return "page";
@@ -686,6 +712,7 @@ function appendArtifact(lines, item) {
   if (artifact.naturalWidth !== void 0 || artifact.naturalHeight !== void 0) {
     lines.push(`  Natural dimensions: ${fmtNum(artifact.naturalWidth ?? 0)}\xD7${fmtNum(artifact.naturalHeight ?? 0)}`);
   }
+  if (artifact.strokes?.length) appendImageStrokes(lines, artifact.strokes);
 }
 function appendReplyAnchor(lines, item) {
   const reply = item.replyText;

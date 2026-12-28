@@ -1,5 +1,6 @@
 import type { Rect } from "../../shared/protocol";
 import { normalizeSheetRange, splitSheetRange } from "../../shared/artifacts";
+import { intersectRect } from "../geometry";
 import type { SidebarRightLike } from "../types";
 import type {
   ArtifactDiscovery, ArtifactInfo, ArtifactKind, ArtifactReadResult, ExcelSelectionData, HtmlPreviewInfo, PdfSelectionData, UnsupportedPreview,
@@ -215,6 +216,28 @@ export function discoverArtifact(sidebarRight: SidebarRightLike | undefined, ses
 export function rectOfElement(el: Element): Rect {
   const r = el.getBoundingClientRect();
   return { x: r.left, y: r.top, width: r.width, height: r.height };
+}
+
+/** Intersect an element's rect with the viewport and every scroll/clipping ancestor. */
+export function visibleRectOf(el: Element, viewport: Rect): Rect | null {
+  let rect = intersectRect(rectOfElement(el), viewport);
+  let cur = el.parentElement;
+  while (rect && cur && cur !== document.documentElement && cur !== document.body) {
+    const style = getComputedStyle(cur);
+    const clipX = /(auto|scroll|hidden|clip)/.test(style.overflowX || style.overflow);
+    const clipY = /(auto|scroll|hidden|clip)/.test(style.overflowY || style.overflow);
+    if (clipX || clipY) {
+      const box = cur.getBoundingClientRect();
+      rect = intersectRect(rect, {
+        x: box.left + cur.clientLeft,
+        y: box.top + cur.clientTop,
+        width: cur.clientWidth,
+        height: cur.clientHeight,
+      });
+    }
+    cur = cur.parentElement;
+  }
+  return rect;
 }
 
 export function getArtifactRect(info: ArtifactInfo): Rect {

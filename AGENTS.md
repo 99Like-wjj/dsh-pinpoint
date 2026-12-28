@@ -8,7 +8,7 @@
 - 显示名：`Pinpoint 页面批注`；副标题：`Codex 风格的内置浏览器批注`。
 - 需求基线：[docs/REQUIREMENTS.md](docs/REQUIREMENTS.md)（v0.1.1）；技术设计：[docs/DESIGN.md](docs/DESIGN.md)（v0.1.1）；调研附录：[docs/RESEARCH.md](docs/RESEARCH.md)；用户指南：[docs/USER-GUIDE.md](docs/USER-GUIDE.md)；验证记录：[docs/VERIFICATION.md](docs/VERIFICATION.md)。按 DSH 插件规范，`docs/DETAIL.md` 与 `docs/DETAIL.zh.md` 是只含一张特性图的本地化插件详情页。
 - 需求、范围、平台或排期变化，先更新需求与技术设计，再改实现与测试；不要只改代码让文档过时。
-- 当前交付版本为 `v0.1.1`；实现与 macOS 自测进行中，实际状态与未验证项以 [docs/VERIFICATION.md](docs/VERIFICATION.md) 为准。
+- 当前交付版本为 `v0.1.1`；实现、macOS 自测与 Windows 首轮/修复后复测已落地（Windows 首轮部分可用，PIN-WIN-01/02 修复后在 macOS 与 Windows 隔离实例自动化复测通过；Windows 全量 A1–A24 仍有未验证项），实际状态与未验证项以 [docs/VERIFICATION.md](docs/VERIFICATION.md) 为准。
 
 ## 2. 版本号规则
 
@@ -35,7 +35,7 @@
 - 构建、验证与测试脚本使用纯 Node（如 `node scripts/verify.mjs`），不得依赖 `rm`、`cp`、`chmod`、`ln`、bash 专有语法或 `/bin/sh`；`package.json` 的 scripts 要能在 Windows 与 macOS 运行。
 - 快捷键与输入法：macOS 提示 Cmd，Windows 提示 Ctrl；Enter 保存、Shift+Enter 换行、Esc 取消、Space 临时暂停、Home 复位；中文 IME 组合态 Enter 不可提交。
 - 坐标按 CSS px 统一，覆盖 100%/125%/150% 缩放与多显示器；overlay 与 webview/预览的 bounding rect 对齐，不能把 macOS Retina 的假设写进几何逻辑。
-- Windows 实机验证是发布硬门槛：必须在 Windows 的 DSH 0.4.0-rc.1 Desktop 上安装插件并完成 A1–A24；没有真实运行记录不得写“已兼容”或把验证标成通过。当前开发主机是 macOS，不代表 Windows 已验证。按用户 2026-12-28 指示，本轮先做 macOS 自测；Windows 验证押后并保持未勾选，发布前仍须补齐。
+- Windows 实机验证是发布硬门槛：必须在 Windows 的 DSH 0.4.0-rc.1 Desktop 上安装插件并完成 A1–A24；没有真实运行记录不得写“已兼容”或把验证标成通过。当前开发主机是 macOS，不代表 Windows 已验证。Windows 首轮隔离实机报告由 Windows 端 DSH Agent 完成并经 UU 同步（部分可用）；PIN-WIN-01/02 修复后在 macOS 与 Windows 隔离实例自动化复测通过，但 Windows 全量 A1–A24 的其余未验证项仍须补齐，发布前保持未勾选。
 
 ## 5. 技术架构约束
 

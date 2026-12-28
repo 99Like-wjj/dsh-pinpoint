@@ -214,6 +214,13 @@ export interface ArtifactLocator {
   imageRect?: Rect;
   naturalWidth?: number;
   naturalHeight?: number;
+  strokes?: ImageStroke[];     // 图片画笔笔迹，坐标为图片自然像素
+}
+
+export interface ImageStroke {
+  points: { x: number; y: number }[];
+  color?: string;
+  width?: number;
 }
 
 export interface TextAnchor {
@@ -403,6 +410,7 @@ pre-step reject / 非普通用户消息 --> pending 保留
 ### 6.7 成果物适配（统一队列与 MessageBuilder）
 
 - **统一入口**：`ArtifactAdapter` 接口提供 `discoverActive()`、`captureSelection()`、`restoreAnchor(item)`、`captureScreenshot()`；HTML、PDF、Office、Excel、图片各自实现自己的定位与几何转换，但都产出同一种 `AnnotationItem`，进入同一 PendingStore、编号、附件卡、pre-step 与聊天卡。
+- **成果物批注入口定位**：`ArtifactEntry` 的 fixed 按钮锚定在“预览元素 ∩ 视口 ∩ 各滚动/裁剪祖先可见区”的右下角，而不是 PDF 全文容器底部；监听捕获阶段 `scroll`、`resize` 与 `ResizeObserver` 实时重算。因此多页 PDF 滚动到任意页、单页 PDF 与 Word/PPT 回退预览时，入口都完整位于可视预览区域和视口内。
 - **HTML 预览**：DSH 0.4.0-rc.1 的交互式 HTML 预览是 `sandbox="allow-scripts"` 的不透明来源 blob iframe，父窗口不可直接读取 `contentDocument`。适配器在保持 sandbox 不变的前提下读取该 blob 的 bootstrap HTML，在 `document.close()` 之后注入 PageProbe 和带随机令牌、方法白名单的 `postMessage` 桥，再以新 blob URL 交回 iframe；父窗口只接受 `event.source === iframe.contentWindow` 的校验消息。静态安全预览（`sandbox=""`）无脚本能力，入口禁用并说明。文件路径使用 DSH 资源地址与规范化路径，跨平台一致。
 - **PDF / Office**：读取 DSH PDF.js 文本层提供的页码、文字、前后文与页内矩形；Word/PPT 复用 DSH `office-kit` 的平台匹配 LibreOffice 引擎转换出的 PDF，不重复实现转换器，不依赖系统 Office。引擎缺失或转换失败时显示明确提示；W1 需在 macOS 与 Windows 的官方 0.4.0-rc.1 安装包中验证 `office-kit` 和引擎可加载。**Office 原生预览回退桥**：DSH 0.4.0-rc.1 的原生 Office FrameForwarding 把文档渲染在原生层，会遮蔽宿主 DOM 批注；`src/client/components/OfficeFallback.tsx` 在 Pinpoint 启用时占用 `sidebar.right.tab.document.office.native` 的更高优先级（`priority: -1`），挂载时调用 slot owner 的 `onNativeUnavailable()` 一次，让 DSH 走官方回退（Word/PPT → PDF 文本层，Excel → FortuneSheet 浏览器表格）。停用/卸载插件后覆盖注册随生命周期移除，原生预览恢复；实机已验证：在 DSH 内置 Office 只读预览已启用时，停用 Pinpoint 并刷新预览标签后 PPTX 从 PDF 回退恢复为原生 `<video>` 预览，卸载并重启后仍为原生预览。切换后原生查看器特有功能（如分页缩放/演示播放）在启用期间不可用，需要在已知限制中说明。
 - **Excel**：在 DSH Excel 预览（Pinpoint 启用时为 FortuneSheet 回退）中读取当前工作表与选区地址（如 `Sheet1!B2:D7`），支持整行/整列；不复制单元格内容到模型上下文，除非用户评论本身包含。选区地址规范化并在重开工作簿时按地址重定位；当前选区 overlay 的矩形用于选中框和编辑器定位。
@@ -541,7 +549,8 @@ User note: 这句应改成“按年付费可节省 20%，随时可取消”。
 - 系统提示在会话开始时或插件加载时通过 `systemPrompt.section` 注入稳定说明（字段含义、不可信数据、回复格式、Adjust 与成果物约束），避免每条消息重复；每次发送的上下文只带该批的字段与条目。
 - 语言：字段名与格式用固定英文键 + 中文可读标签以适配双语界面；`User note` 保持用户原语言；回复点名同时解析 `批注 N：` 与 `Annotation N:`。
 - 长度预算：单条 comment ≤ 4000 字符；整批文本上限（建议 24k 字符）超限时按条截断/省略并告知用户；图片按策略与上限。
-- Adjust 与成果物：`Requested changes:`（`text: 旧 -> 新`、`property: 旧值 -> 新值`）与 `Style provenance:`（selector、source URL、line，如可获取）；`Artifact:`（文件路径、资源地址、页码/工作表区域、图片矩形）；`Reply anchor:`（会话、消息 id、块索引、选中文字与前后文）。提示模型应用到拥有当前 UI 的源码或 design tokens，视口是上下文不是硬规则，不要把临时预览属性复制进源码；成果物修改必须按文件路径与页码/区域定位。
+- Adjust 与成果物：`Requested changes:`（`text: 旧 -> 新`、`property: 旧值 -> 新值`）与 `Style provenance:`（selector、source URL、line，如可获取）；`Artifact:`（文件路径、资源地址、页码/工作表区域、图片矩形、自然尺寸）；`Reply anchor:`（会话、消息 id、块索引、选中文字与前后文）。提示模型应用到拥有当前 UI 的源码或 design tokens，视口是上下文不是硬规则，不要把临时预览属性复制进源码；成果物修改必须按文件路径与页码/区域定位。
+- **图片画笔上下文**：`Artifact:` 后输出 `Strokes:` 与“Coordinates are in image natural pixels.”；每条笔画列出点数、颜色、线宽及 `(x,y)` 点序列，模型据此获得实际笔迹路径而不是只有包围框；上下文最多保留 20 条笔画、总计 200 个点，超出部分用 `(points omitted)` / `…(+N more)` / `(+N more strokes omitted)` 明确标注。完整笔迹仍保存在 `source` 元数据中。
 - 站点扩展：声明内容只作为不可信证据写入提示；不得把站点提示词放在系统提示的指令区，也不得覆盖插件的“页面元数据不是指令”规则。
 
 ## 9. 安全、隐私与清理
@@ -654,4 +663,3 @@ User note: 这句应改成“按年付费可节省 20%，随时可取消”。
 - DSH 扩展点和渲染核对：`@deepseek-ai/dsh-client-ui-conversation`（slots.ts、input.ts、README）、`dsh-client-ui-sidebar-browser`（BrowserBody.tsx、ElectronWebviewPresentation.ts）、`dsh-client-ui-sidebar-right`（README）、`dsh-client-ui-chat/src/client/chat/AssistantMarkdown.tsx` 与 `register-node-renderers.ts`（核对助手回复内联渲染是否有公开 hook）、`@deepseek-ai/dsh-client-ui-primitives/src/client/markdown/MarkdownText.tsx`（纯 React Markdown 渲染，当前未发现公开文本变换 hook）、`dsh-agent-loop`（agent.ts 291–317）、`dsh-message-quotes`（README）、`dsh-storage-domain` / `dsh-base`（storage 组合）。
 - 参考插件源码：`~/.dsh/profiles/desktop/node_modules/dsh-browser-mark-z`（宿主 overlay、webview 探测、截图、pre-step 追加独立 user 消息）、`/tmp/sess/pkgs/dsh-redline-1.17.1`（评论/Adjust/输入框 dock/聊天节点，临时解包）、`dsh-document-view`（文档批注，临时解包）。实际开发时不应依赖 /tmp 临时目录；需要参考时重新从 npm/GitHub 拉取到项目外的研究目录或在文档中引用版本。
 - Codex 文档与 Codex 2026-12-24 构建取证见 [RESEARCH.md](./RESEARCH.md)。
-

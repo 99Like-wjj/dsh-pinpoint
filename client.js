@@ -1479,6 +1479,15 @@ function clampFloatingPosition(pos, size, viewport, margin = 8) {
     y: clampNumber(pos.y, margin, maxY)
   };
 }
+function placeArtifactEntry(visibleFrame, viewport, margin = 12, edge = 8) {
+  const clamped = intersectRect(visibleFrame, { x: 0, y: 0, width: viewport.width, height: viewport.height }) ?? visibleFrame;
+  const right = viewport.width - (clamped.x + clamped.width) + margin;
+  const bottom = viewport.height - (clamped.y + clamped.height) + margin;
+  return {
+    right: Math.round(clampNumber(right, edge, Math.max(edge, viewport.width - edge))),
+    bottom: Math.round(clampNumber(bottom, edge, Math.max(edge, viewport.height - edge)))
+  };
+}
 function placeAnchoredCard(target, card, viewport, gap = 10, margin = 10) {
   let x;
   let y;
@@ -2868,6 +2877,26 @@ function discoverArtifact(sidebarRight, sessionId) {
 function rectOfElement(el) {
   const r = el.getBoundingClientRect();
   return { x: r.left, y: r.top, width: r.width, height: r.height };
+}
+function visibleRectOf(el, viewport) {
+  let rect = intersectRect(rectOfElement(el), viewport);
+  let cur = el.parentElement;
+  while (rect && cur && cur !== document.documentElement && cur !== document.body) {
+    const style = getComputedStyle(cur);
+    const clipX = /(auto|scroll|hidden|clip)/.test(style.overflowX || style.overflow);
+    const clipY = /(auto|scroll|hidden|clip)/.test(style.overflowY || style.overflow);
+    if (clipX || clipY) {
+      const box = cur.getBoundingClientRect();
+      rect = intersectRect(rect, {
+        x: box.left + cur.clientLeft,
+        y: box.top + cur.clientTop,
+        width: cur.clientWidth,
+        height: cur.clientHeight
+      });
+    }
+    cur = cur.parentElement;
+  }
+  return rect;
 }
 function getArtifactRect(info) {
   if (info.kind === "image") {
@@ -7624,7 +7653,55 @@ function Stage({ controller, state, t }) {
     })
   );
 }
+function useVisiblePreviewRect(previewEl, layoutRect) {
+  const [frame, setFrame] = import_react6.default.useState(null);
+  const lx = layoutRect?.x;
+  const ly = layoutRect?.y;
+  const lw = layoutRect?.width;
+  const lh = layoutRect?.height;
+  import_react6.default.useEffect(() => {
+    if (!previewEl) {
+      setFrame(null);
+      return;
+    }
+    let raf = 0;
+    const measure = () => {
+      const next = visibleRectOf(previewEl, { x: 0, y: 0, width: window.innerWidth, height: window.innerHeight });
+      setFrame((prev) => rectsEqual(prev, next) ? prev : next);
+    };
+    const schedule = () => {
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        measure();
+      });
+    };
+    measure();
+    window.addEventListener("resize", schedule);
+    document.addEventListener("scroll", schedule, true);
+    let observer = null;
+    if (typeof ResizeObserver !== "undefined") {
+      observer = new ResizeObserver(schedule);
+      try {
+        observer.observe(previewEl);
+      } catch {
+      }
+    }
+    return () => {
+      window.removeEventListener("resize", schedule);
+      document.removeEventListener("scroll", schedule, true);
+      try {
+        observer?.disconnect();
+      } catch {
+      }
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }, [previewEl, lx, ly, lw, lh]);
+  return frame;
+}
 function ArtifactEntry({ controller, state, t }) {
+  const artifactSurface = state.surface?.kind === "artifact" ? state.surface : null;
+  const visibleFrame = useVisiblePreviewRect(artifactSurface?.info.previewEl ?? null, artifactSurface?.rect ?? null);
   if (state.mode !== "off") return null;
   const unsupported = state.unsupportedPreview;
   if (unsupported && !state.surface) {
@@ -7639,9 +7716,8 @@ function ArtifactEntry({ controller, state, t }) {
   }
   const surface = state.surface;
   if (!surface || surface.kind !== "artifact") return null;
-  const sr = surface.rect;
-  const left = Math.max(8, sr.x + sr.width - 118);
-  const top = Math.max(8, sr.y + sr.height - 44);
+  if (!visibleFrame) return null;
+  const position = placeArtifactEntry(visibleFrame, { width: window.innerWidth, height: window.innerHeight });
   const reason = surface.unavailableReason;
   return import_react6.default.createElement(
     import_react6.default.Fragment,
@@ -7649,12 +7725,12 @@ function ArtifactEntry({ controller, state, t }) {
     !surface.available && reason ? import_react6.default.createElement("div", {
       className: "pin-unsupported-inline",
       role: "status",
-      style: { left: Math.max(8, sr.x + sr.width - 320), top: Math.max(8, sr.y + sr.height - 78) }
+      style: { right: position.right + "px", bottom: position.bottom + 40 + "px" }
     }, t(reason)) : null,
     import_react6.default.createElement("button", {
       type: "button",
       className: "pin-artifact-annotate",
-      style: { left: left + "px", top: top + "px" },
+      style: { right: position.right + "px", bottom: position.bottom + "px" },
       "data-pinpoint-ui": "",
       "aria-pressed": "false",
       disabled: !surface.available,

@@ -2,7 +2,7 @@
 
 **Pinpoint 页面批注** · Codex 风格的内置浏览器批注 —— 为 DeepSeek Harness（DSH）Desktop 的侧栏内置浏览器、成果物预览和旧回复文字提供批注体验：指向元素、框选区域或选择文字，写清修改意图，必要时用 Adjust 临时预览样式，批注随下一条消息交给 Agent，并可在回复中按编号回跳。
 
-> 状态：`v0.1.1` 功能实现与自动化测试已落地，macOS 实机自测记录与未验证项见 [VERIFICATION.md](./docs/VERIFICATION.md)；Windows 实机验证按用户决定暂后。当前仍存在未实机验证的验收项，不宣称全量 DoD 已完成。
+> 状态：`v0.1.1` 功能实现与自动化测试已落地。macOS 实机自测与 Windows 首轮实机报告（部分可用）见 [VERIFICATION.md](./docs/VERIFICATION.md)；Windows 首轮发现的 PIN-WIN-01/02 已在 macOS 与 Windows 隔离实例修复复测通过，Windows 全量验收的其余未验证项尚待补齐，不宣称全量 DoD 已完成。
 
 ## 功能范围
 
@@ -31,7 +31,7 @@ DSH Web 构建明确不支持；Linux 不在本期范围。
 ## 平台
 
 - 目标：DSH `0.4.0-rc.1` Desktop 的 macOS 与 Windows，单一产品、单一代码库、同一功能集与协议。
-- 当前主机：macOS。Windows 实机验证按用户 2026-12-28 的决定先不做，[VERIFICATION.md](./docs/VERIFICATION.md) 会保留未验证标记；在补做 Windows 验收前不能对外宣布双平台验证完成。
+- 当前主机：macOS。Windows 端已由另一台电脑上的 DSH Agent 完成首轮隔离实机测试（2026-12-28，部分可用，报告经 UU 远程同步）；首轮缺陷 PIN-WIN-01/02 修复后已在 macOS 与 Windows 隔离实例自动化复测通过（2026-12-29），但 Windows 全量 A1–A24 的其余未验证项仍在 [VERIFICATION.md](./docs/VERIFICATION.md) 保留标记；在补齐 Windows 验收前不能对外宣布双平台验证完成。
 - DSH Web、跨源 iframe、closed shadow root、Linux 不支持。
 - 项目版本统一三段式：文档与发布标签 `v0.1.1`，`package.json` 为 `0.1.1`。
 
@@ -62,6 +62,6 @@ DSH Web 构建明确不支持；Linux 不在本期范围。
 - [需求设计（PRD）](./docs/REQUIREMENTS.md) — v0.1.1 全量范围、FR-01～FR-21、A1–A24 与 DoD
 - [技术设计](./docs/DESIGN.md) — 架构、DSH 扩展点、统一数据模型、Host/Client 流程、成果物与平台适配
 - [用户指南](./docs/USER-GUIDE.md) — 安装、交互、站点扩展 API、快捷键与排错
-- [验证记录](./docs/VERIFICATION.md) — macOS 自测证据、未验证项与 Windows 押后说明
+- [验证记录](./docs/VERIFICATION.md) — macOS 自测证据、Windows 首轮报告同步、PIN-WIN-01/02 修复复测与未验证项
 - [开发规范](./AGENTS.md) — 版本号、双平台、范围、安全、编码与验收规则
 - [调研附录](./docs/RESEARCH.md) — 历史调研，已被 v0.1.1 文档取代

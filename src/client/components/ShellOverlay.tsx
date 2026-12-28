@@ -9,6 +9,9 @@ import { itemTargetSummary } from "../surface";
 import { ModeBar } from "./ModeBar";
 import { EditorCard } from "./EditorCard";
 import { PinIcon } from "./icons";
+import { placeArtifactEntry, rectsEqual } from "../geometry";
+import { visibleRectOf } from "../artifacts/dom";
+import type { Rect } from "../../shared/protocol";
 
 function unionRects(rects: Array<{ x: number; y: number; width: number; height: number }>): { x: number; y: number; width: number; height: number } | null {
   if (rects.length === 0) return null;
@@ -190,7 +193,50 @@ function Stage({ controller, state, t }: { controller: PinpointController; state
   );
 }
 
+function useVisiblePreviewRect(previewEl: Element | null, layoutRect: Rect | null): Rect | null {
+  const [frame, setFrame] = React.useState<Rect | null>(null);
+  const lx = layoutRect?.x;
+  const ly = layoutRect?.y;
+  const lw = layoutRect?.width;
+  const lh = layoutRect?.height;
+  React.useEffect(() => {
+    if (!previewEl) {
+      setFrame(null);
+      return;
+    }
+    let raf = 0;
+    const measure = (): void => {
+      const next = visibleRectOf(previewEl, { x: 0, y: 0, width: window.innerWidth, height: window.innerHeight });
+      setFrame((prev) => (rectsEqual(prev, next) ? prev : next));
+    };
+    const schedule = (): void => {
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        measure();
+      });
+    };
+    measure();
+    window.addEventListener("resize", schedule);
+    document.addEventListener("scroll", schedule, true);
+    let observer: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== "undefined") {
+      observer = new ResizeObserver(schedule);
+      try { observer.observe(previewEl); } catch { /* noop */ }
+    }
+    return () => {
+      window.removeEventListener("resize", schedule);
+      document.removeEventListener("scroll", schedule, true);
+      try { observer?.disconnect(); } catch { /* noop */ }
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }, [previewEl, lx, ly, lw, lh]);
+  return frame;
+}
+
 function ArtifactEntry({ controller, state, t }: { controller: PinpointController; state: PinpointState; t: Translate }) {
+  const artifactSurface = state.surface?.kind === "artifact" ? state.surface : null;
+  const visibleFrame = useVisiblePreviewRect(artifactSurface?.info.previewEl ?? null, artifactSurface?.rect ?? null);
   if (state.mode !== "off") return null;
   const unsupported = state.unsupportedPreview;
   if (unsupported && !state.surface) {
@@ -205,20 +251,19 @@ function ArtifactEntry({ controller, state, t }: { controller: PinpointControlle
   }
   const surface = state.surface;
   if (!surface || surface.kind !== "artifact") return null;
-  const sr = surface.rect;
-  const left = Math.max(8, sr.x + sr.width - 118);
-  const top = Math.max(8, sr.y + sr.height - 44);
+  if (!visibleFrame) return null;
+  const position = placeArtifactEntry(visibleFrame, { width: window.innerWidth, height: window.innerHeight });
   const reason = surface.unavailableReason;
   return React.createElement(React.Fragment, null,
     !surface.available && reason ? React.createElement("div", {
       className: "pin-unsupported-inline",
       role: "status",
-      style: { left: Math.max(8, sr.x + sr.width - 320), top: Math.max(8, sr.y + sr.height - 78) },
+      style: { right: position.right + "px", bottom: (position.bottom + 40) + "px" },
     }, t(reason)) : null,
     React.createElement("button", {
       type: "button",
       className: "pin-artifact-annotate",
-      style: { left: left + "px", top: top + "px" },
+      style: { right: position.right + "px", bottom: position.bottom + "px" },
       "data-pinpoint-ui": "",
       "aria-pressed": "false",
       disabled: !surface.available,

@@ -1,4 +1,4 @@
-import { LIMITS, SOURCE_KIND, type AnnotationItem, type ChatCardItemSummary, type ChatCardSource, type PendingBatch, type PinpointSettings, type SiteExtensionDeclaration, type SiteExtensionRef, type TargetElement } from "../shared/protocol.ts";
+import { LIMITS, SOURCE_KIND, type AnnotationItem, type ChatCardItemSummary, type ChatCardSource, type ImageStroke, type PendingBatch, type PinpointSettings, type SiteExtensionDeclaration, type SiteExtensionRef, type TargetElement } from "../shared/protocol.ts";
 import { resolveAuthorizedExtension, type SiteListLike } from "./site-auth.ts";
 import type { ShotStore } from "./shots.ts";
 
@@ -125,6 +125,35 @@ function rectText(rect: { x: number; y: number; width: number; height: number })
   return `x=${fmtNum(rect.x)}, y=${fmtNum(rect.y)}, width=${fmtNum(rect.width)}, height=${fmtNum(rect.height)}`;
 }
 
+const MAX_STROKES_IN_CONTEXT = 20;
+const MAX_STROKE_POINTS_IN_CONTEXT = 200;
+
+/** Render image pen paths as bounded, model-readable natural-pixel coordinates. */
+function appendImageStrokes(lines: string[], strokes: readonly ImageStroke[]): void {
+  if (strokes.length === 0) return;
+  lines.push(`  Strokes: ${strokes.length}`);
+  lines.push("    Coordinates are in image natural pixels.");
+  let remaining = MAX_STROKE_POINTS_IN_CONTEXT;
+  const shown = strokes.slice(0, MAX_STROKES_IN_CONTEXT);
+  for (let i = 0; i < shown.length; i++) {
+    const stroke = shown[i]!;
+    const total = stroke.points.length;
+    const take = Math.min(total, Math.max(0, remaining));
+    remaining -= take;
+    const meta = [`${total} points`];
+    if (stroke.color) meta.push(`color=${safeToken(stroke.color, 32)}`);
+    if (stroke.width !== undefined) meta.push(`width=${fmtNum(stroke.width)}`);
+    if (take === 0) {
+      lines.push(`    - Stroke ${i + 1}: ${meta.join(", ")}: (points omitted)`);
+      continue;
+    }
+    const points = stroke.points.slice(0, take).map((point) => `(${fmtNum(point.x)},${fmtNum(point.y)})`).join(" ");
+    const more = take < total ? ` …(+${total - take} more)` : "";
+    lines.push(`    - Stroke ${i + 1}: ${meta.join(", ")}: ${points}${more}`);
+  }
+  if (strokes.length > shown.length) lines.push(`    - (+${strokes.length - shown.length} more strokes omitted)`);
+}
+
 type SurfaceCategory = "page" | "artifact" | "reply";
 function surfaceCategory(item: AnnotationItem): SurfaceCategory {
   if (item.surfaceKind === "reply-text") return "reply";
@@ -166,6 +195,7 @@ function appendArtifact(lines: string[], item: AnnotationItem): void {
   if (artifact.naturalWidth !== undefined || artifact.naturalHeight !== undefined) {
     lines.push(`  Natural dimensions: ${fmtNum(artifact.naturalWidth ?? 0)}×${fmtNum(artifact.naturalHeight ?? 0)}`);
   }
+  if (artifact.strokes?.length) appendImageStrokes(lines, artifact.strokes);
 }
 
 function appendReplyAnchor(lines: string[], item: AnnotationItem): void {

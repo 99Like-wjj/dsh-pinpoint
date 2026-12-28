@@ -7,7 +7,7 @@ import { PROBE_SOURCE, PROBE_VERSION } from "../src/client/browser/probe-source"
 import { PROBE_VERSION as SHARED_PROBE_VERSION } from "../src/shared/protocol";
 import { dictionaries, NS } from "../src/client/i18n";
 import {
-  clampFloatingPosition, cropScreenshotRect, expandRect, imageDisplayRect, isDragDistance, placeAnchoredCard, rectFromPoints, intersectRect,
+  clampFloatingPosition, cropScreenshotRect, expandRect, imageDisplayRect, isDragDistance, placeAnchoredCard, placeArtifactEntry, rectFromPoints, intersectRect,
 } from "../src/client/geometry";
 import {
   buildTweaks, cancelAdjust, changedAdjustProperties, createAdjustState, hasAdjustChanges, previewChanges, redoAdjust, resetAdjustProperty,
@@ -75,6 +75,16 @@ test("geometry: image display rect maps natural pixels back to CSS px", () => {
   const mapped = imageDisplayRect({ x: 50, y: 100, width: 100, height: 50 }, { x: 20, y: 30, width: 400, height: 200 }, 800, 400);
   assert.deepEqual(mapped, { x: 45, y: 80, width: 50, height: 25 });
   assert.equal(imageDisplayRect({ x: 0, y: 0, width: 1, height: 1 }, { x: 0, y: 0, width: 0, height: 0 }, 10, 10), null);
+});
+
+test("geometry: artifact entry stays inside the clipped preview frame and viewport", () => {
+  const viewport = { width: 1280, height: 820 };
+  // A tall multi-page PDF host clipped by the viewport: entry stays 12px above/left of the visible edge.
+  assert.deepEqual(placeArtifactEntry({ x: 900, y: 100, width: 380, height: 720 }, viewport), { right: 12, bottom: 12 });
+  // A shorter preview pane with its own insets: entry follows the pane, not the viewport.
+  assert.deepEqual(placeArtifactEntry({ x: 900, y: 80, width: 350, height: 650 }, viewport), { right: 42, bottom: 102 });
+  // Offscreen geometry is clamped to an edge inset rather than producing negative positioning.
+  assert.deepEqual(placeArtifactEntry({ x: 1100, y: 1700, width: 380, height: 2000 }, viewport), { right: 8, bottom: 8 });
 });
 
 // ------------------------------------------------------------------ adjust

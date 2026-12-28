@@ -90,6 +90,22 @@ export function clampFloatingPosition(
   };
 }
 
+/** Position the artifact annotation entry at the bottom-right of the visible preview area. */
+export function placeArtifactEntry(
+  visibleFrame: Rect,
+  viewport: Size,
+  margin = 12,
+  edge = 8,
+): { right: number; bottom: number } {
+  const clamped = intersectRect(visibleFrame, { x: 0, y: 0, width: viewport.width, height: viewport.height }) ?? visibleFrame;
+  const right = viewport.width - (clamped.x + clamped.width) + margin;
+  const bottom = viewport.height - (clamped.y + clamped.height) + margin;
+  return {
+    right: Math.round(clampNumber(right, edge, Math.max(edge, viewport.width - edge))),
+    bottom: Math.round(clampNumber(bottom, edge, Math.max(edge, viewport.height - edge))),
+  };
+}
+
 /**
  * Anchored editor placement: prefer below/right of the target, flip above/left when it
  * would leave the viewport, and finally clamp inside the viewport margin.
