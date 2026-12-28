@@ -5,6 +5,8 @@
 - Codex 取证对象：本机 `/Applications/ChatGPT.app` 内置的 Codex 桌面版（构建日期 2026-12-24）
 - 范围：只做调研与设计，不安装新插件，不改 profile，不写实现代码
 
+> 更新说明（2026-12-28，v0.1.1）：本文保留为前期调研记录。当前正式需求已把全部功能纳入本期 `v0.1.1`，并确定 DSH 0.4.0-rc.1 Desktop 的 macOS 与 Windows 双平台、单产品、单代码库策略；第 4.4–4.6 节关于平台取舍、MVP、分批做的意见是当时建议，不再作为交付范围或排期依据。范围以 [REQUIREMENTS.md](./REQUIREMENTS.md) 为准，设计与排期以 [DESIGN.md](./DESIGN.md) 为准。
+
 ## 结论摘要
 
 1. 上次会话推荐、你已安装的 `dsh-browser-mark-z@1.2.1` 仍然可用：它擅长“元素选块 / 8 手柄框选 + 截图 + 宿主浮层抗弹窗”，在 0.4.0-rc.1 上声明并实际安装。它的交互是“底部工具栏切选块/框选 → 写批注 → 立即发送或随下一条消息附带”，不是 Codex 的“toolbar 进 Annotate 模式 → 点选或拖选 → 评论作为消息附件 → 可 Adjust 实时调样式”。
@@ -281,7 +283,7 @@ Host (Node)
 - 更贴近 Codex：定义带 id 的指令（如 `[[ann:index|id]]`），在助手消息渲染时解析成引用芯片并回跳。DSH 0.4 没有公开的“助手文本内联节点”匹配器（`userText` 只覆盖用户文本/草稿），需要插件自行增强渲染或向核心申请扩展点；Codex 自身使用 `:codex-annotation{index="N" id="ID"}` 并要求缺少 id 时省略属性，可照此设计协议并宽容解析。
 - 让协议尽量短、明确、可容错；模型不遵守时仍保留批注卡与对照列表，不要依赖模型标签才能使用。
 
-**H. 成果物面（分批做）。**
+**H. 成果物面（当时建议分批做；当前范围已全部纳入 v0.1.1）。**
 1. **HTML 预览**：注册 `extension` 优先级的 HTML 渲染器（`ctx.documentPreviews.register`），在沙箱 iframe 内注入桥接脚本，通过 postMessage 把选区/高亮/编号传回；@fanfan4589 与 dsh-html-annotate 都把此路走通。仍要注意 iframe 内相对资源/模块脚本、CSP 的限制。
 2. **PDF / Word / PPT**：DSH 原生 PDF 预览的文本层可选择（`dsh-document-view` 与 quote-annotate-pro 已实现文字批注）；Word/PPT 经 Office→PDF 渲染后可复用 PDF 文本层方案，但要验证 Office 转换后的页码/锚点与原生编辑模式一致性。
 3. **Excel**：单元格画在 canvas 上无文本层；参考 dsh-quote-annotate-pro / dsh-document-view 用公式栏 Name Box 读取当前选区地址（`Sheet1!B2:D7`、整行/整列）作为锚点，写入批注。
@@ -310,7 +312,7 @@ Host (Node)
 | 站点扩展 API | `document.oai.annotation`、`oai-annotation-*` 属性、request()、site permission | 若要支持，需定义 DSH 侧等价的页面注入 API 与逐站权限提示 | 列为可选阶段（M4），不阻塞标准模式 | 站点可声明可标注对象/提示词；关闭扩展时标准模式不受影响 |
 | 失败与恢复 | 语言文案：恢复排队失败、发送失败保留评论、附件超限、截图不可用 | Host store 快照 + pre-step 提交校验 + 错误 Toast/卡片重试；刷新/重开聊天恢复待发 | 采用 snapshotId + 原子 clean；发送失败保留；超限给明确文案 | 重试不重复发送；刷新可恢复；多标签互不串；会话切换隔离 |
 
-### 4.6 分期建议
+### 4.6 当时的分期建议（已被 v0.1.1 全量交付排期取代）
 
 | 阶段 | 范围 | 关键落点 | 工作量感（相对） | 完成标志 |
 |---|---|---|---|---|
