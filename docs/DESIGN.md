@@ -125,6 +125,7 @@ dsh-pinpoint/
 ```
 
 - `engines.dsh` 需要按 dsh-doc 的 `references/dsh-version.md` 写兼容范围（预期 `^0.4.0-rc.1`；M0 前核对写法与当前 DSH 版本解析）。
+- 命名定稿（2026-12-28）：项目/包名 `dsh-pinpoint`，显示名“Pinpoint 页面批注”，副标题“Codex 风格的内置浏览器批注”；README、`meta.title`、`meta.description`、插件详情与后续 npm 描述保持一致。
 - Host 侧的宿主服务用 `ctx.get(...)` 或声明 `export const inject = [...]`；`webServer`、`storageDomain`、`attachments`、`systemPrompt` 都是可选依赖时用安全检查降级。
 - 构建产物 `client.js` 必须符合 DSH 客户端模块格式（`window.__ModuleLoader__.load({ id, factory(require) { ... return { inject, apply(ctx) {...} } } })`），React 由 `require("react")` 从宿主模块表取得；不打包自己的 React。
 - 客户端 CSS：优先主题 token 的内联 style 或打包的 CSS 字符串；不写全局选择器，所有类名加 `pin-` 前缀。
