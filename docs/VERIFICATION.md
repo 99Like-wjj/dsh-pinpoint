@@ -90,7 +90,13 @@
 - **真实卸载**：停用后在插件详情“更多 → 卸载”确认；插件从插件列表消失，`profiles/desktop/package.json` 的 bundles 不再包含 `dsh-pinpoint`，`cordis.patch.yml` 不含 `pinpoint`，pnpm 日志记录 `- dsh-pinpoint link:/Volumes/.../dsh-pinpoint`。重启后插件不再加载（无样式/Pinpoint DOM）。
 - **卸载残留观察**：卸载并重启后，隔离 profile 的 `node_modules/dsh-pinpoint` 本地目录符号链接仍然存在（package.json、pnpm-lock 与 `.modules.yaml` 均已不含 dsh-pinpoint）；该残留属于 DSH 插件管理器/pnpm 对本地目录链接的清理行为，Pinpoint 未被加载。待发存储 `storages/dsh_pinpoint.json` 按设计保留（含测试批注），需由用户另行清除。
 
-### 4.6 DSH Web 与禁用路径（A10 部分）
+### 4.6 设置、浅色主题与英文界面（A5/A12 补充）
+
+- **截图策略设置**：在隔离 profile 的 **设置 → Pinpoint 页面批注** 中，将“批注截图”从“始终包含”切换为“仅框选区域”，界面显示“已保存”。`GET /api/pinpoint/settings` 返回 `{"ok":true,"settings":{"version":1,"screenshotPolicy":"region-only","highlightPins":false}}`，磁盘 `storages/dsh_pinpoint.json` 的 `default` 同样记录 `screenshotPolicy:"region-only"`。按设计截图在保存时采集、发送时按最新策略筛选；切换后保存的元素批注仍显示截图缩略图，本次未用真实模型发送验证发送时筛除，仍由自动化测试覆盖。
+- **浅色主题**：在 DSH 全局设置中把外观从“跟随系统”切到“浅色”，根节点 `data-ds-theme-source=light`、`color-scheme: light`，Pinpoint `--pin-surface` 解析为 `#fff`。在浅色主题下真实创建并保存浏览器元素批注，编辑器为白底深字（文字 `rgb(15,17,21)`）、灰色类型 chip、绿色保存按钮、蓝色选中框，模式条白底深字，蓝色圆形 marker 为白字蓝底，待发弹层为白底深字并有可读截图缩略图；GUI 截图目视无不可读区域。浅色主题仅验证了浏览器批注界面，未逐项覆盖 PDF/Excel/图片预览。
+- **英文界面**：通过全局设置把语言从中文切到 English，`<html lang="en">`。已实测 Pinpoint 待发弹层显示 `Page annotations · 1 · Sent with your next message`、`Sent with your next message`、`Remove all`，无障碍标签为 `Collapse annotations`、`Annotation 1 · …`；模式条显示 `Annotating · 1` 与英文提示。用户评论与页面内容保持原文。未逐项遍历所有弹层、编辑器错误与 Adjust 文案，也未验证英文下的全部快捷键提示。
+
+### 4.7 DSH Web 与禁用路径（A10 部分）
 
 - 隔离 DSH Web 实例中插件已安装启用，`client.js` 的 `dsh-pinpoint-styles` 样式已挂载；打开 PDF 成果物预览时未注册可用的批注入口，界面显示禁用说明“批注仅支持 DSH Desktop（macOS / Windows）”。
 - Web profile 的 `/api/pinpoint/health` 返回 `{"ok":true,"version":"0.1.1","storage":"durable"}`；插件宿主持久化领域文件真实落盘。
@@ -104,14 +110,14 @@
 | A2 区域批注 | 通过（主流程） | 未验证（用户暂后） | 早期保存 218×90 px 区域；本轮新 UI 拖框 280×90 px 打开编辑器并核对蓝色选中框后取消 |
 | A3 连续批注与编辑 | 通过（主流程） | 未验证（用户暂后） | 3 条连续批注、编辑、删除后重排早期已验证；本轮验证 4 条队列的删除与胶囊更新 |
 | A4 发送 | 未验证（真实模型） | 未验证（用户暂后） | pre-step/MessageBuilder/CAS 单测通过；隔离实例无模型凭据，未发送真实聊天消息 |
-| A5 截图策略 | 部分通过 | 未验证（用户暂后） | 默认策略真实采集到 JPEG 并落盘；设置切换、模型无视觉与发送时筛选仅单测通过 |
+| A5 截图策略 | 部分通过 | 未验证（用户暂后） | 默认策略真实采集到 JPEG 并落盘；设置 UI 切换为 region-only 并持久化已验证；模型无视觉与发送时筛选仅单测通过 |
 | A6 持久化 | 部分通过 | 未验证（用户暂后） | 重启后待发与标记恢复、磁盘 PDF/Office/browser 字段已验证；发送成功后清空/临时截图清理未真实发送验证 |
 | A7 会话隔离 | 部分通过 | 未验证（用户暂后） | 切换工作区新会话不显示旧会话待发；真实发送归属性未验 |
 | A8 页面变化 | 部分通过 | 未验证（用户暂后） | 导航自动退出模式、待发保留、旧标记不误挂新 URL；恢复页面后选择器可命中标记恢复并显示页面已变化 |
 | A9 弹层、Shadow DOM、iframe | 部分通过 | 未验证（用户暂后） | 原生 dialog 弹层内成功批注；开放 Shadow DOM 与同源/跨源 iframe 未真实逐项验证 |
 | A10 Web 构建禁用 | 部分通过 | 不适用 | Web 端样式已加载、工具栏/批注入口不激活、成果物显示禁用说明；Web 内置浏览器 Tab 未启用实测 |
 | A11 卸载清理 | 部分通过 | 未验证（用户暂后） | 真实停用后样式、浮层、工具栏按钮、marker、待发胶囊与模式条均移除；真实卸载后插件页/包清单/patch 清除；Office 原生预览在启用内置 Office 只读预览时恢复。监听器/定时器未逐项探测；profile `node_modules` 本地目录符号链接残留；Windows 未验证 |
-| A12 可访问性与 i18n | 部分通过 | 未验证（用户暂后） | 中文实机：AX 名称/aria-pressed、Enter/Esc/Space、编辑器焦点；英文切换、IME、Cmd/Ctrl 快捷键显示未实机逐项验证 |
+| A12 可访问性与 i18n | 部分通过 | 未验证（用户暂后） | 中文实机：AX 名称/aria-pressed、Enter/Esc/Space、编辑器焦点；浅色主题与英文界面在 Pinpoint 批注界面已验证；IME、完整英文文案遍历与 Cmd/Ctrl 快捷键显示未实机逐项验证 |
 | A13 Adjust | 部分通过 | 未验证（用户暂后） | 真实 UI：字号预览、撤销/重做/逐项重置、保存回滚与 tweaks 落盘；其他属性及来源提示未逐项点击 |
 | A14 文字选区 | 通过（主流程） | 未验证（用户暂后） | 真实拖选文字、编辑器、保存入队（浏览器与 PDF/Office）；跨源 iframe 不支持仅单测/代码核对 |
 | A15 回复点名 | 未验证（真实回复） | 未验证（用户暂后） | 回复解析/芯片纯函数与单测通过；隔离实例无模型回复，真实回复 DOM 增强与 Codex 风格已发送卡片未验证 |
@@ -128,8 +134,8 @@
 ## 6. 未验证项与诚实结论
 
 - Windows 实机验证按用户要求押后。FR-21 与 DoD 的 Windows 部分**未完成**。
-- macOS 未验证项：真实模型发送与回复芯片/回复文字卡片、英文界面、IME、100%/125%/150% 缩放、截图设置切换后的发送行为、静态 HTML 安全预览、Excel/图片/PPTX 的真实消息发送、图片笔迹保存与 PNG 导出、多页 PDF/Office、批注编辑后重新保存全部成果物类型。部分项目已在本轮补测，包括停用/卸载后的 UI 清理、Office 原生预览恢复、模式条拖动/Home、实际执行丢弃全部，以及 PPTX/Excel/图片的保存落盘；仍未逐项探测监听器/定时器，且真实卸载后隔离 profile 的 `node_modules/dsh-pinpoint` 本地目录符号链接残留。
+- macOS 未验证项：真实模型发送与回复芯片/回复文字卡片、IME、100%/125%/150% 缩放、截图设置切换后的真实发送筛除、静态 HTML 安全预览、Excel/图片/PPTX 的真实消息发送、图片笔迹保存与 PNG 导出、多页 PDF/Office、批注编辑后重新保存全部成果物类型。已补测英文界面与浅色主题下的 Pinpoint 批注界面（但未遍历全部弹层/成果物），以及停用/卸载后的 UI 清理、Office 原生预览恢复、模式条拖动/Home、实际执行丢弃全部和 PPTX/Excel/图片保存落盘；仍未逐项探测监听器/定时器，且真实卸载后隔离 profile 的 `node_modules/dsh-pinpoint` 本地目录符号链接残留。
 - 本轮 Codex 风格视觉对齐在 DSH 深色主题、1280×781 隔离窗口下核对；浅色主题、窄窗口与 Windows 字体差异未复核。Codex 应用本身因 Computer Use 授权超时未实际操作，三张截图为视觉/交互参考。
 - 测试过程中发现并修复的真实问题：原胶囊固定定位在输入卡片上方会压住空会话标题，已改为进入 composer 卡片附件流；4 条待发时列表弹层顶部溢出视口（修复前 y=-104），已按可用高度限制并内部滚动；从列表编辑时弹层未关闭，已随编辑器/批注模式关闭；PDF 重新编辑时旧选区矩形随缩放/滚动错位，改为按页码+选中文字实时计算文本层 Range 矩形并瞬时滚动；Excel 编辑器原先只锚定预览左上角，改为读取 `.luckysheet-cell-selected` 选区；模式条在短预览（如图片）上被编辑器遮挡，改为固定在预览 pane 底部；超过 2 条时最新批注不显示在胶囊中，改为显示最新两条。
 - 早期修复记录仍然有效：存储领域名必须匹配 DSH `UNIT_NAME_RE`（`dsh_pinpoint`）；`storageDomain` 晚于插件 apply 就绪时需提升为 durable；`--dsw-alias-bg-overlay` 不适合做面板底色；门户层级提升避免编辑器被附件卡遮挡。
-- 结论：实现已落地，自动化 74 项与 verify 通过，macOS 的浏览器主循环、核心成果物（含 PPTX/Excel/图片保存落盘）、站点扩展、Codex 风格待发交互、停用/卸载 UI 清理与 Office 原生预览恢复已有实机证据；仍有未验证项和 Windows 押后，不能声明 `v0.1.1` 全量 DoD 已完成。
+- 结论：实现已落地，自动化 74 项与 verify 通过，macOS 的浏览器主循环、核心成果物（含 PPTX/Excel/图片保存落盘）、站点扩展、Codex 风格待发交互、截图策略设置持久化、浅色主题与英文界面的批注 UI、停用/卸载 UI 清理与 Office 原生预览恢复已有实机证据；仍有未验证项和 Windows 押后，不能声明 `v0.1.1` 全量 DoD 已完成。
