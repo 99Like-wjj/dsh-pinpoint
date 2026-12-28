@@ -11,7 +11,7 @@
 | DSH | `0.4.0-rc.1`（本机 Desktop 安装包） |
 | 插件版本 | `v0.1.1`（`package.json` `0.1.1`） |
 | 隔离 Web profile | `.pinpoint-test-home`（`pinpoint-mac`，通过 Plugins → Add plugin 安装） |
-| 隔离 Desktop profile | `.pinpoint-desktop-home`（早期 Desktop 验证）；`.pinpoint-goal-home` + `.pinpoint-goal-userdata`（Codex 风格 UI 与成果物补充验证）；`.pinpoint-verify-home` + `.pinpoint-verify-userdata`（停用、卸载与 Office 原生恢复验证）；`.pinpoint-send-home` + `.pinpoint-send-userdata`（浏览器/回复文字批注本地模拟模型发送）；`.pinpoint-artifact-send-home` + `.pinpoint-artifact-send-userdata`（成果物批注本地模拟模型发送）；`.pinpoint-pdf-home` + `.pinpoint-pdf-userdata`（多页 PDF 验证）；`.pinpoint-static-home` + `.pinpoint-static-userdata`（静态安全 HTML 预览验证） |
+| 隔离 Desktop profile | `.pinpoint-desktop-home`（早期 Desktop 验证）；`.pinpoint-goal-home` + `.pinpoint-goal-userdata`（Codex 风格 UI 与成果物补充验证）；`.pinpoint-verify-home` + `.pinpoint-verify-userdata`（停用、卸载与 Office 原生恢复验证）；`.pinpoint-send-home` + `.pinpoint-send-userdata`（浏览器/回复文字批注本地模拟模型发送）；`.pinpoint-artifact-send-home` + `.pinpoint-artifact-send-userdata`（成果物批注本地模拟模型发送）；`.pinpoint-pdf-home` + `.pinpoint-pdf-userdata`（多页 PDF 验证）；`.pinpoint-static-home` + `.pinpoint-static-userdata`（静态安全 HTML 预览验证）；`.pinpoint-error-home` + `.pinpoint-error-userdata`（模型错误与重试验证） |
 
 所有隔离实例都使用同一安装包和独立数据目录，未改动用户的 `~/.dsh/profiles/desktop` 或正在使用的 DSH 进程。
 
@@ -112,6 +112,7 @@
 - **回复文字批注**：用可信鼠标拖选最新助手回复中的“已按评论处理”，DSH 选区操作条显示内置“引用文本”与 Pinpoint“批注”两个动作；Pinpoint 动作通过公开子槽 `conversation.chat.selection-actions` 渲染（原有的 `uiConversation.interactions` 注册保留为回退）。点击“批注”打开编辑器，chip 为 `reply`、引用“已按评论处理”；输入评论“回复文字批注验证：请保留处理结果。”并保存，磁盘待发条目为 `kind="reply-text"`、`surfaceKind="reply-text"`、`replyText={sessionId:"session-63b2ccdb-da8a-4431-bf84-033686cdf6ae", messageId:"14:assistant-step4:1", blockIndex:4, selectedText:"已按评论处理", prefix:"批注 1：", suffix:"。"}`。发送“请处理这条回复批注。”后，模拟请求含 `## Reply annotations（dsh-pinpoint）`、`### Annotation 1 [reply-text]`、Reply anchor 的 session/message/block/text/prefix/suffix 与 User note；界面出现已发送卡片“页面批注 · 1 条 / 已随消息发送”，行内 chip 为 `reply` 并带“选中文字”标签，Host pending 清空。
 - **截图策略发送筛除**：将隔离 profile 的设置切换为 `region-only` 后，保存元素批注“截图策略发送筛选验证。”并发送。已发送卡片显示“已省略 1 张”；模拟请求中该批注上下文的 user message 仅含一个 `type="text"` 内容块（`hasImage=false`），文本不含 `Screenshot for annotation`，确认 Host 在发送时按最新策略排除了元素截图。
 - **已发送卡片缩略图（修复）**：发送成功后截图缓存被删除，但已发送批注卡仍按 `/api/pinpoint/shots/:id` 加载缩略图，截图检查发现破图图标。修复为已发送卡片统一使用占位图标；随后重启隔离 Desktop，观测到 3 张已发送卡片对应 `cardImages=0`、`placeholders=3`（之后新增的卡片同样使用占位）。
+- **模型错误与重试**：在可切换模式的隔离模拟服务中设为 `fail`（HTTP 400 `invalid_request_error`）后发送带批注的消息，界面显示“处理失败 / 已注入上下文 / 本轮运行失败 400: … / INVALID_REQUEST”；已发送批注卡仍在（chatCards=1），待发胶囊 0、Host pending 0，模拟日志共 2 次 fail 请求（标题与主请求）。将模式切为 `ok` 后再次发送普通消息“重试：请继续处理。”，收到模拟回复且 `replyChips` 出现；成功请求共 8 条消息，其中含 `## Page annotations` 的 user message 仍只有 1 条，未重复附带批注上下文，chatCards 仍为 1、pills 仍为 0。DSH 的错误 UI 未提供独立重试按钮，因此以再次发送普通消息验证重试去重。
 - **成果物批量发送与图片画笔保存**：在 `.pinpoint-artifact-send-home` 中保存 4 条待发批注：`sample.pptx` 文本“季度运营报告”、`sample.xlsx` 选区 `A1:A2`、`sample.png` 区域 `186×128` 与图片画笔区域 `162×58`。退出批注模式后发送“请处理这些成果物批注。”，界面出现 1 张已发送卡片“页面批注 · 4 条 / 已随消息发送”，4 行依次显示 `pptx`（sample.pptx · 第 1 页）、`range`（Sheet1!A1:A2）、`image`（186 × 128 px）与 `image`（162 × 58 px），无破图；待发胶囊为 0、Host pending 为 0。模拟模型请求包含 `## Artifact annotations（dsh-pinpoint）`，逐条带 `### Annotation 1 [text]`（Artifact: kind=office、File path、Resource address、Page: 1 / 1、Selected text 与 User note）、`### Annotation 2 [cell-range]`（kind=excel、Sheet: "Sheet1"、Range: "A1:A2"）、`### Annotation 3/4 [region]`（kind=image、File path、Resource address、Image rectangle 与 Natural dimensions: 640×360）；本次请求只有 text 内容块（成果物预览按设计无截图）。图片画笔保存也实测成功（编辑器与发送卡片均显示 `162 × 58 px`）。
 
 ## 5. 逐项验收状态（A1–A24）
@@ -121,7 +122,7 @@
 | A1 元素批注 | 通过（主流程） | 未验证（用户暂后） | 真实点选、编辑器、保存、marker、胶囊/列表与持久化；本轮验证 Codex 风格界面与 #3 保存 |
 | A2 区域批注 | 通过（主流程） | 未验证（用户暂后） | 早期保存 218×90 px 区域；本轮新 UI 拖框 280×90 px 打开编辑器并核对蓝色选中框后取消 |
 | A3 连续批注与编辑 | 通过（主流程） | 未验证（用户暂后） | 3 条连续批注、编辑、删除后重排早期已验证；本轮验证 4 条队列的删除与胶囊更新 |
-| A4 发送 | 部分通过（本地模拟模型） | 未验证（用户暂后） | 本地 OpenAI 兼容模拟模型验证完整 DSH 发送管线：用户原文 + 独立批注上下文 + 截图 image 块；界面展示已发送批注卡；Host pending 与截图缓存清空，后续普通消息不重复附带。未验证真实外部模型服务、模型报错与重试 |
+| A4 发送 | 部分通过（本地模拟模型） | 未验证（用户暂后） | 本地 OpenAI 兼容模拟模型验证完整 DSH 发送管线：用户原文 + 独立批注上下文 + 截图 image 块；界面展示已发送批注卡；Host pending 与截图缓存清空，后续普通消息不重复附带。模型 HTTP 400 错误时界面显示处理失败与已注入上下文，待发已清空；再次发送消息的成功请求中批注上下文仍仅 1 份。未验证真实外部模型服务与真实供应商错误分类 |
 | A5 截图策略 | 部分通过 | 未验证（用户暂后） | 默认策略真实采集到 JPEG 并落盘；设置 UI 切换为 region-only 并持久化已验证；本地模拟模型发送时确认仅剩 text 内容块、无图片与截图行，卡片显示“已省略 1 张”；模型无视觉降级仅单测通过 |
 | A6 持久化 | 部分通过 | 未验证（用户暂后） | 重启后待发与标记恢复、磁盘 PDF/Office/browser 字段已验证；本地模拟模型发送成功后 Host pending 与 shots 清理、已发送卡从会话数据重建已验证；发送失败/重试保留分支仅单测 |
 | A7 会话隔离 | 部分通过 | 未验证（用户暂后） | 切换工作区新会话不显示旧会话待发；真实发送归属性未验 |
@@ -146,7 +147,7 @@
 ## 6. 未验证项与诚实结论
 
 - Windows 实机验证按用户要求押后。FR-21 与 DoD 的 Windows 部分**未完成**。
-- macOS 未验证项：接入真实外部模型服务/凭据（本地 OpenAI 兼容模拟模型已验证 DSH 发送管线）、模型报错与重试分支、IME、100%/125%/150% 缩放、PDF/DOCX/HTML 批注的模拟模型发送、图片标注后 PNG 导出、Office 多页/缩放、批注编辑后重新保存全部成果物类型。已补测英文界面与浅色主题下的 Pinpoint 批注界面（但未遍历全部弹层/成果物）、停用/卸载后的 UI 清理、Office 原生预览恢复、模式条拖动/Home、实际执行丢弃全部、PPTX/Excel/图片保存与本地模拟模型发送（含图片画笔与四类成果物批量发送）、页面/回复文字批注发送、截图策略发送筛除、多页 PDF 第 2 页保存、静态安全 HTML 预览禁用与回复芯片回跳；仍未逐项探测监听器/定时器，且真实卸载后隔离 profile 的 `node_modules/dsh-pinpoint` 本地目录符号链接残留。
+- macOS 未验证项：接入真实外部模型服务/凭据与真实供应商错误分类（本地 OpenAI 兼容模拟模型已验证成功发送、HTTP 400 错误与新消息重试）；IME、100%/125%/150% 缩放、PDF/DOCX/HTML 批注的模拟模型发送、图片标注后 PNG 导出、Office 多页/缩放、批注编辑后重新保存全部成果物类型。已补测英文界面与浅色主题下的 Pinpoint 批注界面（但未遍历全部弹层/成果物）、停用/卸载后的 UI 清理、Office 原生预览恢复、模式条拖动/Home、实际执行丢弃全部、PPTX/Excel/图片保存与本地模拟模型发送（含图片画笔与四类成果物批量发送）、页面/回复文字批注发送、截图策略发送筛除、多页 PDF 第 2 页保存、静态安全 HTML 预览禁用、模型错误/重试去重与回复芯片回跳；仍未逐项探测监听器/定时器，且真实卸载后隔离 profile 的 `node_modules/dsh-pinpoint` 本地目录符号链接残留。
 - 本轮 Codex 风格视觉对齐在 DSH 深色主题、1280×781 隔离窗口下核对；随后在 4.6 补测了浅色主题与英文界面，窄窗口与 Windows 字体差异仍未复核。Codex 应用本身因 Computer Use 授权超时未实际操作，三张截图为视觉/交互参考。
 - 测试过程中发现并修复的真实问题：原胶囊固定定位在输入卡片上方会压住空会话标题，已改为进入 composer 卡片附件流；4 条待发时列表弹层顶部溢出视口（修复前 y=-104），已按可用高度限制并内部滚动；从列表编辑时弹层未关闭，已随编辑器/批注模式关闭；PDF 重新编辑时旧选区矩形随缩放/滚动错位，改为按页码+选中文字实时计算文本层 Range 矩形并瞬时滚动；Excel 编辑器原先只锚定预览左上角，改为读取 `.luckysheet-cell-selected` 选区；模式条在短预览（如图片）上被编辑器遮挡，改为固定在预览 pane 底部；超过 2 条时最新批注不显示在胶囊中，改为显示最新两条。
 - 本轮通过本地模拟模型进一步发现并修复：发送后待发胶囊不随 Host 清空而更新（已发送卡挂载时刷新 pending 并重试）；DSH 助手节点使用 `assistant-step` 导致回复芯片与回复文字增强不生效（选择器同时支持两种 flow kind）；内置引用操作抢占选区导致 Pinpoint 批注动作不可见（改注册到公开 `conversation.chat.selection-actions` 子槽）；发送后截图缓存删除导致已发送卡片缩略图破图（改用占位图标）；已发送浏览器目标的芯片定位只有滚动没有高亮（新增 `highlightRect` 短暂描边）。
