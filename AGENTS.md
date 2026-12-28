@@ -6,9 +6,9 @@
 
 - 项目 / npm 包名：`dsh-pinpoint`。
 - 显示名：`Pinpoint 页面批注`；副标题：`Codex 风格的内置浏览器批注`。
-- 需求基线：[docs/REQUIREMENTS.md](docs/REQUIREMENTS.md)（v0.1.1）；技术设计：[docs/DESIGN.md](docs/DESIGN.md)（v0.1.1）；调研附录：[docs/RESEARCH.md](docs/RESEARCH.md)；用户指南（实现阶段补齐）：`docs/DETAIL.md`。
+- 需求基线：[docs/REQUIREMENTS.md](docs/REQUIREMENTS.md)（v0.1.1）；技术设计：[docs/DESIGN.md](docs/DESIGN.md)（v0.1.1）；调研附录：[docs/RESEARCH.md](docs/RESEARCH.md)；用户指南：[docs/USER-GUIDE.md](docs/USER-GUIDE.md)；验证记录：[docs/VERIFICATION.md](docs/VERIFICATION.md)。按 DSH 插件规范，`docs/DETAIL.md` 与 `docs/DETAIL.zh.md` 是只含一张特性图的本地化插件详情页。
 - 需求、范围、平台或排期变化，先更新需求与技术设计，再改实现与测试；不要只改代码让文档过时。
-- 当前交付版本为 `v0.1.1`，尚未开始编码。
+- 当前交付版本为 `v0.1.1`；实现与 macOS 自测进行中，实际状态与未验证项以 [docs/VERIFICATION.md](docs/VERIFICATION.md) 为准。
 
 ## 2. 版本号规则
 
@@ -35,7 +35,7 @@
 - 构建、验证与测试脚本使用纯 Node（如 `node scripts/verify.mjs`），不得依赖 `rm`、`cp`、`chmod`、`ln`、bash 专有语法或 `/bin/sh`；`package.json` 的 scripts 要能在 Windows 与 macOS 运行。
 - 快捷键与输入法：macOS 提示 Cmd，Windows 提示 Ctrl；Enter 保存、Shift+Enter 换行、Esc 取消、Space 临时暂停、Home 复位；中文 IME 组合态 Enter 不可提交。
 - 坐标按 CSS px 统一，覆盖 100%/125%/150% 缩放与多显示器；overlay 与 webview/预览的 bounding rect 对齐，不能把 macOS Retina 的假设写进几何逻辑。
-- Windows 实机验证是发布硬门槛：必须在 Windows 的 DSH 0.4.0-rc.1 Desktop 上安装插件并完成 A1–A24；没有真实运行记录不得写“已兼容”或把验证标成通过。当前开发主机是 macOS，不代表 Windows 已验证。
+- Windows 实机验证是发布硬门槛：必须在 Windows 的 DSH 0.4.0-rc.1 Desktop 上安装插件并完成 A1–A24；没有真实运行记录不得写“已兼容”或把验证标成通过。当前开发主机是 macOS，不代表 Windows 已验证。按用户 2026-12-28 指示，本轮先做 macOS 自测；Windows 验证押后并保持未勾选，发布前仍须补齐。
 
 ## 5. 技术架构约束
 
@@ -83,7 +83,7 @@
 
 ## 10. 文档与交付
 
-- README 说明定位、当前版本、安装方式、平台、本期范围与已知限制；`docs/DETAIL.md` 写用户指南；PRD/技术设计/用户指南与实现保持一致。
+- README 说明定位、当前版本、安装方式、平台、本期范围与已知限制；`docs/USER-GUIDE.md` 写用户指南；`docs/DETAIL.md` / `docs/DETAIL.zh.md` 按 DSH 规范只放一张特性图；`docs/VERIFICATION.md` 记录真实自测证据与未验证项；PRD/技术设计/用户指南与实现保持一致。
 - PRD 的 FR、验收场景、DoD 与设计的工作包随范围变化同步更新；更新文档时保留历史调研附录的说明，但不得用旧调研结论覆盖当前需求与排期。
 - 发布前确认：FR-01～FR-21 全部完成、A1–A24 在两端通过、自动化测试通过、插件元数据/图标/详情完整、卸载无残留、版本号为三段式 `0.1.1` / `v0.1.1`。
 - 许可证与 npm 发布尚未决定；未获用户明确确认前，不添加许可证、不发布 npm、不提交官方索引。

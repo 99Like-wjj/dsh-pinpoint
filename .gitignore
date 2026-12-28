@@ -1,6 +1,8 @@
 node_modules/
 dist/
+test-dist/
 *.log
 .DS_Store
 coverage/
 test-results/
+.pinpoint-test-*

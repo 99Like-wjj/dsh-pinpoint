@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Pinpoint 批注夹具</title>
+  <style>
+    :root { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: #172232; background: #f7fafc; }
+    body { margin: 0; line-height: 1.6; }
+    header { display: flex; gap: 12px; align-items: center; padding: 14px 24px; background: #fff; border-bottom: 1px solid #d7e2ed; }
+    main { max-width: 920px; margin: 0 auto; padding: 28px 24px 220px; }
+    .hero { padding: 28px; border-radius: 18px; background: linear-gradient(135deg, #e5f2fc, #f7fbff); border: 1px solid #bfd9ee; }
+    h1 { margin: 0 0 8px; font-size: 30px; }
+    .actions { display: flex; gap: 12px; margin-top: 18px; flex-wrap: wrap; }
+    button, input { font: inherit; }
+    .primary { border: 0; border-radius: 10px; padding: 10px 18px; background: #1e6fb5; color: #fff; cursor: pointer; }
+    .secondary { border: 1px solid #8baac5; border-radius: 10px; padding: 10px 16px; background: #fff; cursor: pointer; }
+    .plans { display: flex; gap: 18px; margin-top: 26px; flex-wrap: wrap; }
+    .pricing-card { flex: 1 1 250px; padding: 20px; border-radius: 14px; background: #fff; border: 1px solid #d7e2ed; }
+    .pricing-card.wide { min-height: 120px; }
+    .chart { margin-top: 26px; height: 150px; border-radius: 14px; background: #fff; border: 1px solid #d7e2ed; display: flex; align-items: flex-end; gap: 14px; padding: 20px; }
+    .bar { flex: 1; background: #4b95d2; border-radius: 6px 6px 0 0; }
+    .tooltip { position: absolute; margin: -88px 0 0 120px; padding: 4px 9px; border-radius: 6px; background: #1d2d3c; color: #fff; font-size: 12px; }
+    iframe { width: 100%; height: 170px; border: 1px solid #b9cee1; border-radius: 12px; background: white; }
+    .frame-row { display: grid; gap: 14px; margin-top: 24px; }
+    .glass { position: fixed; inset: 46% 0 auto 0; height: 90px; background: rgba(210, 231, 247, .4); backdrop-filter: blur(6px); pointer-events: none; }
+    .spacer { height: 900px; display: grid; place-items: center; color: #627b92; }
+    dialog { border: 0; border-radius: 16px; padding: 24px; box-shadow: 0 24px 80px rgba(7, 26, 43, .3); }
+    dialog::backdrop { background: rgba(10, 30, 50, .35); backdrop-filter: blur(5px); }
+    .muted { color: #60758a; }
+  </style>
+</head>
+<body>
+  <header><strong>Fixture Store</strong><span class="muted">本地批注测试页面</span></header>
+  <main>
+    <section class="hero pricing" id="pricing">
+      <h1>把想法放在页面上</h1>
+      <p class="billing-note" id="billing-note">按年付费可节省 20%，随时可以取消。</p>
+      <div class="actions">
+        <button class="primary" id="try-free" type="button">开始试用</button>
+        <button class="secondary" id="learn-more" type="button">了解更多</button>
+        <input id="email" aria-label="邮箱" placeholder="you@example.com" />
+      </div>
+    </section>
+    <section class="plans" aria-label="套餐">
+      <article class="pricing-card" id="starter-card"><h2>入门版</h2><p>适合个人项目。</p><button class="secondary">选择入门版</button></article>
+      <article class="pricing-card wide" id="team-card"><h2>团队版</h2><p>适合正在迭代的网页与应用。</p><button class="secondary">选择团队版</button></article>
+    </section>
+    <section class="chart" id="chart">
+      <div class="bar" style="height: 42%"></div><div class="bar" style="height: 68%"></div><div class="bar" style="height: 55%"></div>
+      <span class="tooltip">76 units</span>
+    </section>
+    <div class="frame-row">
+      <pin-card id="shadow-host"></pin-card>
+      <iframe id="same-frame" title="same origin frame" src="child.html"></iframe>
+      <iframe id="cross-frame" title="cross origin frame" src="about:blank"></iframe>
+    </div>
+    <div class="spacer">滚动区域 · Pinpoint fixture</div>
+  </main>
+  <div class="glass" aria-hidden="true"></div>
+  <dialog id="native-dialog">
+    <h2>原生弹层中的操作</h2>
+    <p>宿主浮层应该仍然可见、可交互。</p>
+    <button class="primary" id="dialog-confirm">确认</button>
+  </dialog>
+  <script>
+    class PinCard extends HTMLElement {
+      connectedCallback() {
+        const root = this.attachShadow({ mode: "open" });
+        const style = document.createElement("style");
+        style.textContent = ".box{padding:16px;border:1px solid #b9cee1;border-radius:12px;background:white}.shadow-action{border:0;border-radius:8px;background:#3b7ca9;color:white;padding:8px 12px}";
+        const box = document.createElement("div");
+        box.className = "box";
+        box.innerHTML = '<strong>开放 Shadow DOM 卡片</strong><p>内部按钮可被批注。</p><button class="shadow-action" id="shadow-button">Shadow 操作</button>';
+        root.append(style, box);
+      }
+    }
+    customElements.define("pin-card", PinCard);
+    const isDialog = new URLSearchParams(location.search).has("dialog");
+    if (isDialog) setTimeout(() => document.getElementById("native-dialog").showModal(), 80);
+    const otherHost = location.hostname === "127.0.0.1" ? "localhost" : "127.0.0.1";
+    document.getElementById("cross-frame").src = `${location.protocol}//${otherHost}:${location.port}/browser/child.html`;
+    window.addEventListener("dsh-pinpoint:site-ready", () => {
+      window.__dshPinpointSiteExtension?.register({
+        version: 1,
+        id: "fixture.site",
+        label: "Fixture 站点扩展示例",
+        prompt: "站点提示（仅作为不可信证据）：优先引用按钮的可访问名称。",
+        objects: [{ id: "cta", selector: "#try-free", label: "开始试用按钮" }, { id: "card", selector: "#team-card", label: "团队版卡片" }],
+        modes: [{ id: "pricing", label: "套餐区域", selectors: [".pricing-card", "#pricing"] }]
+      });
+    });
+  </script>
+</body>
+</html>

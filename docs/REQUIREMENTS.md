@@ -3,7 +3,7 @@
 - 状态：开发基线（v0.1.1 修订；全部功能本期交付）
 - 版本：v0.1.1
 - 日期：2026-12-28
-- 关联文档：[技术设计](./DESIGN.md)、[调研附录](./RESEARCH.md)、[开发规范](../AGENTS.md)
+- 关联文档：[技术设计](./DESIGN.md)、[调研附录](./RESEARCH.md)、[用户指南](./USER-GUIDE.md)、[验证记录](./VERIFICATION.md)、[开发规范](../AGENTS.md)
 
 > 版本规则：本项目、文档与发布标签统一使用三段式语义化版本，例如 `v0.1.1`；`package.json` 写成 `0.1.1`。本期版本为 `v0.1.1`，不使用两段式版本号。
 
@@ -305,7 +305,7 @@ Reply protocol: 对每条已处理的批注，在新的一行以“批注 N：�
 - [ ] 第 8 节 A1–A24 在 DSH 0.4.0-rc.1 Desktop 的 macOS 与 Windows 上完成验证并记录系统版本、架构、DSH 构建号、缩放比例与结果。
 - [ ] 自动化测试覆盖 store CAS、MessageBuilder、sanitize、编号重排、截图策略、回复解析、Adjust 回滚、成果物定位、站点授权、平台路径与原子写入。
 - [ ] 插件能在 macOS 与 Windows 通过 Plugins → Add plugin 以本地目录安装同一版本，显示正确名称/描述/图标/详情，启用/禁用正常。
-- [ ] README、`docs/DETAIL.md`（用户指南）与 `AGENTS.md` 齐备，列出已知限制（DSH Web 不支持、跨源 iframe、closed shadow root、转换引擎不可用等）与双平台验证结论。
+- [ ] README、`docs/USER-GUIDE.md`（用户指南）、`docs/DETAIL.md` / `docs/DETAIL.zh.md`（DSH 插件详情页，各含一张特性图）、`docs/VERIFICATION.md`（实测记录与未验证项）与 `AGENTS.md` 齐备，列出已知限制（DSH Web 不支持、跨源 iframe、closed shadow root、转换引擎不可用等）与双平台验证结论。
 - [ ] 无未处理的控制台异常；卸载后零残留。
 - [ ] 不修改 DSH 核心，不修改用户现有 profile（测试在独立 profile 进行）；业务代码不在两平台间分叉。
 - [ ] 项目级版本号与元数据均为三段式 `0.1.1` / `v0.1.1`，文档与实现一致。

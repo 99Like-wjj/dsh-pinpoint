@@ -65,7 +65,7 @@ dsh-pinpoint/
   client.js                   # Client 构建产物：window.__ModuleLoader__.load({ id: "dsh-pinpoint", factory(require) {...} })
   icon.svg                    # 实现阶段按 dsh-doc artwork 规范绘制原创图标
   locale/{zh,en}.json         # meta.title / meta.description / meta.detail 与可选 UI 文案
-  docs/                       # REQUIREMENTS.md、DESIGN.md、RESEARCH.md、DETAIL.md（用户指南）、screenshots/
+  docs/                       # REQUIREMENTS.md、DESIGN.md、RESEARCH.md、USER-GUIDE.md、VERIFICATION.md、DETAIL*.md（DSH 单图插件详情）、preview.svg
   src/
     shared/                   # 数据模型、常量、纯函数（sanitize/编号/消息构建/回复解析/成果物/站点扩展）
       protocol.ts
@@ -289,7 +289,7 @@ export interface PendingBatch {
 
 ### 4.2 持久化
 
-1. **待发送 JSON**：声明一个 `defineDomain({ name: "dsh-pinpoint", version: 1, tables: { pending: domainTable(PendingBatchSchema) } })`，按 `sessionId` 写入/读取。写操作经 Host 串行化；每次保存/编辑/删除/清空立即更新 `revision` 并持久化（durable 后再响应 Client）。读取在插件加载时进行；Client 挂载后 GET 恢复当前会话。
+1. **待发送 JSON**：声明一个存储领域（领域名必须符合 DSH `UNIT_NAME_RE`，因此使用下划线 `dsh_pinpoint` 而非带连字符的包名）：`{ name: "dsh_pinpoint", version: 1, tables: { pending, settings, sites } }`，按 `sessionId` 写入/读取。写操作经 Host 串行化；每次保存/编辑/删除/清空立即更新 `revision` 并持久化（durable 后再响应 Client）。读取在插件加载时进行；Client 挂载后 GET 恢复当前会话。
 2. **截图缓存**：保存批注时，浏览器条目通过 `webview.capturePage` 裁剪，成果物条目通过允许的预览截图路径采集；压缩到合理大小（最长边约 1600 px，JPEG 0.8 或 PNG 视情况）→ base64 通过认证路由上传。Host 校验格式/大小，写到 `DSH_HOME/pinpoint/shots/<id>.<ext>`（文件名白名单，目录权限尽力而为），在待发项里记录 `ScreenshotRef`。发送时读取文件交给 `ctx.attachments.saveImage`，发送成功后删除；启动时清理超过 7 天或不属于任何待发项的孤儿文件。路径用平台 API 拼接，Windows 上对删除/重命名占用做有限重试。
 3. **已发送**：不再保留待发记录；在 `agent/pre-step` 追加的上下文消息里带 `source` 元数据（`kind: "dsh-pinpoint"`、`snapshotId`、items 的公开字段、surface 摘要）与正文。`conversation.chat.node` 卡片从会话日志重建；不依赖截图缓存。
 4. **降级**：若 `ctx.storageDomain` 不可用（或 domain open 失败），告警并在内存中保留待发（断线/重启丢失，UI 提示）；不因为存储失败阻断保存与发送。
@@ -402,7 +402,7 @@ pre-step reject / 非普通用户消息 --> pending 保留
 ### 6.7 成果物适配（统一队列与 MessageBuilder）
 
 - **统一入口**：`ArtifactAdapter` 接口提供 `discoverActive()`、`captureSelection()`、`restoreAnchor(item)`、`captureScreenshot()`；HTML、PDF、Office、Excel、图片各自实现自己的定位与几何转换，但都产出同一种 `AnnotationItem`，进入同一 PendingStore、编号、附件卡、pre-step 与聊天卡。
-- **HTML 预览**：`HtmlPreviewAdapter` 复用 DSH 的 HTML 预览注册点，在符合策略的 iframe 内使用 `postMessage` 桥接元素/区域/文字选区；宿主只把事件当作不可信数据，经 schema 校验后保存。静态安全预览不授予脚本和桥接权限，此时入口禁用并说明。文件路径使用 DSH 资源地址与规范化路径，跨平台一致。
+- **HTML 预览**：DSH 0.4.0-rc.1 的交互式 HTML 预览是 `sandbox="allow-scripts"` 的不透明来源 blob iframe，父窗口不可直接读取 `contentDocument`。适配器在保持 sandbox 不变的前提下读取该 blob 的 bootstrap HTML，在 `document.close()` 之后注入 PageProbe 和带随机令牌、方法白名单的 `postMessage` 桥，再以新 blob URL 交回 iframe；父窗口只接受 `event.source === iframe.contentWindow` 的校验消息。静态安全预览（`sandbox=""`）无脚本能力，入口禁用并说明。文件路径使用 DSH 资源地址与规范化路径，跨平台一致。
 - **PDF / Office**：读取 DSH PDF.js 文本层提供的页码、文字、前后文与页内矩形；Word/PPT 复用 DSH `office-kit` 的平台匹配 LibreOffice 引擎转换出的 PDF，不重复实现转换器，不依赖系统 Office。引擎缺失或转换失败时显示明确提示；W1 需在 macOS 与 Windows 的官方 0.4.0-rc.1 安装包中验证 `office-kit` 和引擎可加载。
 - **Excel**：在 DSH Excel 预览中读取当前工作表与选区地址（如 `Sheet1!B2:D7`），支持整行/整列；不复制单元格内容到模型上下文，除非用户评论本身包含。选区地址规范化并在重开工作簿时按地址重定位。
 - **图片灯箱**：把灯箱显示矩形映射到图片自然尺寸，保存规范化后的图片矩形与可选标注笔画；可发送原图引用或标注后 PNG，原文件保持不变。

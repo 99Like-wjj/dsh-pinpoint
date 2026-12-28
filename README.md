@@ -1,54 +1,66 @@
 # dsh-pinpoint
 
-**Pinpoint 页面批注** · Codex 风格的内置浏览器批注 —— 为 DeepSeek Harness（DSH）Desktop 的侧栏内置浏览器与成果物预览提供批注体验：指向元素、框选区域或选择文字，写清修改意图，必要时用 Adjust 实时预览样式，批注随下一条消息交给 Agent，并在回复中可点名回跳。
+**Pinpoint 页面批注** · Codex 风格的内置浏览器批注 —— 为 DeepSeek Harness（DSH）Desktop 的侧栏内置浏览器、成果物预览和旧回复文字提供批注体验：指向元素、框选区域或选择文字，写清修改意图，必要时用 Adjust 临时预览样式，批注随下一条消息交给 Agent，并可在回复中按编号回跳。
 
-> 状态：需求、技术设计与项目开发规范已按 `v0.1.1` 修订（2026-12-28），尚未开始编码。本期将一次性完成全部功能需求，不按功能分批交付。
+> 状态：`v0.1.1` 功能实现与自动化测试已落地，macOS 实机自测记录与未验证项见 [VERIFICATION.md](./docs/VERIFICATION.md)；Windows 实机验证按用户决定暂后。当前仍存在未实机验证的验收项，不宣称全量 DoD 已完成。
 
-## 目标体验
+## 功能范围
 
-1. 在右侧栏浏览器点击 **批注**（Annotate）进入批注模式；
-2. 悬停高亮，点选元素、拖框选区域或选择文字；
-3. 在目标旁写评论；需要时展开 **Adjust** 实时预览样式，可撤销、重做、重置和取消回滚；
-4. 保存后出现编号标记，批注汇总到输入框上方的附件卡；
-5. 正常发送消息时，批注随同一条消息作为上下文交给模型；
-6. 回复中的“批注 N：” / “Annotation N:”变成可点击芯片，可点回页面标记；
-7. 同一套队列与协议扩展到 HTML、PDF、Word、PPT、Excel、图片成果物，以及旧回复文字批注与逐站授权的站点扩展 API。
+本期 `v0.1.1` 一次实现 FR-01 至 FR-21，不按功能分批：
 
-## 本期范围（v0.1.1）
+- 右侧栏浏览器的 Annotate 入口、元素点选、区域拖选与文字选区；
+- 锚定评论编辑器、编号标记、模式条、临时暂停与隐藏/显示标记；
+- Adjust 实时样式预览，支持逐项重置、撤销/重做与完全回滚；
+- 输入框上方附件卡、随下一条消息发送、CAS 持久化与失败保留；
+- 截图策略（始终包含 / 仅框选区域）、模型无视觉时降级；
+- 回复点名芯片与回跳、旧回复文字批注；
+- HTML、PDF、Word、PPT、Excel 与图片预览批注；
+- 受控、默认关闭、逐站授权的站点扩展 API；
+- macOS 与 Windows 共用的一份跨平台插件包、同一协议与同一业务代码。
 
-- **全量交付**：FR-01 至 FR-21 与全部非功能需求都在本期完成，不把 Adjust、文字选区、回复芯片、成果物、回复文字或站点扩展 API 推迟到后续版本。
-- **双平台**：支持 DSH 0.4.0-rc.1 Desktop 的 macOS 与 Windows；采用同一产品、同一代码库、同一功能集和同一数据协议，默认交付一份跨平台插件包。平台差异集中在适配层，不开发两套产品。
-- **不支持**：DSH Web（跨源 iframe 无法读 DOM）、Linux、外部 Chrome/Edge 扩展；这些不属于本期交付。
-- **版本号**：项目、文档与发布标签统一使用三段式语义化版本（当前 `v0.1.1`；`package.json` 写 `0.1.1`），禁止两段式项目版本。
-- **暂不发布**：先做本地目录安装；npm 发布、官方索引与许可证按用户后续决定。
+DSH Web 构建明确不支持；Linux 不在本期范围。
 
-## 项目文档
+## 安装（本地目录）
 
-- [需求设计（PRD）](./docs/REQUIREMENTS.md) —— v0.1.1 全量范围、FR-01～FR-21、交互规范、A1–A24 验收场景与 DoD
-- [技术设计](./docs/DESIGN.md) —— 架构、DSH 扩展点、统一数据模型、Host/Client 流程、成果物与平台适配、测试与 W0–W8 工作包
-- [调研附录](./docs/RESEARCH.md) —— Codex 批注体验拆解与 DSH 插件对比（历史调研；范围与排期以 v0.1.1 文档为准）
-- [开发规范（AGENTS.md）](./AGENTS.md) —— 版本号、双平台、范围、安全、编码与验收规则
+1. 安装开发依赖并构建：`pnpm install`，然后 `node scripts/build.mjs`。
+2. 在 DSH Desktop `0.4.0-rc.1` 打开 **插件 → 添加插件**，选择项目目录。
+3. 启用 **Pinpoint 页面批注**，新建会话并打开右侧栏浏览器。
 
-## 关键决策
+不发布 npm、不修改 DSH 核心、不手工改写用户 profile。许可证与发布方式尚未决定。
 
-- 项目 / npm 包名：`dsh-pinpoint`；显示名：Pinpoint 页面批注；副标题：Codex 风格的内置浏览器批注。
-- 平台：DSH 0.4.0-rc.1 Desktop，macOS 与 Windows 均为第一等平台；Windows 实机验收是发布硬门槛。
-- 发送：跟随输入框的正常发送，由 `agent/pre-step` 追加独立批注上下文；不直接改写用户原文。
-- 持久化：待发送 JSON 走 `ctx.storageDomain`；截图缓存位于 `DSH_HOME` 下的插件自有目录，使用平台路径 API 与原子写入。
-- 单产品：不因平台复制业务代码；若确需平台安装产物，仅发布同一产品的 macOS 版与 Windows 版。
-- 许可证与 npm 发布：暂未决定。
+## 平台
 
-## 开发与验证约束
+- 目标：DSH `0.4.0-rc.1` Desktop 的 macOS 与 Windows，单一产品、单一代码库、同一功能集与协议。
+- 当前主机：macOS。Windows 实机验证按用户 2026-12-28 的决定先不做，[VERIFICATION.md](./docs/VERIFICATION.md) 会保留未验证标记；在补做 Windows 验收前不能对外宣布双平台验证完成。
+- DSH Web、跨源 iframe、closed shadow root、Linux 不支持。
+- 项目版本统一三段式：文档与发布标签 `v0.1.1`，`package.json` 为 `0.1.1`。
 
-- 不修改 DSH 核心、不替换官方 Browser/Chat/Layout 提供方；只使用公开 slot 与服务。
-- DSH 内部 DOM（浏览器工具栏、webview、右侧栏、聊天回复文本）依赖集中在适配层，带能力探测、回退与卸载清理。
-- 页面、成果物、旧回复文字与站点声明内容一律视为不可信证据；不绕过同源策略/CSP，不读取 cookie/localStorage。
-- 测试与安装使用隔离 profile，不直接动用户当前 desktop profile；Windows 与 macOS 都要有实际验证记录，未验证不得标完成。
-- 具体规范见 [AGENTS.md](./AGENTS.md)。
+## 使用速览
 
-## 当前排期与下一步
+1. 打开浏览器，点击 **批注**（或回退的浮动入口）；
+2. 悬停选择元素、拖动选择区域，或在文字子模式下拖选文字；
+3. 写评论；需要时展开 **调整** 预览样式；
+4. 保存后通过输入框上方的附件卡管理待发批注，正常发送消息；
+5. 回复中的“批注 N：” / “Annotation N:”可点击回到目标；
+6. 打开 HTML/PDF/Word/PPT/Excel/图片预览可继续使用同一批注队列；选中旧回复文字也能添加批注。
 
-- W0：需求、技术设计、README 与 `AGENTS.md` 修订已完成。
-- 下一步 W1：在 macOS 与 Windows 的隔离测试 profile 中做最小能力探针，验证 webview、slot、storageDomain、attachments、pre-step、文档预览、聊天文本交互、站点桥与 Office 转换引擎，并记录 GO/NO-GO 与各平台实际行为。
-- 随后按 W2→W3→W4 建立工程、Host 与浏览器主循环；W5–W8 在依赖满足后并行推进。工作包只是实现顺序，全部完成才发布 `v0.1.1`。
-- 详细工作包与粗估见 [技术设计第 12 节](./docs/DESIGN.md#12-里程碑与工作包)。
+详细步骤、站点扩展 API 示例与排错见 [用户指南](./docs/USER-GUIDE.md)。
+
+## 开发与自测
+
+- `node scripts/build.mjs`：构建 `index.js`（Host）与 `client.js`（Client ModuleLoader bundle）。
+- `node scripts/test.mjs`：用 esbuild 编译测试后用 `node:test` 执行；`node scripts/test.mjs --filter=host` 可单独运行某组测试。
+- `node node_modules/typescript/bin/tsc --noEmit`：严格类型检查。
+- `node scripts/verify.mjs`：构建、检查 manifest/产物/本地化资源并运行全部测试。
+- `node scripts/fixture-server.mjs`：启动本地夹具服务器 `http://127.0.0.1:4173/browser/main.html`。
+
+工程与测试约束见 [AGENTS.md](./AGENTS.md)。脚本全部为纯 Node，Windows 与 macOS 可运行。
+
+## 文档
+
+- [需求设计（PRD）](./docs/REQUIREMENTS.md) — v0.1.1 全量范围、FR-01～FR-21、A1–A24 与 DoD
+- [技术设计](./docs/DESIGN.md) — 架构、DSH 扩展点、统一数据模型、Host/Client 流程、成果物与平台适配
+- [用户指南](./docs/USER-GUIDE.md) — 安装、交互、站点扩展 API、快捷键与排错
+- [验证记录](./docs/VERIFICATION.md) — macOS 自测证据、未验证项与 Windows 押后说明
+- [开发规范](./AGENTS.md) — 版本号、双平台、范围、安全、编码与验收规则
+- [调研附录](./docs/RESEARCH.md) — 历史调研，已被 v0.1.1 文档取代

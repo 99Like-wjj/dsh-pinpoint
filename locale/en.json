@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Pinpoint page annotations",
+    "description": "Point at elements, regions or text in the DSH Desktop sidebar browser and previews, write a note, and use Adjust to preview color, type and spacing changes. Annotations travel with your next message, and numbered references in the reply jump back to the target. Supports HTML, PDF, Word/PPT, Excel, image previews, earlier replies and per-site authorized site extensions. Requires DSH 0.4.0-rc.1 Desktop on macOS or Windows; DSH Web, cross-origin iframes and closed shadow roots are unsupported. Screenshots increase model token usage.",
+    "detail": "docs/DETAIL.md"
+  }
+}
