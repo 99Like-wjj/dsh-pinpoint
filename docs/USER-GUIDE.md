@@ -72,7 +72,7 @@
 
 同一套队列与协议适用于 DSH 的 HTML、PDF、Word、PPT、Excel 与图片预览。打开右侧栏预览并进入批注后：
 
-> **Office 预览的回退方式**：DSH 0.4.0-rc.1 的原生 Office 预览（FrameForwarding）把内容渲染在原生层，宿主无法在其上读取文本层或叠放选区与评论框。Pinpoint 启用时会以更高优先级占用 `sidebar.right.tab.document.office.native` 席位，并在挂载时报告原生预览不可用，让 DSH 走官方回退：Word/PPT 转换为 PDF 文本层，Excel 使用浏览器表格视图。启用期间原生 Office 查看器的部分只读功能不再显示；插件停用或卸载后该覆盖注册随生命周期移除，原生预览恢复（此恢复行为尚待实机复核）。转换引擎不可用或失败时，由 DSH 显示原因。
+> **Office 预览的回退方式**：DSH 0.4.0-rc.1 的原生 Office 预览（FrameForwarding）把内容渲染在原生层，宿主无法在其上读取文本层或叠放选区与评论框。Pinpoint 启用时会以更高优先级占用 `sidebar.right.tab.document.office.native` 席位，并在挂载时报告原生预览不可用，让 DSH 走官方回退：Word/PPT 转换为 PDF 文本层，Excel 使用浏览器表格视图。启用期间原生 Office 查看器的部分只读功能不再显示；插件停用或卸载后该覆盖注册随生命周期移除，原生预览恢复。实机验证时，当 DSH 内置的 **Office 只读预览** 已启用，停用 Pinpoint 后刷新当前预览标签即可从 PDF 回退恢复为原生视频预览；如果该内置插件本来就没有启用，DSH 自己会直接使用 PDF/表格回退。转换引擎不可用或失败时，由 DSH 显示原因。
 
 - **HTML**：在允许交互的预览中采集元素、区域或文字，批注带文件路径/资源地址与 selector。DSH 0.4.0-rc.1 的交互式预览使用 `allow-scripts` 沙箱；插件在不放宽沙箱的前提下为预览注入受限的 `postMessage` 桥。静态安全预览不允许脚本，或上游预览结构改变导致桥接无法安装时，会禁用并提示无法批注，不破坏预览。
 - **PDF / Word / PPT**：在 PDF 文本层或 Office 经 DSH 转换后的 PDF 上选择文字，记录文件、页码、选中文字与前后文。从待发列表重新编辑已有文本批注时，会按页码和选中文字在当前文本层重新计算选区矩形，避免页面缩放或滚动后高亮错位。Word/PPT 转换使用 DSH `office-kit` 与平台匹配的 LibreOffice 引擎，不要求系统安装 Microsoft Office。引擎不可用或转换失败时提示原因。
@@ -122,7 +122,7 @@ macOS 的修饰键提示使用 Cmd，Windows 使用 Ctrl；界面文案跟随 DS
 - 页面 DOM 结构变化、元素卸载或导航后，旧锚点可能失效；保留评论但标记“定位可能失效”。
 - 页面内截图依赖 Electron `<webview>.capturePage`；成果物预览若没有可用的受限截图路径，只保存文本引用并标明截图不可用。
 - 页面工具条、浏览器 DOM、PDF.js 文本层、Excel 预览、图片预览与聊天消息结构都属于 DSH 内部 DOM 适配点，已集中隔离并带能力探测。若 DSH 升级改变结构，可能退化为浮动入口或禁用相应批注入口，不影响 DSH 其他功能。
-- Office 预览依赖 DSH 自带的 `office-kit` 与平台匹配引擎；引擎没有安装或转换失败时不能批注转换后的文本层。Pinpoint 启用期间会优先使用 DSH 官方 PDF/表格回退，而不是原生 FrameForwarding 预览。
+- Office 预览依赖 DSH 自带的 `office-kit` 与平台匹配引擎；引擎没有安装或转换失败时不能批注转换后的文本层。Pinpoint 启用期间会优先使用 DSH 官方 PDF/表格回退，而不是原生 FrameForwarding 预览；停用或卸载 Pinpoint 后，如果当前标签页仍保留回退状态，刷新该预览或重新打开文件即可重新尝试原生预览（需 DSH 已启用 Office 只读预览）。
 - 本轮 Codex 风格视觉对齐在 DSH 深色主题下核对；浅色主题、不同缩放比例、英文界面与 Windows 字体差异未逐项复核。
 - 未发布到 npm，未选择许可证，未提交官方插件索引。
 

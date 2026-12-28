@@ -43,7 +43,7 @@ DSH Web 构建明确不支持；Linux 不在本期范围。
 4. 保存后通过输入卡片内的批注胶囊和圆形 `…` 列表管理待发批注，正常发送消息；
 5. 回复中的“批注 N：” / “Annotation N:”可点击回到目标；
 6. 打开 HTML/PDF/Word/PPT/Excel/图片预览可继续使用同一批注队列；选中旧回复文字也能添加批注。
-7. Pinpoint 启用期间，Word/PPT 会经 DSH 官方回退转换为 PDF，Excel 会使用浏览器表格视图，以便在预览上批注；停用插件后恢复 DSH 原生 Office 预览（恢复行为待实机复核）。
+7. Pinpoint 启用期间，Word/PPT 会经 DSH 官方回退转换为 PDF，Excel 会使用浏览器表格视图，以便在预览上批注；当 DSH 内置的 **Office 只读预览** 已启用时，停用 Pinpoint 并刷新预览标签即可恢复原生 Office 预览。
 
 详细步骤、站点扩展 API 示例与排错见 [用户指南](./docs/USER-GUIDE.md)。
 

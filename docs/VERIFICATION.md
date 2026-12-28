@@ -11,7 +11,7 @@
 | DSH | `0.4.0-rc.1`（本机 Desktop 安装包） |
 | 插件版本 | `v0.1.1`（`package.json` `0.1.1`） |
 | 隔离 Web profile | `.pinpoint-test-home`（`pinpoint-mac`，通过 Plugins → Add plugin 安装） |
-| 隔离 Desktop profile | `.pinpoint-desktop-home`（早期 Desktop 验证）；`.pinpoint-goal-home` + `.pinpoint-goal-userdata`（本轮 Codex 风格 UI 与成果物补充验证） |
+| 隔离 Desktop profile | `.pinpoint-desktop-home`（早期 Desktop 验证）；`.pinpoint-goal-home` + `.pinpoint-goal-userdata`（Codex 风格 UI 与成果物补充验证）；`.pinpoint-verify-home` + `.pinpoint-verify-userdata`（停用、卸载与 Office 原生恢复验证） |
 
 所有隔离实例都使用同一安装包和独立数据目录，未改动用户的 `~/.dsh/profiles/desktop` 或正在使用的 DSH 进程。
 
@@ -42,7 +42,7 @@
 - 在 macOS Desktop 隔离实例中通过 **插件 → 添加插件** 输入项目本地目录，安装成功；提示“已安装 / 版本 0.1.1”，点击“立即启用”后插件页显示 **运行中**。
 - 插件名称“Pinpoint 页面批注”、v0.1.1、描述、原创图标与单图详情页（`docs/preview.svg`）在真实 Desktop 插件页可见。
 - 同一目录在隔离 DSH Web profile 中也通过 Plugins → Add plugin 成功安装并启用；插件页显示同样元数据与描述。
-- 未测试停用/卸载后清理（A11），也未实机复核停用后 Office 原生预览是否恢复。
+- 停用/卸载清理与停用后 Office 原生预览恢复已在新的隔离 profile 中补测，见 4.5。
 
 ### 4.2 Codex 风格界面与浏览器批注（本轮补充）
 
@@ -72,12 +72,24 @@
 - **PDF（A18）**：`sample.pdf` 经可信鼠标拖选文本并保存，磁盘记录 `surfaceKind=pdf-text`、`artifact.kind=pdf`、`filePath`、`resourceAddress`、`pageNumber=1`、`selectedText="Conversion rate increased by 14 perc"`、`prefix/suffix`、`rects` 与 `screenshotError="artifact-preview"`；页面出现蓝色圆形 marker 与蓝色文本选中线。本轮重新验证了编辑态实时候选文本对齐（见 4.2）。
 - **Word（A18）**：`sample.docx` 在 DSH 官方回退下打开为 PDF 文本预览（页面可读到 17 个以上文本 span）；拖选“本”后打开编辑器并保存，磁盘记录 `surfaceKind=office-text`、`artifact.kind=office`、`filePath`、`pageNumber=1` 与评论“Word 转换预览中的文字批注测试。”。
 - **PowerPoint（A18）**：启用 OfficeFallback 覆盖并干净重启隔离 Desktop 后，`sample.pptx` 不再进入原生 FrameForwarding 预览，而是经 DSH 官方回退显示为 PDF：1 页、17 个文本 span、1 个 canvas、页面完整渲染，批注入口可用。未在 PPTX 上完成文本批注保存。
-- **Office 回退桥**：实现为 `sidebar.right.tab.document.office.native` 的 `priority: -1` 注册；组件挂载时调用 `onNativeUnavailable()` 一次，让 DSH 使用 PDF（Word/PPT）或 FortuneSheet（Excel）回退。PPTX 的回退切换已实机验证；停用插件后原生预览恢复尚未实机复核。
+- **Office 回退桥**：实现为 `sidebar.right.tab.document.office.native` 的 `priority: -1` 注册；组件挂载时调用 `onNativeUnavailable()` 一次，让 DSH 使用 PDF（Word/PPT）或 FortuneSheet（Excel）回退。PPTX 的回退切换及停用后的原生预览恢复均已实机验证，见 4.5。
 - **Excel（A19）**：打开 `sample.xlsx` 时出现 `[data-excel-preview]`、`.fortune-name-box`、`.luckysheet-sheets-item-active`（Sheet1），初始选区 A1；进入模式后在画布上拖选 A1:B2，公式栏显示 `A1:B2`，编辑器打开且 chip 为 `range`、目标为 `Sheet1!A1:B2`。蓝色选中框 `(724, 123.5, 149×43)` 与 `.luckysheet-cell-selected` 完全重合，编辑器放在选区右侧 `(887, 123.5)`；模式条位于 pane 底部。未保存/发送。
 - **图片（A20）**：`sample.png` 以 `[data-image-preview]` 打开（显示尺寸 575.5×323.72）；进入模式后模式条在 pane 底部（y=725..769），包含框选与画笔圆钮。拖出图片区域时编辑器 chip 为 `image`、摘要 `178 × 122 px`，蓝色选中框与拖选区域重合；画笔拖出 `155 × 55 px` 范围同样打开编辑器。未保存/发送，也未验证发送原图或标注后 PNG。
 - **成果物截图中限制**：PDF/Office/Excel/图片预览当前没有接入受限截图接口，保存时记录 `screenshotError="artifact-preview"` 并在列表显示“未附图”，不阻断保存；列表使用占位图标。
 
-### 4.5 DSH Web 与禁用路径（A10 部分）
+### 4.5 停用、卸载与 Office 原生预览恢复（A11/A24 补充）
+
+- 使用全新的隔离 `.pinpoint-verify-home` 与 `.pinpoint-verify-userdata`，通过插件页 **添加插件** 输入项目绝对路径完成安装（提示版本 0.1.1），点击 **立即启用** 后插件显示运行中，`#dsh-pinpoint-styles` 已挂载。
+- **Office 原生包开关**：DSH 的 **Office 只读预览** 内置插件在该 fresh profile 中默认关闭；此时停用 Pinpoint 后刷新 PPTX 仍显示 DSH 自己的 PDF 回退（17 个文本 span），因为原生预览根本未启用。随后在插件页启用 **Office 只读预览**（v0.4.0-rc.1，运行中）：
+  - Pinpoint 已停用、Office 原生包启用：刷新 `sample.pptx` 后为原生预览，可见 1 个 `<video>`（539×404.26），无 `[data-pdf-preview]`、无文本 span；
+  - 重新启用 Pinpoint 并刷新：切回 PDF 回退，1 页、17 个文本 span、canvas 可见、`.pin-artifact-annotate` 存在、video 可见数 0；
+  - 再次停用 Pinpoint 并刷新：恢复原生 `<video>`（539×404.26），PDF 元素消失；
+  - 完整卸载 Pinpoint、重启隔离 Desktop 后再打开该标签：仍为原生 `<video>`，`#dsh-pinpoint-styles` 与 Pinpoint DOM 均为 0。
+- **运行时停用清理**：先在浏览器夹具创建 1 条元素批注（观测到 marker=1、胶囊“停用清理验证用批注”、工具栏按钮、模式条、样式均存在）；随后在插件页点击“停用插件”，`#dsh-pinpoint-styles` 立即移除，`[data-pinpoint-ui]`、marker、胶囊、工具栏批注按钮与模式条计数全部为 0；返回会话后仍为 0。停用下，当前 PPTX 标签保留 PDF 回退状态，刷新预览后恢复原生 `<video>`。
+- **真实卸载**：停用后在插件详情“更多 → 卸载”确认；插件从插件列表消失，`profiles/desktop/package.json` 的 bundles 不再包含 `dsh-pinpoint`，`cordis.patch.yml` 不含 `pinpoint`，pnpm 日志记录 `- dsh-pinpoint link:/Volumes/.../dsh-pinpoint`。重启后插件不再加载（无样式/Pinpoint DOM）。
+- **卸载残留观察**：卸载并重启后，隔离 profile 的 `node_modules/dsh-pinpoint` 本地目录符号链接仍然存在（package.json、pnpm-lock 与 `.modules.yaml` 均已不含 dsh-pinpoint）；该残留属于 DSH 插件管理器/pnpm 对本地目录链接的清理行为，Pinpoint 未被加载。待发存储 `storages/dsh_pinpoint.json` 按设计保留（含测试批注），需由用户另行清除。
+
+### 4.6 DSH Web 与禁用路径（A10 部分）
 
 - 隔离 DSH Web 实例中插件已安装启用，`client.js` 的 `dsh-pinpoint-styles` 样式已挂载；打开 PDF 成果物预览时未注册可用的批注入口，界面显示禁用说明“批注仅支持 DSH Desktop（macOS / Windows）”。
 - Web profile 的 `/api/pinpoint/health` 返回 `{"ok":true,"version":"0.1.1","storage":"durable"}`；插件宿主持久化领域文件真实落盘。
@@ -97,7 +109,7 @@
 | A8 页面变化 | 部分通过 | 未验证（用户暂后） | 导航自动退出模式、待发保留、旧标记不误挂新 URL；恢复页面后选择器可命中标记恢复并显示页面已变化 |
 | A9 弹层、Shadow DOM、iframe | 部分通过 | 未验证（用户暂后） | 原生 dialog 弹层内成功批注；开放 Shadow DOM 与同源/跨源 iframe 未真实逐项验证 |
 | A10 Web 构建禁用 | 部分通过 | 不适用 | Web 端样式已加载、工具栏/批注入口不激活、成果物显示禁用说明；Web 内置浏览器 Tab 未启用实测 |
-| A11 卸载清理 | 未验证 | 未验证（用户暂后） | 卸载清理仅通过 fake ctx 单测/fiber disposer 检查；真实停用/卸载未执行，Office 原生岗位恢复也未复核 |
+| A11 卸载清理 | 部分通过 | 未验证（用户暂后） | 真实停用后样式、浮层、工具栏按钮、marker、待发胶囊与模式条均移除；真实卸载后插件页/包清单/patch 清除；Office 原生预览在启用内置 Office 只读预览时恢复。监听器/定时器未逐项探测；profile `node_modules` 本地目录符号链接残留；Windows 未验证 |
 | A12 可访问性与 i18n | 部分通过 | 未验证（用户暂后） | 中文实机：AX 名称/aria-pressed、Enter/Esc/Space、编辑器焦点；英文切换、IME、Cmd/Ctrl 快捷键显示未实机逐项验证 |
 | A13 Adjust | 部分通过 | 未验证（用户暂后） | 真实 UI：字号预览、撤销/重做/逐项重置、保存回滚与 tweaks 落盘；其他属性及来源提示未逐项点击 |
 | A14 文字选区 | 通过（主流程） | 未验证（用户暂后） | 真实拖选文字、编辑器、保存入队（浏览器与 PDF/Office）；跨源 iframe 不支持仅单测/代码核对 |
@@ -110,13 +122,13 @@
 | A21 回复文字与站点扩展 | 部分通过 | 未验证（用户暂后） | 站点逐站授权、声明、对象选择、弹层 UI 已实测（持久化为此前记录）；回复文字选择动作/回跳未真实验证 |
 | A22 双平台一致性 | 部分（仅 macOS 部分） | 未验证（用户暂后） | 共用同一代码/产物/协议；Windows 实机未执行 |
 | A23 版本与文档一致性 | 通过 | 不适用 | 自动化 metadata 测试：版本 0.1.1/v0.1.1、FR-01～FR-21、A1–A24、本地链接、图标/详情、无两段式项目版本 |
-| A24 安装与插件元数据 | 部分通过 | 未验证（用户暂后） | macOS Desktop 与 Web 隔离 profile 均通过 UI 本地目录安装、启用、显示元数据/图标/详情、运行中；停用/卸载未执行 |
+| A24 安装与插件元数据 | 部分通过 | 未验证（用户暂后） | macOS Desktop 与 Web 隔离 profile 均通过 UI 本地目录安装、启用、显示元数据/图标/详情、运行中；Desktop 停用与卸载已验证，Web 未执行卸载 |
 
 ## 6. 未验证项与诚实结论
 
 - Windows 实机验证按用户要求押后。FR-21 与 DoD 的 Windows 部分**未完成**。
-- macOS 未验证项：真实模型发送与回复芯片/回复文字卡片、英文界面、IME、100%/125%/150% 缩放、模式条拖动/Home、实际执行丢弃全部、静态 HTML 安全预览、Excel/图片批注的保存与发送、多页 PDF/Office、PPTX 文本保存、停用/卸载清理以及停用后 Office 原生预览恢复。
+- macOS 未验证项：真实模型发送与回复芯片/回复文字卡片、英文界面、IME、100%/125%/150% 缩放、模式条拖动/Home、实际执行丢弃全部、静态 HTML 安全预览、Excel/图片批注的保存与发送、多页 PDF/Office、PPTX 文本保存。部分项目已在本轮补测，包括停用/卸载后的 UI 清理与 Office 原生预览恢复；仍未逐项探测监听器/定时器，且真实卸载后隔离 profile 的 `node_modules/dsh-pinpoint` 本地目录符号链接残留。
 - 本轮 Codex 风格视觉对齐在 DSH 深色主题、1280×781 隔离窗口下核对；浅色主题、窄窗口与 Windows 字体差异未复核。Codex 应用本身因 Computer Use 授权超时未实际操作，三张截图为视觉/交互参考。
 - 测试过程中发现并修复的真实问题：原胶囊固定定位在输入卡片上方会压住空会话标题，已改为进入 composer 卡片附件流；4 条待发时列表弹层顶部溢出视口（修复前 y=-104），已按可用高度限制并内部滚动；从列表编辑时弹层未关闭，已随编辑器/批注模式关闭；PDF 重新编辑时旧选区矩形随缩放/滚动错位，改为按页码+选中文字实时计算文本层 Range 矩形并瞬时滚动；Excel 编辑器原先只锚定预览左上角，改为读取 `.luckysheet-cell-selected` 选区；模式条在短预览（如图片）上被编辑器遮挡，改为固定在预览 pane 底部；超过 2 条时最新批注不显示在胶囊中，改为显示最新两条。
 - 早期修复记录仍然有效：存储领域名必须匹配 DSH `UNIT_NAME_RE`（`dsh_pinpoint`）；`storageDomain` 晚于插件 apply 就绪时需提升为 durable；`--dsw-alias-bg-overlay` 不适合做面板底色；门户层级提升避免编辑器被附件卡遮挡。
-- 结论：实现已落地，自动化 74 项与 verify 通过，macOS 的浏览器主循环、核心成果物、站点扩展与 Codex 风格待发交互已有实机证据；仍有未验证项和 Windows 押后，不能声明 `v0.1.1` 全量 DoD 已完成。
+- 结论：实现已落地，自动化 74 项与 verify 通过，macOS 的浏览器主循环、核心成果物、站点扩展、Codex 风格待发交互、停用/卸载 UI 清理与 Office 原生预览恢复已有实机证据；仍有未验证项和 Windows 押后，不能声明 `v0.1.1` 全量 DoD 已完成。

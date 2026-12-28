@@ -122,7 +122,7 @@
 | ID | 优先级 | 需求 | 验收要点 |
 |---|---|---|---|
 | FR-16 | P0 | **HTML 预览批注**：接管/扩展 HTML 文档预览，在沙箱 iframe 内注入桥接，支持元素点选/区域/文字批注；批注带文件路径；发送走同一 MessageBuilder；处理相对资源与 CSP 限制。 | 本地 HTML 预览可点选批注并发送；Agent 拿到文件路径 + selector；静态安全预览模式下明确不可用。 |
-| FR-17 | P0 | **PDF / Word / PPT 文本批注**：PDF 文本层选区 → 批注；Word/PPT 经 DSH Office 官方回退转换出的 PDF 渲染复用；带文件路径、页码、选中文字、前后文；保存后显示蓝色选中文本标记，重新编辑时按当前文本层重算选区；支持删除线/批注（与 dsh-document-view 类似）。使用 DSH 0.4.0-rc.1 自带 `office-kit` / 平台匹配的 LibreOffice 引擎，不依赖系统安装 Microsoft Office；引擎不可用或转换失败时明确提示。启用 Pinpoint 时覆盖原生 Office FrameForwarding 席位以触发该回退，停用时移除覆盖。 | 可在 PDF/Word/PPT 选中文字保存并发送；页码/路径准确；被转换的 Office 文件定位可用或明确限制；在启用 Pinpoint 时 Word/PPT 使用官方 PDF 回退，停用后原生预览可恢复；macOS 与 Windows 两端行为一致。 |
+| FR-17 | P0 | **PDF / Word / PPT 文本批注**：PDF 文本层选区 → 批注；Word/PPT 经 DSH Office 官方回退转换出的 PDF 渲染复用；带文件路径、页码、选中文字、前后文；保存后显示蓝色选中文本标记，重新编辑时按当前文本层重算选区；支持删除线/批注（与 dsh-document-view 类似）。使用 DSH 0.4.0-rc.1 自带 `office-kit` / 平台匹配的 LibreOffice 引擎，不依赖系统安装 Microsoft Office；引擎不可用或转换失败时明确提示。启用 Pinpoint 时覆盖原生 Office FrameForwarding 席位以触发该回退，停用时移除覆盖。当 DSH 内置 Office 只读预览启用时，停用并刷新预览标签后恢复原生预览。 | 可在 PDF/Word/PPT 选中文字保存并发送；页码/路径准确；被转换的 Office 文件定位可用或明确限制；在启用 Pinpoint 时 Word/PPT 使用官方 PDF 回退，停用后原生预览可恢复；macOS 与 Windows 两端行为一致。 |
 | FR-18 | P0 | **Excel 单元格/区域批注**：画布表格无文本层，使用公式栏选区地址（如 `Sheet1!B2:D7`）定位，支持整行/整列；不读单元格内容。 | 选中单元格/区域后保存批注；地址准确；发送后提示模型按地址定位；两端可用。 |
 | FR-19 | P0 | **图片灯箱批注**：图片预览中拖矩形/标注笔、保存区域与备注；发送原图引用或标注后 PNG；与统一队列。 | 可区域批注并发送；标注可编辑/删除；不改变原文件；两端可用。 |
 
