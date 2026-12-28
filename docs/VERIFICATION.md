@@ -11,7 +11,7 @@
 | DSH | `0.4.0-rc.1`（本机 Desktop 安装包） |
 | 插件版本 | `v0.1.1`（`package.json` `0.1.1`） |
 | 隔离 Web profile | `.pinpoint-test-home`（`pinpoint-mac`，通过 Plugins → Add plugin 安装） |
-| 隔离 Desktop profile | `.pinpoint-desktop-home`（早期 Desktop 验证）；`.pinpoint-goal-home` + `.pinpoint-goal-userdata`（Codex 风格 UI 与成果物补充验证）；`.pinpoint-verify-home` + `.pinpoint-verify-userdata`（停用、卸载与 Office 原生恢复验证）；`.pinpoint-send-home` + `.pinpoint-send-userdata`（浏览器/回复文字批注本地模拟模型发送）；`.pinpoint-artifact-send-home` + `.pinpoint-artifact-send-userdata`（成果物批注本地模拟模型发送）；`.pinpoint-pdf-home` + `.pinpoint-pdf-userdata`（多页 PDF 验证） |
+| 隔离 Desktop profile | `.pinpoint-desktop-home`（早期 Desktop 验证）；`.pinpoint-goal-home` + `.pinpoint-goal-userdata`（Codex 风格 UI 与成果物补充验证）；`.pinpoint-verify-home` + `.pinpoint-verify-userdata`（停用、卸载与 Office 原生恢复验证）；`.pinpoint-send-home` + `.pinpoint-send-userdata`（浏览器/回复文字批注本地模拟模型发送）；`.pinpoint-artifact-send-home` + `.pinpoint-artifact-send-userdata`（成果物批注本地模拟模型发送）；`.pinpoint-pdf-home` + `.pinpoint-pdf-userdata`（多页 PDF 验证）；`.pinpoint-static-home` + `.pinpoint-static-userdata`（静态安全 HTML 预览验证） |
 
 所有隔离实例都使用同一安装包和独立数据目录，未改动用户的 `~/.dsh/profiles/desktop` 或正在使用的 DSH 进程。
 
@@ -69,7 +69,7 @@
 
 ### 4.4 成果物预览（A17/A18/A19/A20 部分）
 
-- **HTML 预览（A17）**：在隔离 Desktop 打开 `sample.html`，DSH 交互式预览是 blob URL + `sandbox="allow-scripts"` iframe。适配器保持 sandbox 不变并注入带随机令牌与白名单的 postMessage 桥；真实 UI 中批注入口可用，进入模式后点击“查看明细”打开编辑器并显示目标，保存为 `surfaceKind = "html-element"`、`selector = "#artifact-cta"` 与 `filePath = ".../test/fixtures/artifacts/sample.html"`，并记录 `screenshotError = "artifact-preview"`。本轮未重新回归 HTML 预览，仅保留此前实机记录。
+- **HTML 预览（A17）**：在隔离 Desktop 打开 `sample.html`，DSH 交互式预览是 blob URL + `sandbox="allow-scripts"` iframe。适配器保持 sandbox 不变并注入带随机令牌与白名单的 postMessage 桥；真实 UI 中批注入口可用，进入模式后点击“查看明细”打开编辑器并显示目标，保存为 `surfaceKind = "html-element"`、`selector = "#artifact-cta"` 与 `filePath = ".../test/fixtures/artifacts/sample.html"`，并记录 `screenshotError = "artifact-preview"`。本轮另补测静态安全预览：在隔离 profile 的全局设置中关闭“显示代码工作视图”（驱动 `interactivePreview`），打开 `sample.html` 后获得 `iframe[data-html-preview]` 且 `sandbox=""`；`.pin-artifact-annotate` 为 disabled，title 与 `.pin-unsupported-inline` 均显示“当前预览为静态安全模式，无法批注”，预览 iframe 正常渲染。
 - **PDF（A18）**：`sample.pdf` 经可信鼠标拖选文本并保存，磁盘记录 `surfaceKind=pdf-text`、`artifact.kind=pdf`、`filePath`、`resourceAddress`、`pageNumber=1`、`selectedText="Conversion rate increased by 14 perc"`、`prefix/suffix`、`rects` 与 `screenshotError="artifact-preview"`；页面出现蓝色圆形 marker 与蓝色文本选中线。本轮重新验证了编辑态实时候选文本对齐（见 4.2）。
 - **多页 PDF**：用 `cupsfilter` 临时生成 2 页 PDF 并放入夹具目录；DSH 渲染出 2 个 `.page`（`data-page-number=1/2`）与各自文本层。将第 2 页滚动到视口后在“Quarterly”上拖选，编辑器目标为“第 2 页 · Quarterly”；保存后磁盘记录 `artifact={kind:"pdf", filePath:".../pinpoint-multipage.pdf", pageNumber:2, pageCount:2}`、`textAnchor.pageNumber=2`、`selectedText="Quarterly"`、前后文与 rects；蓝色 marker `(1239.5, 74)` 位于第 2 页（页 rect y=76）右上角。测试后临时 PDF 与隔离 profile 已删除。
 - **Word（A18）**：`sample.docx` 在 DSH 官方回退下打开为 PDF 文本预览（页面可读到 17 个以上文本 span）；拖选“本”后打开编辑器并保存，磁盘记录 `surfaceKind=office-text`、`artifact.kind=office`、`filePath`、`pageNumber=1` 与评论“Word 转换预览中的文字批注测试。”。
@@ -134,7 +134,7 @@
 | A14 文字选区 | 通过（主流程） | 未验证（用户暂后） | 真实拖选文字、编辑器、保存入队（浏览器与 PDF/Office）；跨源 iframe 不支持仅单测/代码核对 |
 | A15 回复点名 | 部分通过（主流程已实测） | 未验证（用户暂后） | 本地模拟模型回复“批注 1：…”渲染为可点击芯片；点击可高亮回复文字并提示“已定位回复文字”；指向已发送浏览器批注的芯片可让 `#try-free` 短暂描边。外部真实模型格式兼容与模型未按协议回复时仅保留卡片的路径未实测 |
 | A16 模式细节 | 部分通过 | 未验证（用户暂后） | 隐藏/显示标记、Esc、Space 暂停恢复、退出、模式条拖动与 Home、实际丢弃全部已实测；截图设置实时生效未实机切换 |
-| A17 HTML 预览 | 部分通过 | 未验证（用户暂后） | 交互式沙箱 HTML 预览经保持 sandbox 的桥接成功批注并保存文件路径/selector；静态安全预览禁用未实测 |
+| A17 HTML 预览 | 部分通过 | 未验证（用户暂后） | 交互式沙箱 HTML 预览经保持 sandbox 的桥接成功批注并保存文件路径/selector；静态安全预览 `sandbox=""` 已验证批注按钮禁用并提示原因、预览不受破坏；HTML 批注未在模拟模型端到端发送 |
 | A18 PDF / Word / PPT | 部分通过 | 未验证（用户暂后） | PDF、DOCX 与 PPTX 文本保存及字段落盘、PDF 编辑态实时选区对齐、多页 PDF 第 2 页保存与页码 2/2 已验证；PPTX 已通过本地模拟模型发送并带 Artifact 字段，PDF/DOCX 未单独发送；Office 多页/缩放与 Windows 未验 |
 | A19 Excel | 部分通过 | 未验证（用户暂后） | FortuneSheet 实际加载；A1:A2 选区真实保存为 `excel-range` / `Sheet1!A1:A2` 并落盘，编辑器、蓝色选中框与锚定已验证；已通过本地模拟模型发送，确认上下文含 Sheet/Range 与已发送卡片；整行/整列与 Windows 未验 |
 | A20 图片灯箱 | 部分通过 | 未验证（用户暂后） | 实际区域拖框与画笔打开编辑器、区域与画笔保存并落盘（image-region，imageRect）已验证，已通过本地模拟模型发送并带 imageRect/natural dimensions 上下文；模式条底部定位与拖动/Home 已测；未验证原图或标注后 PNG、编辑/删除、Windows |
@@ -146,7 +146,7 @@
 ## 6. 未验证项与诚实结论
 
 - Windows 实机验证按用户要求押后。FR-21 与 DoD 的 Windows 部分**未完成**。
-- macOS 未验证项：接入真实外部模型服务/凭据（本地 OpenAI 兼容模拟模型已验证 DSH 发送管线）、模型报错与重试分支、IME、100%/125%/150% 缩放、静态 HTML 安全预览、PDF/DOCX 批注的模拟模型发送、图片标注后 PNG 导出、Office 多页/缩放、批注编辑后重新保存全部成果物类型。已补测英文界面与浅色主题下的 Pinpoint 批注界面（但未遍历全部弹层/成果物）、停用/卸载后的 UI 清理、Office 原生预览恢复、模式条拖动/Home、实际执行丢弃全部、PPTX/Excel/图片保存与本地模拟模型发送（含图片画笔与四类成果物批量发送）、页面/回复文字批注发送、截图策略发送筛除、多页 PDF 第 2 页保存与回复芯片回跳；仍未逐项探测监听器/定时器，且真实卸载后隔离 profile 的 `node_modules/dsh-pinpoint` 本地目录符号链接残留。
+- macOS 未验证项：接入真实外部模型服务/凭据（本地 OpenAI 兼容模拟模型已验证 DSH 发送管线）、模型报错与重试分支、IME、100%/125%/150% 缩放、PDF/DOCX/HTML 批注的模拟模型发送、图片标注后 PNG 导出、Office 多页/缩放、批注编辑后重新保存全部成果物类型。已补测英文界面与浅色主题下的 Pinpoint 批注界面（但未遍历全部弹层/成果物）、停用/卸载后的 UI 清理、Office 原生预览恢复、模式条拖动/Home、实际执行丢弃全部、PPTX/Excel/图片保存与本地模拟模型发送（含图片画笔与四类成果物批量发送）、页面/回复文字批注发送、截图策略发送筛除、多页 PDF 第 2 页保存、静态安全 HTML 预览禁用与回复芯片回跳；仍未逐项探测监听器/定时器，且真实卸载后隔离 profile 的 `node_modules/dsh-pinpoint` 本地目录符号链接残留。
 - 本轮 Codex 风格视觉对齐在 DSH 深色主题、1280×781 隔离窗口下核对；随后在 4.6 补测了浅色主题与英文界面，窄窗口与 Windows 字体差异仍未复核。Codex 应用本身因 Computer Use 授权超时未实际操作，三张截图为视觉/交互参考。
 - 测试过程中发现并修复的真实问题：原胶囊固定定位在输入卡片上方会压住空会话标题，已改为进入 composer 卡片附件流；4 条待发时列表弹层顶部溢出视口（修复前 y=-104），已按可用高度限制并内部滚动；从列表编辑时弹层未关闭，已随编辑器/批注模式关闭；PDF 重新编辑时旧选区矩形随缩放/滚动错位，改为按页码+选中文字实时计算文本层 Range 矩形并瞬时滚动；Excel 编辑器原先只锚定预览左上角，改为读取 `.luckysheet-cell-selected` 选区；模式条在短预览（如图片）上被编辑器遮挡，改为固定在预览 pane 底部；超过 2 条时最新批注不显示在胶囊中，改为显示最新两条。
 - 本轮通过本地模拟模型进一步发现并修复：发送后待发胶囊不随 Host 清空而更新（已发送卡挂载时刷新 pending 并重试）；DSH 助手节点使用 `assistant-step` 导致回复芯片与回复文字增强不生效（选择器同时支持两种 flow kind）；内置引用操作抢占选区导致 Pinpoint 批注动作不可见（改注册到公开 `conversation.chat.selection-actions` 子槽）；发送后截图缓存删除导致已发送卡片缩略图破图（改用占位图标）；已发送浏览器目标的芯片定位只有滚动没有高亮（新增 `highlightRect` 短暂描边）。
