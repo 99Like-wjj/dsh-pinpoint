@@ -1,4 +1,4 @@
-import { build } from "esbuild";
+import { build, transform } from "esbuild";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -6,6 +6,18 @@ import { fileURLToPath } from "node:url";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const pkg = JSON.parse(await readFile(path.join(root, "package.json"), "utf8"));
 const watch = process.argv.includes("--watch");
+
+/** Keep client JavaScript readable while minifying the CSS text embedded in the bundle. */
+const minifyCssSource = {
+  name: "minify-css-source",
+  setup(pluginBuild) {
+    pluginBuild.onLoad({ filter: /\.css$/ }, async (args) => {
+      const source = await readFile(args.path, "utf8");
+      const result = await transform(source, { loader: "css", minify: true, legalComments: "none" });
+      return { contents: "export default " + JSON.stringify(result.code) + ";", loader: "js" };
+    });
+  },
+};
 
 async function buildHost() {
   const result = await build({
@@ -40,7 +52,7 @@ async function buildClient() {
     jsxFactory: "React.createElement",
     jsxFragment: "React.Fragment",
     external: ["react", "react-dom"],
-    loader: { ".css": "text" },
+    plugins: [minifyCssSource],
     sourcemap: false,
     legalComments: "none",
     logLevel: "info",

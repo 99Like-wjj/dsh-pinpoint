@@ -27,13 +27,13 @@
 | 检查 | 结果 |
 |---|---|
 | `node node_modules/typescript/bin/tsc --noEmit` | 通过，0 error |
-| `node scripts/build.mjs` | 通过；构建输出 `client.js` 402.3 KB，`index.js` 838.9 KB |
-| `node scripts/test.mjs` | 74 tests / 74 pass / 0 fail（client 28、host 20、html-bridge 3、metadata 7、platform 3、shared 13） |
+| `node scripts/build.mjs` | 通过；构建输出 `client.js` 396.6 KB，`index.js` 838.9 KB |
+| `node scripts/test.mjs` | 76 tests / 76 pass / 0 fail（client 29、host 20、html-bridge 3、metadata 7、platform 4、shared 13） |
 | `node scripts/verify.mjs` | 通过（manifest、产物格式、locale、图标与测试） |
 
-`client.js` 比 PRD 中“目标小于 400KB”的参考值高约 2.3 KB，记录为待优化项；PRD 同时也注明该目标以实测为准，不作为硬性门槛。
+`client.js` 已降至 400KB 参考目标以内。构建仅对嵌入的 CSS 文本做 esbuild 压缩（挂载后的 `#dsh-pinpoint-styles` 为 27,496 字符），客户端 JavaScript 保持可读；随后在隔离 Desktop 中做了冒烟测试：编辑器圆角/内边距/颜色、模式条白字蓝底圆钮、待发胶囊 36px 高度与 13px 圆角、蓝色圆形 marker、待发弹层 18px 圆角与阴影均正常，并保留真实截图。
 
-测试覆盖：协议校验与截断、编号重排、PendingStore CAS/并发/重开持久化/内存降级/存储提升、ShotStore magic/宽高/路径安全/孤儿清理、MessageBuilder 字段与截图策略/无视觉降级、pre-step 单次附带/CAS/失败保留、认证路由契约、站点授权与声明校验、Adjust 历史/回滚、聊天卡事件注册、API 错误与 CAS、HTML postMessage 桥（令牌、方法白名单、脚本语法）、平台路径/原子写入、文档与版本一致性、插件可见性及夹具。
+测试覆盖：协议校验与截断、编号重排、PendingStore CAS/并发/重开持久化/内存降级/存储提升、ShotStore magic/宽高/路径安全/孤儿清理、MessageBuilder 字段与截图策略/无视觉降级、pre-step 单次附带/CAS/失败保留、认证路由契约、站点授权与声明校验、Adjust 历史/回滚、聊天卡事件注册、API 错误与 CAS、HTML postMessage 桥（令牌、方法白名单、脚本语法）、平台路径/原子写入、Codex 类型 chip 映射、IME 组合态判定、文档与版本一致性、插件可见性及夹具。
 
 ## 4. 真实 macOS 宿主验证（隔离 profile）
 
@@ -138,4 +138,4 @@
 - 本轮 Codex 风格视觉对齐在 DSH 深色主题、1280×781 隔离窗口下核对；浅色主题、窄窗口与 Windows 字体差异未复核。Codex 应用本身因 Computer Use 授权超时未实际操作，三张截图为视觉/交互参考。
 - 测试过程中发现并修复的真实问题：原胶囊固定定位在输入卡片上方会压住空会话标题，已改为进入 composer 卡片附件流；4 条待发时列表弹层顶部溢出视口（修复前 y=-104），已按可用高度限制并内部滚动；从列表编辑时弹层未关闭，已随编辑器/批注模式关闭；PDF 重新编辑时旧选区矩形随缩放/滚动错位，改为按页码+选中文字实时计算文本层 Range 矩形并瞬时滚动；Excel 编辑器原先只锚定预览左上角，改为读取 `.luckysheet-cell-selected` 选区；模式条在短预览（如图片）上被编辑器遮挡，改为固定在预览 pane 底部；超过 2 条时最新批注不显示在胶囊中，改为显示最新两条。
 - 早期修复记录仍然有效：存储领域名必须匹配 DSH `UNIT_NAME_RE`（`dsh_pinpoint`）；`storageDomain` 晚于插件 apply 就绪时需提升为 durable；`--dsw-alias-bg-overlay` 不适合做面板底色；门户层级提升避免编辑器被附件卡遮挡。
-- 结论：实现已落地，自动化 74 项与 verify 通过，macOS 的浏览器主循环、核心成果物（含 PPTX/Excel/图片保存落盘）、站点扩展、Codex 风格待发交互、截图策略设置持久化、浅色主题与英文界面的批注 UI、停用/卸载 UI 清理与 Office 原生预览恢复已有实机证据；仍有未验证项和 Windows 押后，不能声明 `v0.1.1` 全量 DoD 已完成。
+- 结论：实现已落地，自动化 76 项与 verify 通过，macOS 的浏览器主循环、核心成果物（含 PPTX/Excel/图片保存落盘）、站点扩展、Codex 风格待发交互、截图策略设置持久化、浅色主题与英文界面的批注 UI、停用/卸载 UI 清理与 Office 原生预览恢复已有实机证据；仍有未验证项和 Windows 押后，不能声明 `v0.1.1` 全量 DoD 已完成。

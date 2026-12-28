@@ -19,7 +19,7 @@ import {
 } from "../src/client/store";
 import { segmentReplyChips, mayContainReplyChip } from "../src/client/reply/chip-pure";
 import { modeSelectors, findSiteObject, matchSite, previewScreenshotPolicy, filterSites } from "../src/client/site/site-helpers";
-import { artifactSurfaceKey, artifactAnchorState, browserAnchorState, browserSurfaceKey, groupItems, itemTargetSummary, itemsOnSurface, originOfUrl, urlWithoutHash, replySurfaceKey } from "../src/client/surface";
+import { artifactSurfaceKey, artifactAnchorState, browserAnchorState, browserSurfaceKey, draftTypeChip, groupItems, itemTargetSummary, itemTypeChip, itemsOnSurface, originOfUrl, urlWithoutHash, replySurfaceKey } from "../src/client/surface";
 import { buildAnnotationItem, buildSurfaceKey } from "../src/client/build-item";
 import { parseFilePathFromAddress, fileExtensionOf, basenameOf } from "../src/client/artifacts/dom";
 import { PinpointController } from "../src/client/controller";
@@ -738,6 +738,23 @@ test("controller: settings update is optimistic and rolls back on failure", asyn
 });
 
 // ------------------------------------------------------------------ i18n completeness
+test("surface: Codex type chips for elements, artifacts, ranges and replies", () => {
+  assert.equal(itemTypeChip({ kind: "element", target: { tag: "BUTTON" } }), "button");
+  assert.equal(itemTypeChip({ kind: "element" }), "element");
+  assert.equal(itemTypeChip({ kind: "region", surfaceKind: "browser-region" }), "region");
+  assert.equal(itemTypeChip({ kind: "region", surfaceKind: "image-region" }), "image");
+  assert.equal(itemTypeChip({ kind: "region", artifact: { kind: "image" } }), "image");
+  assert.equal(itemTypeChip({ kind: "text" }), "text");
+  assert.equal(itemTypeChip({ kind: "text", artifact: { kind: "pdf", filePath: "/tmp/a/sample.pdf" } }), "pdf");
+  assert.equal(itemTypeChip({ kind: "text", artifact: { kind: "office", filePath: "C:\\docs\\Sample.PPTX" } }), "pptx");
+  assert.equal(itemTypeChip({ kind: "text", artifact: { kind: "office", filePath: "/tmp/noext" } }), "office");
+  assert.equal(itemTypeChip({ kind: "cell-range" }), "range");
+  assert.equal(itemTypeChip({ kind: "reply-text" }), "reply");
+  assert.equal(itemTypeChip({ kind: "unknown-kind" }), "unknown-kind");
+  assert.equal(draftTypeChip({ targetKind: "element", target: { tag: "input" } }), "input");
+  assert.equal(draftTypeChip({ targetKind: "text", artifact: { kind: "pdf", filePath: "/a/sample.pdf" }, surfaceKind: "pdf-text" }), "pdf");
+});
+
 
 function collectTKeys(dir: string): Set<string> {
   const keys = new Set<string>();
