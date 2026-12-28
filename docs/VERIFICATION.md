@@ -11,7 +11,7 @@
 | DSH | `0.4.0-rc.1`（本机 Desktop 安装包） |
 | 插件版本 | `v0.1.1`（`package.json` `0.1.1`） |
 | 隔离 Web profile | `.pinpoint-test-home`（`pinpoint-mac`，通过 Plugins → Add plugin 安装） |
-| 隔离 Desktop profile | `.pinpoint-desktop-home`（早期 Desktop 验证）；`.pinpoint-goal-home` + `.pinpoint-goal-userdata`（Codex 风格 UI 与成果物补充验证）；`.pinpoint-verify-home` + `.pinpoint-verify-userdata`（停用、卸载与 Office 原生恢复验证） |
+| 隔离 Desktop profile | `.pinpoint-desktop-home`（早期 Desktop 验证）；`.pinpoint-goal-home` + `.pinpoint-goal-userdata`（Codex 风格 UI 与成果物补充验证）；`.pinpoint-verify-home` + `.pinpoint-verify-userdata`（停用、卸载与 Office 原生恢复验证）；`.pinpoint-send-home` + `.pinpoint-send-userdata`（本地模拟 OpenAI 兼容模型端到端发送验证） |
 
 所有隔离实例都使用同一安装包和独立数据目录，未改动用户的 `~/.dsh/profiles/desktop` 或正在使用的 DSH 进程。
 
@@ -19,7 +19,7 @@
 
 - 用户于 2026-12-28 明确指示：**Windows 端验证测试先不做，先自测 macOS**。因此 Windows 实机安装、A1–A24 双端矩阵及 Windows 路径/缩放/IME 记录均为未验证；FR-21 与 DoD 中 Windows 验证要求未勾选，不宣称双平台已验收。插件仍保持同一产品、同一代码库、同一份纯 JS/TS 包。
 - 用户要求参照 Codex 重做批注 UI 后，尝试通过 Computer Use 访问 Codex 应用时授权超时（`APP_ACCESS_TIMED_OUT`），没有实际驱动或修改 Codex，也没有发送任何 Codex 消息。本轮视觉与交互对齐依据是用户提供的三张 Codex 截图，以及 Pinpoint 自身在隔离 DSH Desktop 中的实机截图与 DOM/几何测量。
-- 隔离实例未配置真实模型凭据；没有发送真实模型请求。`agent/pre-step`、消息构造、截图策略与 CAS 清空通过宿主单元测试和真实 Desktop 存储写入验证，但不等于真实模型端到端发送验收。
+- 隔离实例未配置真实外部模型凭据，也没有向真实外部模型服务发送请求。为验证发送管线，在单独的 `.pinpoint-send-home` profile patch 中临时加入了本地 `openai-completions` 路由 `mock-local`（`mock-1`，声明支持 text+image），启动时仅向隔离进程传 `MOCK_LOCAL_API_KEY=dummy-key`，并运行一个本地模拟 HTTP 服务返回固定回复；用户 profile 与凭据未改动，测试后该 profile 与模拟服务均已删除。该验证覆盖 DSH 实际发送管线与界面，不等同于真实外部模型的网络与格式兼容性验收。
 - 本轮 macOS 交互由隔离 Desktop 的 CDP 可信输入（`Input.dispatchMouseEvent`、`Input.insertText`、按键事件）和截图/DOM 测量完成；不是 Codex 应用操作。
 
 ## 3. 自动化测试与构建
@@ -27,13 +27,13 @@
 | 检查 | 结果 |
 |---|---|
 | `node node_modules/typescript/bin/tsc --noEmit` | 通过，0 error |
-| `node scripts/build.mjs` | 通过；构建输出 `client.js` 396.6 KB，`index.js` 838.9 KB |
-| `node scripts/test.mjs` | 76 tests / 76 pass / 0 fail（client 29、host 20、html-bridge 3、metadata 7、platform 4、shared 13） |
+| `node scripts/build.mjs` | 通过；构建输出 `client.js` 399.9 KB，`index.js` 838.9 KB |
+| `node scripts/test.mjs` | 77 tests / 77 pass / 0 fail（client 30、host 20、html-bridge 3、metadata 7、platform 4、shared 13） |
 | `node scripts/verify.mjs` | 通过（manifest、产物格式、locale、图标与测试） |
 
-`client.js` 已降至 400KB 参考目标以内。构建仅对嵌入的 CSS 文本做 esbuild 压缩（挂载后的 `#dsh-pinpoint-styles` 为 27,496 字符），客户端 JavaScript 保持可读；随后在隔离 Desktop 中做了冒烟测试：编辑器圆角/内边距/颜色、模式条白字蓝底圆钮、待发胶囊 36px 高度与 13px 圆角、蓝色圆形 marker、待发弹层 18px 圆角与阴影均正常，并保留真实截图。
+`client.js` 为 399.9 KB，仍在 400KB 参考目标以内但余量很小。构建仅对嵌入的 CSS 文本做 esbuild 压缩（挂载后的 `#dsh-pinpoint-styles` 为 27,496 字符），客户端 JavaScript 保持可读；随后在隔离 Desktop 中做了冒烟测试：编辑器圆角/内边距/颜色、模式条白字蓝底圆钮、待发胶囊 36px 高度与 13px 圆角、蓝色圆形 marker、待发弹层 18px 圆角与阴影均正常，并保留真实截图。
 
-测试覆盖：协议校验与截断、编号重排、PendingStore CAS/并发/重开持久化/内存降级/存储提升、ShotStore magic/宽高/路径安全/孤儿清理、MessageBuilder 字段与截图策略/无视觉降级、pre-step 单次附带/CAS/失败保留、认证路由契约、站点授权与声明校验、Adjust 历史/回滚、聊天卡事件注册、API 错误与 CAS、HTML postMessage 桥（令牌、方法白名单、脚本语法）、平台路径/原子写入、Codex 类型 chip 映射、IME 组合态判定、文档与版本一致性、插件可见性及夹具。
+测试覆盖：协议校验与截断、编号重排、PendingStore CAS/并发/重开持久化/内存降级/存储提升、ShotStore magic/宽高/路径安全/孤儿清理、MessageBuilder 字段与截图策略/无视觉降级、pre-step 单次附带/CAS/失败保留、认证路由契约、站点授权与声明校验、Adjust 历史/回滚、聊天卡事件注册、API 错误与 CAS、HTML postMessage 桥（令牌、方法白名单、脚本语法）、平台路径/原子写入、Codex 类型 chip 映射、IME 组合态判定、回复节点选择器（assistant 与 assistant-step）、文档与版本一致性、插件可见性及夹具。
 
 ## 4. 真实 macOS 宿主验证（隔离 profile）
 
@@ -92,7 +92,7 @@
 
 ### 4.6 设置、浅色主题与英文界面（A5/A12 补充）
 
-- **截图策略设置**：在隔离 profile 的 **设置 → Pinpoint 页面批注** 中，将“批注截图”从“始终包含”切换为“仅框选区域”，界面显示“已保存”。`GET /api/pinpoint/settings` 返回 `{"ok":true,"settings":{"version":1,"screenshotPolicy":"region-only","highlightPins":false}}`，磁盘 `storages/dsh_pinpoint.json` 的 `default` 同样记录 `screenshotPolicy:"region-only"`。按设计截图在保存时采集、发送时按最新策略筛选；切换后保存的元素批注仍显示截图缩略图，本次未用真实模型发送验证发送时筛除，仍由自动化测试覆盖。
+- **截图策略设置**：在隔离 profile 的 **设置 → Pinpoint 页面批注** 中，将“批注截图”从“始终包含”切换为“仅框选区域”，界面显示“已保存”。`GET /api/pinpoint/settings` 返回 `{"ok":true,"settings":{"version":1,"screenshotPolicy":"region-only","highlightPins":false}}`，磁盘 `storages/dsh_pinpoint.json` 的 `default` 同样记录 `screenshotPolicy:"region-only"`。按设计截图在保存时采集、发送时按最新策略筛选；切换后保存的元素批注仍显示截图缩略图；发送时筛除已在 4.8 用本地模拟模型补测。
 - **浅色主题**：在 DSH 全局设置中把外观从“跟随系统”切到“浅色”，根节点 `data-ds-theme-source=light`、`color-scheme: light`，Pinpoint `--pin-surface` 解析为 `#fff`。在浅色主题下真实创建并保存浏览器元素批注，编辑器为白底深字（文字 `rgb(15,17,21)`）、灰色类型 chip、绿色保存按钮、蓝色选中框，模式条白底深字，蓝色圆形 marker 为白字蓝底，待发弹层为白底深字并有可读截图缩略图；GUI 截图目视无不可读区域。浅色主题仅验证了浏览器批注界面，未逐项覆盖 PDF/Excel/图片预览。
 - **英文界面**：通过全局设置把语言从中文切到 English，`<html lang="en">`。已实测 Pinpoint 待发弹层显示 `Page annotations · 1 · Sent with your next message`、`Sent with your next message`、`Remove all`，无障碍标签为 `Collapse annotations`、`Annotation 1 · …`；模式条显示 `Annotating · 1` 与英文提示。用户评论与页面内容保持原文。未逐项遍历所有弹层、编辑器错误与 Adjust 文案，也未验证英文下的全部快捷键提示。
 
@@ -102,6 +102,16 @@
 - Web profile 的 `/api/pinpoint/health` 返回 `{"ok":true,"version":"0.1.1","storage":"durable"}`；插件宿主持久化领域文件真实落盘。
 - 未单独打开 DSH Web 的内置浏览器 Tab（Web profile 默认未启用该 bundle），因此 Web 内置浏览器 iframe 的禁用状态未逐项实测；未注入任何页面脚本。
 
+### 4.8 发送、已发送批注卡、回复芯片与回复文字批注（本地模拟模型端到端）
+
+- **隔离模拟模型**：在 `.pinpoint-send-home` 的 profile patch 中插入 `@deepseek-ai/dsh-llm-pi-ai/provider`（路由 `mock-local`、`api: openai-completions`、`baseURL: http://127.0.0.1:4899/v1`、模型 `mock-1`，`input: [text, image]`）；启动隔离 Desktop 时仅通过进程环境传入 `MOCK_LOCAL_API_KEY=dummy-key`。本地 Node 模拟服务记录请求并按 Chat Completions SSE 返回固定文本“批注 1：已按评论处理。”。选择 Mock One 后发送“你好，这是一条模拟测试消息。”，界面收到回复并显示用量，模拟服务日志含 `model=mock-1`、`auth=Bearer dummy-key` 与 33 个工具定义，证明 DSH 真实 Agent 发送链路已走通。
+- **页面批注发送**：保存浏览器元素批注“把按钮文案改成‘立即开始’，并放大按钮。”后发送“请处理这条批注并给出确认。”。模拟模型收到的请求中出现独立 user block `## Page annotations（dsh-pinpoint）`，含 `### Annotation 1 [element]`、Page、Target `<button> "开始试用"`、Selector `#try-free`、User note 与截图行 `pinpoint-1-element.jpg`（264×160）及对应 image 内容块。界面出现已发送批注卡：标题“页面批注 · 1 条”、状态“已随消息发送”、“附图 1 张”，行内 `#1`、`button`、评论文本、目标“开始试用”与“定位”；Host 的 `tables.pending` 变空、`pinpoint/shots` 目录文件数变为 0。随后普通消息不再生成新的批注上下文，pending 为空。
+- **发送后待发 UI 清理（修复）**：首次发送后发现 Host 已清空数据但输入卡片仍残留待发胶囊。修复为在已发送批注卡挂载时调用 `controller.refreshSession` 并 600ms 后重试一次，覆盖 pre-step 与首读之间的竞态。修复后再次保存并发送第二条页面批注，观测到发送后 `pills=0`、`markers=0`、`chatCards=2`，模拟日志新增一条带新 User note 的批注上下文请求。
+- **回复芯片与回跳（修复）**：DSH 0.4.0-rc.1 的已落定助手流程节点使用 `data-chat-flow-kind="assistant-step"`（不是 `assistant`）。将回复芯片增强与回复文字定位的选择器更新为同时支持 `assistant` 与 `assistant-step` 后，助手回复中的“批注 1：”均渲染为 `.pin-reply-chip`（会话内最终观测 6 个）。点击回复文字芯片会高亮目标段落 `批注 1：已按评论处理。` 并提示“已定位回复文字”；点击指向已发送浏览器批注的芯片会在 `#try-free` 上显示短暂蓝色描边 `.pin-sent-flash`，其宿主矩形 `(757.5, 295.19, 100×47.59)` 与页面按钮一致。
+- **回复文字批注**：用可信鼠标拖选最新助手回复中的“已按评论处理”，DSH 选区操作条显示内置“引用文本”与 Pinpoint“批注”两个动作；Pinpoint 动作通过公开子槽 `conversation.chat.selection-actions` 渲染（原有的 `uiConversation.interactions` 注册保留为回退）。点击“批注”打开编辑器，chip 为 `reply`、引用“已按评论处理”；输入评论“回复文字批注验证：请保留处理结果。”并保存，磁盘待发条目为 `kind="reply-text"`、`surfaceKind="reply-text"`、`replyText={sessionId:"session-63b2ccdb-da8a-4431-bf84-033686cdf6ae", messageId:"14:assistant-step4:1", blockIndex:4, selectedText:"已按评论处理", prefix:"批注 1：", suffix:"。"}`。发送“请处理这条回复批注。”后，模拟请求含 `## Reply annotations（dsh-pinpoint）`、`### Annotation 1 [reply-text]`、Reply anchor 的 session/message/block/text/prefix/suffix 与 User note；界面出现已发送卡片“页面批注 · 1 条 / 已随消息发送”，行内 chip 为 `reply` 并带“选中文字”标签，Host pending 清空。
+- **截图策略发送筛除**：将隔离 profile 的设置切换为 `region-only` 后，保存元素批注“截图策略发送筛选验证。”并发送。已发送卡片显示“已省略 1 张”；模拟请求中该批注上下文的 user message 仅含一个 `type="text"` 内容块（`hasImage=false`），文本不含 `Screenshot for annotation`，确认 Host 在发送时按最新策略排除了元素截图。
+- **已发送卡片缩略图（修复）**：发送成功后截图缓存被删除，但已发送批注卡仍按 `/api/pinpoint/shots/:id` 加载缩略图，截图检查发现破图图标。修复为已发送卡片统一使用占位图标；随后重启隔离 Desktop，观测到 3 张已发送卡片对应 `cardImages=0`、`placeholders=3`（之后新增的卡片同样使用占位）。
+
 ## 5. 逐项验收状态（A1–A24）
 
 | 场景 | macOS | Windows | 证据/备注 |
@@ -109,9 +119,9 @@
 | A1 元素批注 | 通过（主流程） | 未验证（用户暂后） | 真实点选、编辑器、保存、marker、胶囊/列表与持久化；本轮验证 Codex 风格界面与 #3 保存 |
 | A2 区域批注 | 通过（主流程） | 未验证（用户暂后） | 早期保存 218×90 px 区域；本轮新 UI 拖框 280×90 px 打开编辑器并核对蓝色选中框后取消 |
 | A3 连续批注与编辑 | 通过（主流程） | 未验证（用户暂后） | 3 条连续批注、编辑、删除后重排早期已验证；本轮验证 4 条队列的删除与胶囊更新 |
-| A4 发送 | 未验证（真实模型） | 未验证（用户暂后） | pre-step/MessageBuilder/CAS 单测通过；隔离实例无模型凭据，未发送真实聊天消息 |
-| A5 截图策略 | 部分通过 | 未验证（用户暂后） | 默认策略真实采集到 JPEG 并落盘；设置 UI 切换为 region-only 并持久化已验证；模型无视觉与发送时筛选仅单测通过 |
-| A6 持久化 | 部分通过 | 未验证（用户暂后） | 重启后待发与标记恢复、磁盘 PDF/Office/browser 字段已验证；发送成功后清空/临时截图清理未真实发送验证 |
+| A4 发送 | 部分通过（本地模拟模型） | 未验证（用户暂后） | 本地 OpenAI 兼容模拟模型验证完整 DSH 发送管线：用户原文 + 独立批注上下文 + 截图 image 块；界面展示已发送批注卡；Host pending 与截图缓存清空，后续普通消息不重复附带。未验证真实外部模型服务、模型报错与重试 |
+| A5 截图策略 | 部分通过 | 未验证（用户暂后） | 默认策略真实采集到 JPEG 并落盘；设置 UI 切换为 region-only 并持久化已验证；本地模拟模型发送时确认仅剩 text 内容块、无图片与截图行，卡片显示“已省略 1 张”；模型无视觉降级仅单测通过 |
+| A6 持久化 | 部分通过 | 未验证（用户暂后） | 重启后待发与标记恢复、磁盘 PDF/Office/browser 字段已验证；本地模拟模型发送成功后 Host pending 与 shots 清理、已发送卡从会话数据重建已验证；发送失败/重试保留分支仅单测 |
 | A7 会话隔离 | 部分通过 | 未验证（用户暂后） | 切换工作区新会话不显示旧会话待发；真实发送归属性未验 |
 | A8 页面变化 | 部分通过 | 未验证（用户暂后） | 导航自动退出模式、待发保留、旧标记不误挂新 URL；恢复页面后选择器可命中标记恢复并显示页面已变化 |
 | A9 弹层、Shadow DOM、iframe | 部分通过 | 未验证（用户暂后） | 原生 dialog 弹层内成功批注；开放 Shadow DOM 与同源/跨源 iframe 未真实逐项验证 |
@@ -120,13 +130,13 @@
 | A12 可访问性与 i18n | 部分通过 | 未验证（用户暂后） | 中文实机：AX 名称/aria-pressed、Enter/Esc/Space、编辑器焦点；浅色主题与英文界面在 Pinpoint 批注界面已验证；IME、完整英文文案遍历与 Cmd/Ctrl 快捷键显示未实机逐项验证 |
 | A13 Adjust | 部分通过 | 未验证（用户暂后） | 真实 UI：字号预览、撤销/重做/逐项重置、保存回滚与 tweaks 落盘；其他属性及来源提示未逐项点击 |
 | A14 文字选区 | 通过（主流程） | 未验证（用户暂后） | 真实拖选文字、编辑器、保存入队（浏览器与 PDF/Office）；跨源 iframe 不支持仅单测/代码核对 |
-| A15 回复点名 | 未验证（真实回复） | 未验证（用户暂后） | 回复解析/芯片纯函数与单测通过；隔离实例无模型回复，真实回复 DOM 增强与 Codex 风格已发送卡片未验证 |
+| A15 回复点名 | 部分通过（主流程已实测） | 未验证（用户暂后） | 本地模拟模型回复“批注 1：…”渲染为可点击芯片；点击可高亮回复文字并提示“已定位回复文字”；指向已发送浏览器批注的芯片可让 `#try-free` 短暂描边。外部真实模型格式兼容与模型未按协议回复时仅保留卡片的路径未实测 |
 | A16 模式细节 | 部分通过 | 未验证（用户暂后） | 隐藏/显示标记、Esc、Space 暂停恢复、退出、模式条拖动与 Home、实际丢弃全部已实测；截图设置实时生效未实机切换 |
 | A17 HTML 预览 | 部分通过 | 未验证（用户暂后） | 交互式沙箱 HTML 预览经保持 sandbox 的桥接成功批注并保存文件路径/selector；静态安全预览禁用未实测 |
 | A18 PDF / Word / PPT | 部分通过 | 未验证（用户暂后） | PDF、DOCX 与 PPTX 文本保存及字段落盘、PDF 编辑态实时选区对齐已验证；发送、多页/其他缩放与 Windows 未验 |
 | A19 Excel | 部分通过 | 未验证（用户暂后） | FortuneSheet 实际加载；A1:A2 选区真实保存为 `excel-range` / `Sheet1!A1:A2` 并落盘，编辑器、蓝色选中框与锚定已验证；未发送，整行/整列与 Windows 未验 |
 | A20 图片灯箱 | 部分通过 | 未验证（用户暂后） | 实际区域拖框与画笔打开编辑器、区域保存并落盘（image-region，imageRect）已验证，模式条底部定位与拖动/Home 已测；未发送，未验证原图或标注后 PNG、编辑/删除 |
-| A21 回复文字与站点扩展 | 部分通过 | 未验证（用户暂后） | 站点逐站授权、声明、对象选择、弹层 UI 已实测（持久化为此前记录）；回复文字选择动作/回跳未真实验证 |
+| A21 回复文字与站点扩展 | 部分通过 | 未验证（用户暂后） | 站点逐站授权、声明、对象选择、弹层 UI 已实测（持久化为此前记录）；回复文字选择条“引用文本/批注”、保存、发送上下文（Reply anchor）、已发送卡与回跳高亮已实测；站点撤销与外部真实模型未验 |
 | A22 双平台一致性 | 部分（仅 macOS 部分） | 未验证（用户暂后） | 共用同一代码/产物/协议；Windows 实机未执行 |
 | A23 版本与文档一致性 | 通过 | 不适用 | 自动化 metadata 测试：版本 0.1.1/v0.1.1、FR-01～FR-21、A1–A24、本地链接、图标/详情、无两段式项目版本 |
 | A24 安装与插件元数据 | 部分通过 | 未验证（用户暂后） | macOS Desktop 与 Web 隔离 profile 均通过 UI 本地目录安装、启用、显示元数据/图标/详情、运行中；Desktop 停用与卸载已验证，Web 未执行卸载 |
@@ -134,8 +144,9 @@
 ## 6. 未验证项与诚实结论
 
 - Windows 实机验证按用户要求押后。FR-21 与 DoD 的 Windows 部分**未完成**。
-- macOS 未验证项：真实模型发送与回复芯片/回复文字卡片、IME、100%/125%/150% 缩放、截图设置切换后的真实发送筛除、静态 HTML 安全预览、Excel/图片/PPTX 的真实消息发送、图片笔迹保存与 PNG 导出、多页 PDF/Office、批注编辑后重新保存全部成果物类型。已补测英文界面与浅色主题下的 Pinpoint 批注界面（但未遍历全部弹层/成果物），以及停用/卸载后的 UI 清理、Office 原生预览恢复、模式条拖动/Home、实际执行丢弃全部和 PPTX/Excel/图片保存落盘；仍未逐项探测监听器/定时器，且真实卸载后隔离 profile 的 `node_modules/dsh-pinpoint` 本地目录符号链接残留。
-- 本轮 Codex 风格视觉对齐在 DSH 深色主题、1280×781 隔离窗口下核对；浅色主题、窄窗口与 Windows 字体差异未复核。Codex 应用本身因 Computer Use 授权超时未实际操作，三张截图为视觉/交互参考。
+- macOS 未验证项：接入真实外部模型服务/凭据（本地 OpenAI 兼容模拟模型已验证 DSH 发送管线）、模型报错与重试分支、IME、100%/125%/150% 缩放、静态 HTML 安全预览、Excel/图片/PPTX 批注的真实消息发送、图片笔迹保存与 PNG 导出、多页 PDF/Office、批注编辑后重新保存全部成果物类型。已补测英文界面与浅色主题下的 Pinpoint 批注界面（但未遍历全部弹层/成果物）、停用/卸载后的 UI 清理、Office 原生预览恢复、模式条拖动/Home、实际执行丢弃全部、PPTX/Excel/图片保存、页面/回复文字批注发送、截图策略发送筛除与回复芯片回跳；仍未逐项探测监听器/定时器，且真实卸载后隔离 profile 的 `node_modules/dsh-pinpoint` 本地目录符号链接残留。
+- 本轮 Codex 风格视觉对齐在 DSH 深色主题、1280×781 隔离窗口下核对；随后在 4.6 补测了浅色主题与英文界面，窄窗口与 Windows 字体差异仍未复核。Codex 应用本身因 Computer Use 授权超时未实际操作，三张截图为视觉/交互参考。
 - 测试过程中发现并修复的真实问题：原胶囊固定定位在输入卡片上方会压住空会话标题，已改为进入 composer 卡片附件流；4 条待发时列表弹层顶部溢出视口（修复前 y=-104），已按可用高度限制并内部滚动；从列表编辑时弹层未关闭，已随编辑器/批注模式关闭；PDF 重新编辑时旧选区矩形随缩放/滚动错位，改为按页码+选中文字实时计算文本层 Range 矩形并瞬时滚动；Excel 编辑器原先只锚定预览左上角，改为读取 `.luckysheet-cell-selected` 选区；模式条在短预览（如图片）上被编辑器遮挡，改为固定在预览 pane 底部；超过 2 条时最新批注不显示在胶囊中，改为显示最新两条。
+- 本轮通过本地模拟模型进一步发现并修复：发送后待发胶囊不随 Host 清空而更新（已发送卡挂载时刷新 pending 并重试）；DSH 助手节点使用 `assistant-step` 导致回复芯片与回复文字增强不生效（选择器同时支持两种 flow kind）；内置引用操作抢占选区导致 Pinpoint 批注动作不可见（改注册到公开 `conversation.chat.selection-actions` 子槽）；发送后截图缓存删除导致已发送卡片缩略图破图（改用占位图标）；已发送浏览器目标的芯片定位只有滚动没有高亮（新增 `highlightRect` 短暂描边）。
 - 早期修复记录仍然有效：存储领域名必须匹配 DSH `UNIT_NAME_RE`（`dsh_pinpoint`）；`storageDomain` 晚于插件 apply 就绪时需提升为 durable；`--dsw-alias-bg-overlay` 不适合做面板底色；门户层级提升避免编辑器被附件卡遮挡。
-- 结论：实现已落地，自动化 76 项与 verify 通过，macOS 的浏览器主循环、核心成果物（含 PPTX/Excel/图片保存落盘）、站点扩展、Codex 风格待发交互、截图策略设置持久化、浅色主题与英文界面的批注 UI、停用/卸载 UI 清理与 Office 原生预览恢复已有实机证据；仍有未验证项和 Windows 押后，不能声明 `v0.1.1` 全量 DoD 已完成。
+- 结论：实现已落地，自动化 77 项与 verify 通过，macOS 的浏览器主循环、核心成果物（含 PPTX/Excel/图片保存落盘）、站点扩展、Codex 风格待发与已发送卡片、截图策略设置与发送筛除、页面/回复文字批注发送与回复芯片回跳、浅色主题与英文界面、停用/卸载 UI 清理与 Office 原生预览恢复已有实机证据（发送使用本地 OpenAI 兼容模拟模型）；仍有未验证项（含真实外部模型）和 Windows 押后，不能声明 `v0.1.1` 全量 DoD 已完成。

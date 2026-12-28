@@ -418,8 +418,8 @@ pre-step reject / 非普通用户消息 --> pending 保留
 
 ### 6.9 回复文字、回复芯片与站点扩展
 
-- **回复文字批注**：使用 `ctx.uiConversation.interactions` 与 `conversation.chat.selection-actions` 为旧助手回复提供“批注”动作；记录 `ReplyTextAnchor`（sessionId、messageId、blockIndex、selectedText、前后文），保存时校验消息仍存在。普通文本选择与复制路径保持可用。
-- **回复芯片**：`ReplyParser` 只接受纯文本的 `批注 N：` / `Annotation N:`，不执行 HTML/脚本。W1 优先核对 DSH 是否有公开的助手文本渲染扩展；若没有，采用 `reply-chip-enhancer.ts` 做集中隔离的纯文本 DOM 增强，并在适配层声明依赖的 DOM 特征、MutationObserver 清理与卸载逻辑；回合尾对照卡作为兜底，不能替代回复内可点击芯片。芯片点击调用统一路由定位到对应浏览器/成果物/回复；目标不可达时给出提示。
+- **回复文字批注**：通过内置引用表面公开的子槽 `conversation.chat.selection-actions` 渲染“批注”动作，与内置“引用文本”并列；同时保留 `ctx.uiConversation.interactions` 注册作为回退。记录 `ReplyTextAnchor`（sessionId、messageId、blockIndex、selectedText、前后文），保存时校验消息仍存在。普通文本选择与复制路径保持可用。
+- **回复芯片**：`ReplyParser` 只接受纯文本的 `批注 N：` / `Annotation N:`，不执行 HTML/脚本。`reply-chip-enhancer.ts` 做集中隔离的纯文本 DOM 增强，观察已落定助手节点并清理所有节点/监听；DSH 0.4.0-rc.1 实测助手流程节点为 `data-chat-flow-kind="assistant-step"`，选择器同时支持 `assistant` 与 `assistant-step`。点击芯片调用统一路由定位到对应浏览器/成果物/回复并短暂高亮；目标不可达时给出提示。
 - **站点扩展 API**：页面桥仅在站点通过逐站授权后接收声明；声明使用固定 schema（可标注对象/提示词/模式切换），Host 校验来源、保存授权并默认关闭。未授权时不注册声明、不读取/发送站点提示词、不改变标准模式；授权撤销后立即停止并保留标准模式。
 
 ### 6.10 双平台适配层与产品交付
@@ -436,6 +436,7 @@ pre-step reject / 非普通用户消息 --> pending 保留
 - **编辑器**：锚定卡片优先限制在当前预览 pane 内并靠近目标。头部为类型 chip + 目标摘要，正文 textarea 聚焦时显示蓝色描边；底部依次为删除（编辑态）、调整、取消与绿色保存。选中目标显示蓝色选框；PDF/Office 重新编辑时按当前文本层重算选区矩形；Excel 使用当前单元格选区 overlay 矩形。
 - **待发胶囊与列表**：`conversation.input.overlay` 只作挂载锚点；胶囊 portal 进 composer 卡片的附件流（从 `[data-composer-session]` 探测 `.attachments` 且 `display: contents`，找不到时回退到卡片本身并 `order:-1`），避免浮在卡片上方压住空会话标题。默认显示最新 2 条评论胶囊和圆形 `…`。列表弹层 portal 到 body，锚定在卡片上方，`max-height` 按视口可用高度计算，过长时只在内部滚动。行内包含缩略图/占位、等宽类型 chip、评论、目标摘要、状态标签与编辑/删除按钮；底部为“随下一条消息发送”和“全部移除”，清空需确认。
 - **可访问性与适配**：图标按钮提供 `aria-label` / `title` / `aria-pressed`，快捷键提示保留在 title 与 sr-only 文本中；列表弹层支持 Esc 关闭。对宿主 composer 结构（`data-composer-session`、附件容器）与 FortuneSheet 选区类名的依赖集中在 `src/client/composer-anchor.ts` 与 `src/client/artifacts/dom.ts`，DSH 升级后需按能力探测重新核对。
+- **发送后的界面状态**：已发送批注卡挂载时调用 `refreshSession`（含一次短延迟重试）以清除客户端待发胶囊，覆盖 Host 在 pre-step 清空 pending 与首读之间的竞态。发送成功后 Host 删除截图缓存，已发送卡使用稳定的占位缩略图；定位已发送的浏览器/成果物目标时用 `highlightRect` 叠层短暂描边，回复文字使用 `.pin-reply-text-highlight` 高亮。
 
 ## 7. Host 接口与发送流程
 
