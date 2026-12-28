@@ -39,7 +39,7 @@ import { ToolbarAdapter, type ToolbarLabels } from "./browser/toolbar-adapter";
 import { captureAndUploadScreenshot } from "./screenshot";
 import { matchSite, modeSelectors, findSiteObject, siteModes } from "./site/site-helpers";
 import { ReplyChipEnhancer } from "./reply/reply-chip-enhancer";
-import { clearReplyHighlights, locateReplyText, readReplySelection, type ReplySelectionInfo } from "./reply/reply-text";
+import { REPLY_TEXT_SELECTORS, clearReplyHighlights, locateReplyText, readReplySelection, type ReplySelectionInfo } from "./reply/reply-text";
 import type { PinpointContext, SidebarRightLike, Translate, WebviewElementLike } from "./types";
 
 export interface ControllerDeps {
@@ -195,6 +195,7 @@ export class PinpointController {
   private lastPointer: Point | null = null;
   private selectionTimer: ReturnType<typeof setTimeout> | null = null;
   private highlightTimer: ReturnType<typeof setTimeout> | null = null;
+  private rectHighlightTimer: ReturnType<typeof setTimeout> | null = null;
   private toastTimer: ReturnType<typeof setTimeout> | null = null;
   private toastSeq = 0;
   private domCleanup: Array<() => void> = [];
@@ -285,7 +286,7 @@ export class PinpointController {
     this.siteBridgeInstalled = false;
     this.patch({
       activeSessionId: sessionId, mode: "off", paused: false, hover: null, drag: null, editor: null, replyDraft: null,
-      site: null, pins: {}, highlightPinId: null, surface: null, surfaceKey: null, unsupportedPreview: null, surfaceNotice: null,
+      site: null, pins: {}, highlightPinId: null, highlightRect: null, surface: null, surfaceKey: null, unsupportedPreview: null, surfaceNotice: null,
       injectFailed: false,
     });
     if (sessionId) void this.ensureSessionLoaded(sessionId);
@@ -419,7 +420,7 @@ export class PinpointController {
     this.commitItems(sessionId, []);
     const ok = await this.syncNow(sessionId);
     if (ok) {
-      this.patch({ pins: {}, highlightPinId: null });
+      this.patch({ pins: {}, highlightPinId: null, highlightRect: null });
       this.toast("info", this.t("attachment.cleared"));
     } else {
       this.toast("error", this.t("toast.clearFailed", { reason: this.lastSessionError(sessionId) }));
@@ -1711,6 +1712,15 @@ export class PinpointController {
     }, 1600);
   }
 
+  private flashRect(rect: Rect): void {
+    this.patch({ highlightRect: rect });
+    if (this.rectHighlightTimer) clearTimeout(this.rectHighlightTimer);
+    this.rectHighlightTimer = setTimeout(() => {
+      this.rectHighlightTimer = null;
+      if (this.state.highlightRect === rect) this.patch({ highlightRect: null });
+    }, 1600);
+  }
+
   // ------------------------------------------------------------------ pointing at sent items (chips / chat card)
 
   noteSentFromCard(sessionId: string, items: Array<ChatCardItemSummary | AnnotationItem>): void {
@@ -1767,6 +1777,19 @@ export class PinpointController {
       if (restored.rect) {
         const pending = pendingItems(this.state.activeSessionId ? this.state.sessions[this.state.activeSessionId] : undefined).find((i) => i.id === item.id);
         if (pending) this.flashPin(pending.id);
+        else {
+          let rect = restored.rect;
+          const selectedText = "selectedText" in item && item.selectedText ? item.selectedText : "";
+          const current = this.state.surface;
+          if (current?.kind === "artifact" && (current.info.kind === "pdf" || current.info.kind === "office") && selectedText) {
+            const storedAnchor = "textAnchor" in item ? item.textAnchor : undefined;
+            const pageNumber = item.artifact?.pageNumber || storedAnchor?.pageNumber || 1;
+            const live = this.artifacts.pdfTextRects(current.info, pageNumber, selectedText);
+            const box = unionRects(live);
+            if (box) rect = box;
+          }
+          this.flashRect(rect);
+        }
       }
       if (restored.messageKey) this.toast("info", this.t(restored.messageKey));
       this.refreshPinsSoon();
@@ -1778,10 +1801,11 @@ export class PinpointController {
         this.toast("info", this.t("toast.pageUnavailable"));
         return false;
       }
-      const ok = await this.revealBrowserItem(item);
-      if (!ok) { this.toast("info", this.t("toast.locateFailed")); return false; }
+      const revealed = await this.revealBrowserItem(item);
+      if (!revealed.ok) { this.toast("info", this.t("toast.locateFailed")); return false; }
       const pending = pendingItems(this.state.activeSessionId ? this.state.sessions[this.state.activeSessionId] : undefined).find((i) => i.id === item.id);
       if (pending) this.flashPin(pending.id);
+      else if (revealed.rect) this.flashRect(revealed.rect);
       this.refreshPinsSoon();
       return true;
     }
@@ -1819,30 +1843,32 @@ export class PinpointController {
     return true;
   }
 
-  private async revealBrowserItem(item: LocatableItem): Promise<boolean> {
+  private async revealBrowserItem(item: LocatableItem): Promise<{ ok: boolean; rect?: Rect }> {
     const surface = this.state.surface;
-    if (!surface || surface.kind !== "browser") return false;
+    if (!surface || surface.kind !== "browser") return { ok: false };
     if (item.target?.selector) {
       try {
         const res = await this.browser.exec<{ found: boolean; target?: TargetElement }>("reveal", item.target.selector);
-        return Boolean(res?.found);
-      } catch { return false; }
+        if (!res?.found) return { ok: false };
+        return res.target ? { ok: true, rect: pageToHost(res.target.rect, surface.rect) } : { ok: true };
+      } catch { return { ok: false }; }
     }
     if (item.kind === "region" && "areaRect" in item && item.areaRect && "viewport" in item && item.viewport) {
       try {
         const page = await this.browser.exec<{ scrollX: number; scrollY: number }>("getPageInfo");
-        if (!page) return false;
+        if (!page) return { ok: false };
         await this.browser.exec("scrollBy", (item.viewport.scrollX || 0) - (page.scrollX || 0), (item.viewport.scrollY || 0) - (page.scrollY || 0));
-        return true;
-      } catch { return false; }
+        return { ok: true, rect: pageToHost(item.areaRect, surface.rect) };
+      } catch { return { ok: false }; }
     }
     if ("textAnchor" in item && item.textAnchor?.containerSelector) {
       try {
-        const res = await this.browser.exec<{ found: boolean }>("reveal", item.textAnchor.containerSelector);
-        return Boolean(res?.found);
-      } catch { return false; }
+        const res = await this.browser.exec<{ found: boolean; target?: TargetElement }>("reveal", item.textAnchor.containerSelector);
+        if (!res?.found) return { ok: false };
+        return res.target ? { ok: true, rect: pageToHost(res.target.rect, surface.rect) } : { ok: true };
+      } catch { return { ok: false }; }
     }
-    return false;
+    return { ok: false };
   }
 
   private artifactMatches(item: LocatableItem, info: ArtifactInfo): boolean {
@@ -1913,7 +1939,7 @@ export class PinpointController {
     if (item.surfaceKind === "reply-text" && item.replyText) {
       const ok = locateReplyText(item.replyText);
       if (!ok) return { ok: false, messageKey: "reply.notFound" };
-      const found = document.querySelector<HTMLElement>('[data-chat-flow-kind="assistant"]');
+      const found = document.querySelector<HTMLElement>(REPLY_TEXT_SELECTORS.assistantNode);
       const rect = found ? found.getBoundingClientRect() : null;
       return { ok: true, rect: rect ? { x: rect.left, y: rect.top, width: 1, height: 1 } : { x: 120, y: 120, width: 1, height: 1 } };
     }
@@ -2200,6 +2226,7 @@ export class PinpointController {
     if (this.pinTimer) { clearInterval(this.pinTimer); this.pinTimer = null; }
     if (this.selectionTimer) { clearTimeout(this.selectionTimer); this.selectionTimer = null; }
     if (this.highlightTimer) { clearTimeout(this.highlightTimer); this.highlightTimer = null; }
+    if (this.rectHighlightTimer) { clearTimeout(this.rectHighlightTimer); this.rectHighlightTimer = null; }
     if (this.toastTimer) { clearTimeout(this.toastTimer); this.toastTimer = null; }
     if (this.refreshRaf) { try { cancelAnimationFrame(this.refreshRaf); } catch { /* noop */ } this.refreshRaf = 0; }
     if (this.hoverRaf) { try { cancelAnimationFrame(this.hoverRaf); } catch { /* noop */ } this.hoverRaf = 0; }

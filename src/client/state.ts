@@ -170,6 +170,8 @@ export interface PinpointState {
   replyDraft: ReplyDraftState | null;
   pins: Record<string, PinRuntime>;
   highlightPinId: string | null;
+  /** Transient host-coordinate highlight for locating an already-sent annotation. */
+  highlightRect: Rect | null;
   toast: PinToast | null;
   modeBarPos: { x: number; y: number } | null;
   site: SiteUiState | null;
@@ -248,6 +250,7 @@ export function emptyPinpointState(settings: PinpointSettings): PinpointState {
     replyDraft: null,
     pins: {},
     highlightPinId: null,
+    highlightRect: null,
     toast: null,
     modeBarPos: null,
     site: null,

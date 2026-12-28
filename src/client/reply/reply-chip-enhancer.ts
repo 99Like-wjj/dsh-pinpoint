@@ -4,7 +4,7 @@ import type { Translate } from "../types";
 /** All chat DOM selectors used by the reply-chip enhancer live here. */
 export const CHIP_SELECTORS = {
   flow: "[data-chat-flow]",
-  assistantNode: '[data-chat-flow-kind="assistant"]',
+  assistantNode: '[data-chat-flow-kind="assistant"], [data-chat-flow-kind="assistant-step"]',
   streaming: "[data-streaming]",
   skipAncestors: "pre, code, a, button, textarea, input, script, style, [data-pinpoint-ui], [data-pinpoint-chat-card]",
   chip: ".pin-reply-chip",

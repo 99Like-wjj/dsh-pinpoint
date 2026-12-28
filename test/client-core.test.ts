@@ -25,6 +25,8 @@ import { parseFilePathFromAddress, fileExtensionOf, basenameOf } from "../src/cl
 import { PinpointController } from "../src/client/controller";
 import { ConflictError, createApi, type PinpointApi } from "../src/client/api";
 import { createChatNodeDefinition } from "../src/client/components/ChatCard";
+import { REPLY_TEXT_SELECTORS } from "../src/client/reply/reply-text";
+import { CHIP_SELECTORS } from "../src/client/reply/reply-chip-enhancer";
 import type { AnnotationItem, PendingBatch, PendingSaveRequest, PinpointSaveResponse, PinpointSettings, ReplyTextAnchor, ScreenshotRef, SiteAuthorization } from "../src/shared/protocol";
 import { renumberItems, sanitizeAnnotationItem } from "../src/shared/sanitize";
 import { validateSheetName } from "../src/shared/artifacts";
@@ -753,6 +755,13 @@ test("surface: Codex type chips for elements, artifacts, ranges and replies", ()
   assert.equal(itemTypeChip({ kind: "unknown-kind" }), "unknown-kind");
   assert.equal(draftTypeChip({ targetKind: "element", target: { tag: "input" } }), "input");
   assert.equal(draftTypeChip({ targetKind: "text", artifact: { kind: "pdf", filePath: "/a/sample.pdf" }, surfaceKind: "pdf-text" }), "pdf");
+});
+
+test("reply selectors: finalized assistant-step nodes are supported by chip and reply-text enhancers", () => {
+  for (const selector of [REPLY_TEXT_SELECTORS.assistantNode, CHIP_SELECTORS.assistantNode]) {
+    assert.match(selector, /data-chat-flow-kind="assistant"/);
+    assert.match(selector, /data-chat-flow-kind="assistant-step"/);
+  }
 });
 
 

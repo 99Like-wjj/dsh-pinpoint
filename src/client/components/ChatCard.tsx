@@ -4,7 +4,6 @@ import type { Translate } from "../types";
 import type { AnnotationItem, ChatCardItemSummary } from "../../shared/protocol";
 import { CHAT_NODE_KIND, SOURCE_KIND } from "../../shared/protocol";
 import { itemTargetSummary, itemTypeChip } from "../surface";
-import { shotUrl } from "../shot-url";
 import { ChevronIcon, CommentIcon } from "./icons";
 
 export interface ChatCardNodeData {
@@ -85,7 +84,13 @@ function ChatCard({ controller, node, sessionId, t }: { controller: PinpointCont
   const [expanded, setExpanded] = React.useState(true);
   const bodyId = React.useId();
   React.useEffect(() => {
-    if (sessionId && items.length > 0) controller.noteSentFromCard(sessionId, items);
+    if (!sessionId || items.length === 0) return undefined;
+    controller.noteSentFromCard(sessionId, items);
+    // The host consumes the pending snapshot in pre-step; refresh after the sent card mounts.
+    // Retry once to cover the race where the first read happens before pre-step commits.
+    void controller.refreshSession(sessionId);
+    const retry = setTimeout(() => { void controller.refreshSession(sessionId); }, 600);
+    return () => clearTimeout(retry);
   }, [sessionId, items, controller]);
   if (items.length === 0 && data.fallbackText) {
     return React.createElement("div", {
@@ -134,7 +139,6 @@ function ChatCard({ controller, node, sessionId, t }: { controller: PinpointCont
         const summary = itemTargetSummary(item as AnnotationItem, t);
         const chip = itemTypeChip(item);
         const comment = item.comment || (item.tweaks && item.tweaks.length ? t("editor.tweaksOnly", { n: item.tweaks.length }) : "");
-        const thumb = shotUrl(item.screenshot?.id);
         return React.createElement("li", { key: item.id || String(index), className: "pin-chat-row-item" },
           React.createElement("button", {
             type: "button",
@@ -143,9 +147,9 @@ function ChatCard({ controller, node, sessionId, t }: { controller: PinpointCont
             title: t("chat.locate"),
             onClick: () => { void controller.locateItem(item); },
           },
-            thumb
-              ? React.createElement("span", { className: "pin-att-thumb", "aria-hidden": "true" }, React.createElement("img", { src: thumb, alt: "", loading: "lazy", draggable: false }))
-              : React.createElement("span", { className: "pin-att-thumb is-placeholder", "aria-hidden": "true" }, React.createElement(CommentIcon, { size: 18 })),
+            // Sent screenshots are removed from the cache after sending; use a stable placeholder
+            // instead of requesting a deleted shot URL.
+            React.createElement("span", { className: "pin-att-thumb is-placeholder", "aria-hidden": "true" }, React.createElement(CommentIcon, { size: 18 })),
             React.createElement("span", { className: "pin-chat-row-main" },
               React.createElement("span", { className: "pin-chat-row-meta" },
                 React.createElement("span", { className: "pin-chat-seq", "aria-hidden": "true" }, "#" + seq),

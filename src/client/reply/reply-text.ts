@@ -3,7 +3,7 @@ import type { ReplyTextAnchor } from "../../shared/protocol";
 /** All chat DOM selectors used for reply-text selection and relocation live here. */
 export const REPLY_TEXT_SELECTORS = {
   flow: "[data-chat-flow]",
-  assistantNode: '[data-chat-flow-kind="assistant"]',
+  assistantNode: '[data-chat-flow-kind="assistant"], [data-chat-flow-kind="assistant-step"]',
   nodeKeyAttrs: ["data-chat-node-key", "data-chat-anchor-key"] as const,
   blockSelector: "p, li, h1, h2, h3, h4, h5, h6, blockquote, td, th, pre, div",
   highlightClass: "pin-reply-text-highlight",

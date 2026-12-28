@@ -1547,6 +1547,7 @@ function emptyPinpointState(settings) {
     replyDraft: null,
     pins: {},
     highlightPinId: null,
+    highlightRect: null,
     toast: null,
     modeBarPos: null,
     site: null,
@@ -4169,7 +4170,7 @@ function chipAriaLabel(seq, label) {
 // src/client/reply/reply-chip-enhancer.ts
 var CHIP_SELECTORS = {
   flow: "[data-chat-flow]",
-  assistantNode: '[data-chat-flow-kind="assistant"]',
+  assistantNode: '[data-chat-flow-kind="assistant"], [data-chat-flow-kind="assistant-step"]',
   streaming: "[data-streaming]",
   skipAncestors: "pre, code, a, button, textarea, input, script, style, [data-pinpoint-ui], [data-pinpoint-chat-card]",
   chip: ".pin-reply-chip"
@@ -4334,7 +4335,7 @@ var ReplyChipEnhancer = class {
 // src/client/reply/reply-text.ts
 var REPLY_TEXT_SELECTORS = {
   flow: "[data-chat-flow]",
-  assistantNode: '[data-chat-flow-kind="assistant"]',
+  assistantNode: '[data-chat-flow-kind="assistant"], [data-chat-flow-kind="assistant-step"]',
   nodeKeyAttrs: ["data-chat-node-key", "data-chat-anchor-key"],
   blockSelector: "p, li, h1, h2, h3, h4, h5, h6, blockquote, td, th, pre, div",
   highlightClass: "pin-reply-text-highlight"
@@ -4594,6 +4595,7 @@ var PinpointController = class {
     __publicField(this, "lastPointer", null);
     __publicField(this, "selectionTimer", null);
     __publicField(this, "highlightTimer", null);
+    __publicField(this, "rectHighlightTimer", null);
     __publicField(this, "toastTimer", null);
     __publicField(this, "toastSeq", 0);
     __publicField(this, "domCleanup", []);
@@ -4757,6 +4759,7 @@ var PinpointController = class {
       site: null,
       pins: {},
       highlightPinId: null,
+      highlightRect: null,
       surface: null,
       surfaceKey: null,
       unsupportedPreview: null,
@@ -4892,7 +4895,7 @@ var PinpointController = class {
     this.commitItems(sessionId, []);
     const ok = await this.syncNow(sessionId);
     if (ok) {
-      this.patch({ pins: {}, highlightPinId: null });
+      this.patch({ pins: {}, highlightPinId: null, highlightRect: null });
       this.toast("info", this.t("attachment.cleared"));
     } else {
       this.toast("error", this.t("toast.clearFailed", { reason: this.lastSessionError(sessionId) }));
@@ -6235,6 +6238,14 @@ var PinpointController = class {
       if (this.state.highlightPinId === itemId) this.patch({ highlightPinId: null });
     }, 1600);
   }
+  flashRect(rect) {
+    this.patch({ highlightRect: rect });
+    if (this.rectHighlightTimer) clearTimeout(this.rectHighlightTimer);
+    this.rectHighlightTimer = setTimeout(() => {
+      this.rectHighlightTimer = null;
+      if (this.state.highlightRect === rect) this.patch({ highlightRect: null });
+    }, 1600);
+  }
   // ------------------------------------------------------------------ pointing at sent items (chips / chat card)
   noteSentFromCard(sessionId, items) {
     if (items.length === 0) return;
@@ -6293,6 +6304,19 @@ var PinpointController = class {
       if (restored.rect) {
         const pending = pendingItems(this.state.activeSessionId ? this.state.sessions[this.state.activeSessionId] : void 0).find((i) => i.id === item.id);
         if (pending) this.flashPin(pending.id);
+        else {
+          let rect = restored.rect;
+          const selectedText = "selectedText" in item && item.selectedText ? item.selectedText : "";
+          const current = this.state.surface;
+          if (current?.kind === "artifact" && (current.info.kind === "pdf" || current.info.kind === "office") && selectedText) {
+            const storedAnchor = "textAnchor" in item ? item.textAnchor : void 0;
+            const pageNumber = item.artifact?.pageNumber || storedAnchor?.pageNumber || 1;
+            const live = this.artifacts.pdfTextRects(current.info, pageNumber, selectedText);
+            const box = unionRects(live);
+            if (box) rect = box;
+          }
+          this.flashRect(rect);
+        }
       }
       if (restored.messageKey) this.toast("info", this.t(restored.messageKey));
       this.refreshPinsSoon();
@@ -6304,13 +6328,14 @@ var PinpointController = class {
         this.toast("info", this.t("toast.pageUnavailable"));
         return false;
       }
-      const ok = await this.revealBrowserItem(item);
-      if (!ok) {
+      const revealed = await this.revealBrowserItem(item);
+      if (!revealed.ok) {
         this.toast("info", this.t("toast.locateFailed"));
         return false;
       }
       const pending = pendingItems(this.state.activeSessionId ? this.state.sessions[this.state.activeSessionId] : void 0).find((i) => i.id === item.id);
       if (pending) this.flashPin(pending.id);
+      else if (revealed.rect) this.flashRect(revealed.rect);
       this.refreshPinsSoon();
       return true;
     }
@@ -6347,34 +6372,36 @@ var PinpointController = class {
   }
   async revealBrowserItem(item) {
     const surface = this.state.surface;
-    if (!surface || surface.kind !== "browser") return false;
+    if (!surface || surface.kind !== "browser") return { ok: false };
     if (item.target?.selector) {
       try {
         const res = await this.browser.exec("reveal", item.target.selector);
-        return Boolean(res?.found);
+        if (!res?.found) return { ok: false };
+        return res.target ? { ok: true, rect: pageToHost(res.target.rect, surface.rect) } : { ok: true };
       } catch {
-        return false;
+        return { ok: false };
       }
     }
     if (item.kind === "region" && "areaRect" in item && item.areaRect && "viewport" in item && item.viewport) {
       try {
         const page = await this.browser.exec("getPageInfo");
-        if (!page) return false;
+        if (!page) return { ok: false };
         await this.browser.exec("scrollBy", (item.viewport.scrollX || 0) - (page.scrollX || 0), (item.viewport.scrollY || 0) - (page.scrollY || 0));
-        return true;
+        return { ok: true, rect: pageToHost(item.areaRect, surface.rect) };
       } catch {
-        return false;
+        return { ok: false };
       }
     }
     if ("textAnchor" in item && item.textAnchor?.containerSelector) {
       try {
         const res = await this.browser.exec("reveal", item.textAnchor.containerSelector);
-        return Boolean(res?.found);
+        if (!res?.found) return { ok: false };
+        return res.target ? { ok: true, rect: pageToHost(res.target.rect, surface.rect) } : { ok: true };
       } catch {
-        return false;
+        return { ok: false };
       }
     }
-    return false;
+    return { ok: false };
   }
   artifactMatches(item, info) {
     const artifact = item.artifact;
@@ -6449,7 +6476,7 @@ var PinpointController = class {
     if (item.surfaceKind === "reply-text" && item.replyText) {
       const ok = locateReplyText(item.replyText);
       if (!ok) return { ok: false, messageKey: "reply.notFound" };
-      const found = document.querySelector('[data-chat-flow-kind="assistant"]');
+      const found = document.querySelector(REPLY_TEXT_SELECTORS.assistantNode);
       const rect = found ? found.getBoundingClientRect() : null;
       return { ok: true, rect: rect ? { x: rect.left, y: rect.top, width: 1, height: 1 } : { x: 120, y: 120, width: 1, height: 1 } };
     }
@@ -6698,6 +6725,10 @@ var PinpointController = class {
     if (this.highlightTimer) {
       clearTimeout(this.highlightTimer);
       this.highlightTimer = null;
+    }
+    if (this.rectHighlightTimer) {
+      clearTimeout(this.rectHighlightTimer);
+      this.rectHighlightTimer = null;
     }
     if (this.toastTimer) {
       clearTimeout(this.toastTimer);
@@ -7471,6 +7502,12 @@ function Stage({ controller, state, t }) {
     width: Math.max(2, activeAnchor.width),
     height: Math.max(2, activeAnchor.height)
   } : null;
+  const sentFlash = state.highlightRect ? {
+    x: state.highlightRect.x - sr.x,
+    y: state.highlightRect.y - sr.y,
+    width: Math.max(2, state.highlightRect.width),
+    height: Math.max(2, state.highlightRect.height)
+  } : null;
   const cursor = capture ? surface.kind === "artifact" && surface.info.kind === "image" ? "crosshair" : state.subMode === "text" ? "text" : "crosshair" : "default";
   return import_react6.default.createElement(
     "div",
@@ -7501,6 +7538,11 @@ function Stage({ controller, state, t }) {
     selectedBox ? import_react6.default.createElement("div", {
       className: "pin-selected-box",
       style: { left: selectedBox.x + "px", top: selectedBox.y + "px", width: Math.max(1, selectedBox.width) + "px", height: Math.max(1, selectedBox.height) + "px" },
+      "aria-hidden": "true"
+    }) : null,
+    sentFlash ? import_react6.default.createElement("div", {
+      className: "pin-selected-box pin-sent-flash",
+      style: { left: sentFlash.x + "px", top: sentFlash.y + "px", width: Math.max(1, sentFlash.width) + "px", height: Math.max(1, sentFlash.height) + "px" },
       "aria-hidden": "true"
     }) : null,
     hoverBox ? import_react6.default.createElement("div", {
@@ -8055,7 +8097,13 @@ function ChatCard({ controller, node, sessionId, t }) {
   const [expanded, setExpanded] = import_react8.default.useState(true);
   const bodyId = import_react8.default.useId();
   import_react8.default.useEffect(() => {
-    if (sessionId && items.length > 0) controller.noteSentFromCard(sessionId, items);
+    if (!sessionId || items.length === 0) return void 0;
+    controller.noteSentFromCard(sessionId, items);
+    void controller.refreshSession(sessionId);
+    const retry = setTimeout(() => {
+      void controller.refreshSession(sessionId);
+    }, 600);
+    return () => clearTimeout(retry);
   }, [sessionId, items, controller]);
   if (items.length === 0 && data.fallbackText) {
     return import_react8.default.createElement(
@@ -8119,7 +8167,6 @@ function ChatCard({ controller, node, sessionId, t }) {
         const summary = itemTargetSummary(item, t);
         const chip = itemTypeChip(item);
         const comment = item.comment || (item.tweaks && item.tweaks.length ? t("editor.tweaksOnly", { n: item.tweaks.length }) : "");
-        const thumb = shotUrl(item.screenshot?.id);
         return import_react8.default.createElement(
           "li",
           { key: item.id || String(index), className: "pin-chat-row-item" },
@@ -8134,7 +8181,9 @@ function ChatCard({ controller, node, sessionId, t }) {
                 void controller.locateItem(item);
               }
             },
-            thumb ? import_react8.default.createElement("span", { className: "pin-att-thumb", "aria-hidden": "true" }, import_react8.default.createElement("img", { src: thumb, alt: "", loading: "lazy", draggable: false })) : import_react8.default.createElement("span", { className: "pin-att-thumb is-placeholder", "aria-hidden": "true" }, import_react8.default.createElement(CommentIcon, { size: 18 })),
+            // Sent screenshots are removed from the cache after sending; use a stable placeholder
+            // instead of requesting a deleted shot URL.
+            import_react8.default.createElement("span", { className: "pin-att-thumb is-placeholder", "aria-hidden": "true" }, import_react8.default.createElement(CommentIcon, { size: 18 })),
             import_react8.default.createElement(
               "span",
               { className: "pin-chat-row-main" },
@@ -8365,11 +8414,26 @@ var import_react11 = __toESM(require("react"), 1);
 var REPLY_INTERACTION_ID = "pinpoint-reply";
 function ReplySelectionAction({ controller, props }) {
   const t = typeof props.t === "function" ? props.t : controller.t;
+  const [inReply, setInReply] = import_react11.default.useState(() => isReplySelectionInAssistant());
+  import_react11.default.useEffect(() => {
+    const sync = () => setInReply(isReplySelectionInAssistant());
+    document.addEventListener("selectionchange", sync);
+    window.addEventListener("mouseup", sync, true);
+    window.addEventListener("keyup", sync, true);
+    sync();
+    return () => {
+      document.removeEventListener("selectionchange", sync);
+      window.removeEventListener("mouseup", sync, true);
+      window.removeEventListener("keyup", sync, true);
+    };
+  }, []);
   const readText = props.readText;
   const clearSelection = props.clearSelection;
   const dismiss = props.dismiss;
+  if (!inReply) return null;
   const onClick = (event) => {
     event.preventDefault();
+    event.stopPropagation();
     const text = readText ? readText() : null;
     if (text === null || text === void 0) {
       dismiss?.();
@@ -8500,6 +8564,10 @@ function apply(ctx) {
       }
       disposers.push(scope.slots.inject("conversation.chat.text-interaction", () => scope.slots.register(
         { name: "conversation.chat.text-interaction", key: REPLY_INTERACTION_ID, locale: NS },
+        createReplySelectionAction(controller)
+      )));
+      disposers.push(scope.slots.inject("conversation.chat.selection-actions", () => scope.slots.register(
+        { name: "conversation.chat.selection-actions", id: "dsh-pinpoint.reply-action", order: 20, locale: NS },
         createReplySelectionAction(controller)
       )));
     } catch (error) {

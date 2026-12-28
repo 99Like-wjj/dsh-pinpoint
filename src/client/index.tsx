@@ -132,6 +132,12 @@ export function apply(ctx: PinpointContext): void {
         { name: "conversation.chat.text-interaction", key: REPLY_INTERACTION_ID, locale: NS },
         createReplySelectionAction(controller),
       )));
+      // The built-in quote surface owns text selections and exposes a public child list
+      // for extra selection actions; render Pinpoint there for assistant reply selections.
+      disposers.push(scope.slots.inject("conversation.chat.selection-actions", () => scope.slots.register(
+        { name: "conversation.chat.selection-actions", id: "dsh-pinpoint.reply-action", order: 20, locale: NS },
+        createReplySelectionAction(controller),
+      )));
     } catch (error) {
       console.error("[dsh-pinpoint] reply text interaction registration failed", error instanceof Error ? error.message : "error");
     }

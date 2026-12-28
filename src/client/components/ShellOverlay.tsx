@@ -90,6 +90,10 @@ function Stage({ controller, state, t }: { controller: PinpointController; state
     x: activeAnchor.x - sr.x, y: activeAnchor.y - sr.y,
     width: Math.max(2, activeAnchor.width), height: Math.max(2, activeAnchor.height),
   } : null;
+  const sentFlash = state.highlightRect ? {
+    x: state.highlightRect.x - sr.x, y: state.highlightRect.y - sr.y,
+    width: Math.max(2, state.highlightRect.width), height: Math.max(2, state.highlightRect.height),
+  } : null;
 
   const cursor = capture ? (surface.kind === "artifact" && surface.info.kind === "image" ? "crosshair" : state.subMode === "text" ? "text" : "crosshair") : "default";
 
@@ -111,6 +115,11 @@ function Stage({ controller, state, t }: { controller: PinpointController; state
     selectedBox ? React.createElement("div", {
       className: "pin-selected-box",
       style: { left: selectedBox.x + "px", top: selectedBox.y + "px", width: Math.max(1, selectedBox.width) + "px", height: Math.max(1, selectedBox.height) + "px" },
+      "aria-hidden": "true",
+    }) : null,
+    sentFlash ? React.createElement("div", {
+      className: "pin-selected-box pin-sent-flash",
+      style: { left: sentFlash.x + "px", top: sentFlash.y + "px", width: Math.max(1, sentFlash.width) + "px", height: Math.max(1, sentFlash.height) + "px" },
       "aria-hidden": "true",
     }) : null,
     hoverBox ? React.createElement("div", {
