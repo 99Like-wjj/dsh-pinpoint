@@ -48,7 +48,8 @@
 
 - **入口**：`http://127.0.0.1:4173/browser/main.html` 加载后，官方浏览器工具栏在刷新按钮后出现 28×28 的圆形气泡图标按钮，`aria-label` 为“进入批注模式”；进入模式后 `aria-pressed=true`，显示为蓝底白色图标。
 - **模式条**：底部出现紧凑圆角浮动条，包含拖拽点、“正在批注 · 3/4”、元素/区域/文字三个圆钮（当前工具为蓝底圆形）、隐藏标记眼睛、站点扩展地球、垃圾桶与关闭 X。在 1280×781 视口、右侧栏打开时，模式条宽约 363 px，固定在预览 pane 底部（y=725..769），水平中心 980.25 与预览 pane 中心一致；图片预览模式下同样固定在 pane 底部，不再被图片评论框遮挡。
-- **模式条操作**：垃圾桶打开“丢弃全部 N 条待发送批注？此操作不可恢复。”确认弹层，取消后弹层关闭且队列不变；隐藏标记后页面 marker 从 1 个变为 0 个，再点显示后恢复为 1 个；关闭 X 后模式条消失。实际确认丢弃未点击。
+- **模式条操作**：垃圾桶打开“丢弃全部 N 条待发送批注？此操作不可恢复。”确认弹层，取消后弹层关闭且队列不变；隐藏标记后页面 marker 从 1 个变为 0 个，再点显示后恢复为 1 个；关闭 X 后模式条消失。本轮补测实际确认丢弃：3 条待发（PPTX、Excel、图片）时确认“丢弃”，胶囊、marker 均变为 0，模式条显示“正在批注 · 0”，磁盘 pending 清空。
+- **模式条拖动与 Home**：在图片批注模式记录拖动前模式条 `(x=842.59, y=725)`、样式 `left: 992.25px; bottom: 12px; transform: translateX(-50%)`；拖动拖拽点向左上约 (-220, -90) 后变为 `(x=622.59, y=635)`、`left: 622.594px; top: 635px; bottom: auto; transform: none`；按 Home 后恢复 `(x=842.59, y=725)` 与默认居中样式。
 - **元素批注**：进入模式后以可信鼠标点击“开始试用”按钮，悬停标签显示“开始试用”，目标蓝色选框 `(733.5, 295.19, 100×47.59)` 与页面按钮重合；编辑器头部为等宽 chip `button` 与目标“开始试用”，底部调整/取消/保存（绿色）显示正常。输入评论“把这个按钮改成绿色，并放大主行动按钮。”并保存，页面出现蓝色圆形编号 3 marker，待发队列变为 4 条。
 - **区域批注**：切换区域模式，在页面上拖出 280×90 px 选框；编辑器 chip 为 `region`，目标摘要为 `280 × 90 px`，蓝色选中框与拖框范围一致；随后按 Esc 取消，未保存。
 - **文字批注**：切换文字模式，在页面拖选标题片段“把想法放在”；编辑器 chip 为 `text`，引用与选区一致，保存为编号 4，页面 marker 变为 3、4。
@@ -71,10 +72,10 @@
 - **HTML 预览（A17）**：在隔离 Desktop 打开 `sample.html`，DSH 交互式预览是 blob URL + `sandbox="allow-scripts"` iframe。适配器保持 sandbox 不变并注入带随机令牌与白名单的 postMessage 桥；真实 UI 中批注入口可用，进入模式后点击“查看明细”打开编辑器并显示目标，保存为 `surfaceKind = "html-element"`、`selector = "#artifact-cta"` 与 `filePath = ".../test/fixtures/artifacts/sample.html"`，并记录 `screenshotError = "artifact-preview"`。本轮未重新回归 HTML 预览，仅保留此前实机记录。
 - **PDF（A18）**：`sample.pdf` 经可信鼠标拖选文本并保存，磁盘记录 `surfaceKind=pdf-text`、`artifact.kind=pdf`、`filePath`、`resourceAddress`、`pageNumber=1`、`selectedText="Conversion rate increased by 14 perc"`、`prefix/suffix`、`rects` 与 `screenshotError="artifact-preview"`；页面出现蓝色圆形 marker 与蓝色文本选中线。本轮重新验证了编辑态实时候选文本对齐（见 4.2）。
 - **Word（A18）**：`sample.docx` 在 DSH 官方回退下打开为 PDF 文本预览（页面可读到 17 个以上文本 span）；拖选“本”后打开编辑器并保存，磁盘记录 `surfaceKind=office-text`、`artifact.kind=office`、`filePath`、`pageNumber=1` 与评论“Word 转换预览中的文字批注测试。”。
-- **PowerPoint（A18）**：启用 OfficeFallback 覆盖并干净重启隔离 Desktop 后，`sample.pptx` 不再进入原生 FrameForwarding 预览，而是经 DSH 官方回退显示为 PDF：1 页、17 个文本 span、1 个 canvas、页面完整渲染，批注入口可用。未在 PPTX 上完成文本批注保存。
+- **PowerPoint（A18）**：启用 OfficeFallback 覆盖并干净重启隔离 Desktop 后，`sample.pptx` 不再进入原生 FrameForwarding 预览，而是经 DSH 官方回退显示为 PDF：1 页、17 个文本 span、1 个 canvas、页面完整渲染，批注入口可用。本轮补测了真实保存：拖选“季度运营报告”后编辑器 chip 为 `pptx`、目标“第 1 页 · 季度运营报告”，保存后磁盘记录 `surfaceKind=office-text`、`artifact.kind=office`、`filePath=.../sample.pptx`、`pageNumber=1`、`pageCount=1`、`selectedText="季度运营报告"`、`comment="PPTX 文本保存验证批注。"`，页面出现 marker 1，待发胶囊更新。未发送。
 - **Office 回退桥**：实现为 `sidebar.right.tab.document.office.native` 的 `priority: -1` 注册；组件挂载时调用 `onNativeUnavailable()` 一次，让 DSH 使用 PDF（Word/PPT）或 FortuneSheet（Excel）回退。PPTX 的回退切换及停用后的原生预览恢复均已实机验证，见 4.5。
-- **Excel（A19）**：打开 `sample.xlsx` 时出现 `[data-excel-preview]`、`.fortune-name-box`、`.luckysheet-sheets-item-active`（Sheet1），初始选区 A1；进入模式后在画布上拖选 A1:B2，公式栏显示 `A1:B2`，编辑器打开且 chip 为 `range`、目标为 `Sheet1!A1:B2`。蓝色选中框 `(724, 123.5, 149×43)` 与 `.luckysheet-cell-selected` 完全重合，编辑器放在选区右侧 `(887, 123.5)`；模式条位于 pane 底部。未保存/发送。
-- **图片（A20）**：`sample.png` 以 `[data-image-preview]` 打开（显示尺寸 575.5×323.72）；进入模式后模式条在 pane 底部（y=725..769），包含框选与画笔圆钮。拖出图片区域时编辑器 chip 为 `image`、摘要 `178 × 122 px`，蓝色选中框与拖选区域重合；画笔拖出 `155 × 55 px` 范围同样打开编辑器。未保存/发送，也未验证发送原图或标注后 PNG。
+- **Excel（A19）**：打开 `sample.xlsx` 时出现 `[data-excel-preview]`、`.fortune-name-box`、`.luckysheet-sheets-item-active`（Sheet1），初始选区 A1；进入模式后在画布上拖选 A1:B2，公式栏显示 `A1:B2`，编辑器打开且 chip 为 `range`、目标为 `Sheet1!A1:B2`。蓝色选中框 `(724, 123.5, 149×43)` 与 `.luckysheet-cell-selected` 完全重合，编辑器放在选区右侧 `(887, 123.5)`；模式条位于 pane 底部。本轮补测真实保存（选中 A1:A2）：编辑器 chip 为 `range`、目标 `Sheet1!A1:A2`，保存后磁盘记录 `surfaceKind=excel-range`、`kind=cell-range`、`artifact={kind:"excel", sheetName:"Sheet1", range:"A1:A2"}`、`screenshotError="artifact-preview"`，出现 marker 2 与待发胶囊；未发送。
+- **图片（A20）**：`sample.png` 以 `[data-image-preview]` 打开（显示尺寸 575.5×323.72）；进入模式后模式条在 pane 底部（y=725..769），包含框选与画笔圆钮。拖出图片区域时编辑器 chip 为 `image`、摘要 `178 × 122 px`，蓝色选中框与拖选区域重合；画笔拖出 `155 × 55 px` 范围同样打开编辑器。本轮补测区域保存：编辑器 chip 为 `image`、目标 `186 × 128 px`，保存后磁盘记录 `surfaceKind=image-region`、`kind=region`、`artifact={kind:"image", imageRect:{x:97,y:54,width:186,height:128}, naturalWidth:640, naturalHeight:360}`、`screenshotError="artifact-preview"`，出现 marker 3 与待发胶囊；未发送，未验证原图或标注后 PNG。
 - **成果物截图中限制**：PDF/Office/Excel/图片预览当前没有接入受限截图接口，保存时记录 `screenshotError="artifact-preview"` 并在列表显示“未附图”，不阻断保存；列表使用占位图标。
 
 ### 4.5 停用、卸载与 Office 原生预览恢复（A11/A24 补充）
@@ -114,11 +115,11 @@
 | A13 Adjust | 部分通过 | 未验证（用户暂后） | 真实 UI：字号预览、撤销/重做/逐项重置、保存回滚与 tweaks 落盘；其他属性及来源提示未逐项点击 |
 | A14 文字选区 | 通过（主流程） | 未验证（用户暂后） | 真实拖选文字、编辑器、保存入队（浏览器与 PDF/Office）；跨源 iframe 不支持仅单测/代码核对 |
 | A15 回复点名 | 未验证（真实回复） | 未验证（用户暂后） | 回复解析/芯片纯函数与单测通过；隔离实例无模型回复，真实回复 DOM 增强与 Codex 风格已发送卡片未验证 |
-| A16 模式细节 | 部分通过 | 未验证（用户暂后） | 隐藏/显示标记、Esc、Space 暂停恢复、退出与丢弃确认弹层已实测；模式条拖动/Home、实际丢弃全部未实测 |
+| A16 模式细节 | 部分通过 | 未验证（用户暂后） | 隐藏/显示标记、Esc、Space 暂停恢复、退出、模式条拖动与 Home、实际丢弃全部已实测；截图设置实时生效未实机切换 |
 | A17 HTML 预览 | 部分通过 | 未验证（用户暂后） | 交互式沙箱 HTML 预览经保持 sandbox 的桥接成功批注并保存文件路径/selector；静态安全预览禁用未实测 |
-| A18 PDF / Word / PPT | 部分通过 | 未验证（用户暂后） | PDF 与 DOCX 文本保存及字段落盘、PDF 编辑态实时选区对齐已验证；PPTX 回退渲染与入口已验证；发送、多页/其他缩放与 Windows 未验 |
-| A19 Excel | 部分通过 | 未验证（用户暂后） | FortuneSheet 实际加载；A1:B2 选区、编辑器地址 `Sheet1!A1:B2`、蓝色选中框与锚定已验证；未保存/发送 |
-| A20 图片灯箱 | 部分通过 | 未验证（用户暂后） | 实际区域拖框与画笔打开编辑器、选中框与模式条底部定位已验证；未保存/发送，未验证原图或标注后 PNG |
+| A18 PDF / Word / PPT | 部分通过 | 未验证（用户暂后） | PDF、DOCX 与 PPTX 文本保存及字段落盘、PDF 编辑态实时选区对齐已验证；发送、多页/其他缩放与 Windows 未验 |
+| A19 Excel | 部分通过 | 未验证（用户暂后） | FortuneSheet 实际加载；A1:A2 选区真实保存为 `excel-range` / `Sheet1!A1:A2` 并落盘，编辑器、蓝色选中框与锚定已验证；未发送，整行/整列与 Windows 未验 |
+| A20 图片灯箱 | 部分通过 | 未验证（用户暂后） | 实际区域拖框与画笔打开编辑器、区域保存并落盘（image-region，imageRect）已验证，模式条底部定位与拖动/Home 已测；未发送，未验证原图或标注后 PNG、编辑/删除 |
 | A21 回复文字与站点扩展 | 部分通过 | 未验证（用户暂后） | 站点逐站授权、声明、对象选择、弹层 UI 已实测（持久化为此前记录）；回复文字选择动作/回跳未真实验证 |
 | A22 双平台一致性 | 部分（仅 macOS 部分） | 未验证（用户暂后） | 共用同一代码/产物/协议；Windows 实机未执行 |
 | A23 版本与文档一致性 | 通过 | 不适用 | 自动化 metadata 测试：版本 0.1.1/v0.1.1、FR-01～FR-21、A1–A24、本地链接、图标/详情、无两段式项目版本 |
@@ -127,8 +128,8 @@
 ## 6. 未验证项与诚实结论
 
 - Windows 实机验证按用户要求押后。FR-21 与 DoD 的 Windows 部分**未完成**。
-- macOS 未验证项：真实模型发送与回复芯片/回复文字卡片、英文界面、IME、100%/125%/150% 缩放、模式条拖动/Home、实际执行丢弃全部、静态 HTML 安全预览、Excel/图片批注的保存与发送、多页 PDF/Office、PPTX 文本保存。部分项目已在本轮补测，包括停用/卸载后的 UI 清理与 Office 原生预览恢复；仍未逐项探测监听器/定时器，且真实卸载后隔离 profile 的 `node_modules/dsh-pinpoint` 本地目录符号链接残留。
+- macOS 未验证项：真实模型发送与回复芯片/回复文字卡片、英文界面、IME、100%/125%/150% 缩放、截图设置切换后的发送行为、静态 HTML 安全预览、Excel/图片/PPTX 的真实消息发送、图片笔迹保存与 PNG 导出、多页 PDF/Office、批注编辑后重新保存全部成果物类型。部分项目已在本轮补测，包括停用/卸载后的 UI 清理、Office 原生预览恢复、模式条拖动/Home、实际执行丢弃全部，以及 PPTX/Excel/图片的保存落盘；仍未逐项探测监听器/定时器，且真实卸载后隔离 profile 的 `node_modules/dsh-pinpoint` 本地目录符号链接残留。
 - 本轮 Codex 风格视觉对齐在 DSH 深色主题、1280×781 隔离窗口下核对；浅色主题、窄窗口与 Windows 字体差异未复核。Codex 应用本身因 Computer Use 授权超时未实际操作，三张截图为视觉/交互参考。
 - 测试过程中发现并修复的真实问题：原胶囊固定定位在输入卡片上方会压住空会话标题，已改为进入 composer 卡片附件流；4 条待发时列表弹层顶部溢出视口（修复前 y=-104），已按可用高度限制并内部滚动；从列表编辑时弹层未关闭，已随编辑器/批注模式关闭；PDF 重新编辑时旧选区矩形随缩放/滚动错位，改为按页码+选中文字实时计算文本层 Range 矩形并瞬时滚动；Excel 编辑器原先只锚定预览左上角，改为读取 `.luckysheet-cell-selected` 选区；模式条在短预览（如图片）上被编辑器遮挡，改为固定在预览 pane 底部；超过 2 条时最新批注不显示在胶囊中，改为显示最新两条。
 - 早期修复记录仍然有效：存储领域名必须匹配 DSH `UNIT_NAME_RE`（`dsh_pinpoint`）；`storageDomain` 晚于插件 apply 就绪时需提升为 durable；`--dsw-alias-bg-overlay` 不适合做面板底色；门户层级提升避免编辑器被附件卡遮挡。
-- 结论：实现已落地，自动化 74 项与 verify 通过，macOS 的浏览器主循环、核心成果物、站点扩展、Codex 风格待发交互、停用/卸载 UI 清理与 Office 原生预览恢复已有实机证据；仍有未验证项和 Windows 押后，不能声明 `v0.1.1` 全量 DoD 已完成。
+- 结论：实现已落地，自动化 74 项与 verify 通过，macOS 的浏览器主循环、核心成果物（含 PPTX/Excel/图片保存落盘）、站点扩展、Codex 风格待发交互、停用/卸载 UI 清理与 Office 原生预览恢复已有实机证据；仍有未验证项和 Windows 押后，不能声明 `v0.1.1` 全量 DoD 已完成。
