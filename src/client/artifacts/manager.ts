@@ -2,7 +2,7 @@ import { PROBE_GLOBAL, PROBE_SOURCE, PROBE_VERSION } from "../browser/probe-sour
 import type { SidebarRightLike } from "../types";
 import type { Rect } from "../../shared/protocol";
 import {
-  discoverArtifact, getArtifactRect, getImageGeometry, readExcelSelection, readPdfSelection, inspectHtmlFrame, isPreviewElementVisible, selectedTextInPreview,
+  discoverArtifact, getArtifactRect, getImageGeometry, readExcelSelection, readExcelSelectionRect, readPdfSelection, readPdfTextRects, inspectHtmlFrame, isPreviewElementVisible, selectedTextInPreview,
 } from "./dom";
 import { HTML_BRIDGE_FLAG, createBridgeToken, injectHtmlProbeBridge } from "./html-bridge";
 import type {
@@ -55,7 +55,11 @@ export class ArtifactManager {
 
   readPdf(info: ArtifactInfo): ArtifactReadResult<PdfSelectionData> { return readPdfSelection(info); }
 
+  pdfTextRects(info: ArtifactInfo, pageNumber: number, selectedText: string): Rect[] { return readPdfTextRects(info, pageNumber, selectedText); }
+
   readExcel(info: ArtifactInfo): ArtifactReadResult<ExcelSelectionData> { return readExcelSelection(info); }
+
+  excelSelectionRect(info: ArtifactInfo): Rect | null { return readExcelSelectionRect(info); }
 
   hasSelection(info: ArtifactInfo): boolean { return selectedTextInPreview(info); }
 

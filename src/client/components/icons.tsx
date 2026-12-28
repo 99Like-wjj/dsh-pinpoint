@@ -48,3 +48,62 @@ export function SettingsIcon({ size = 16, className }: IconProps) {
     React.createElement("path", { d: "M8 1.8l5.2 2.6v3.9c0 2.9-2 5-5.2 6-3.2-1-5.2-3.1-5.2-6V4.4L8 1.8z", stroke: "currentColor", strokeWidth: 1.3, strokeLinejoin: "round" }),
     React.createElement("circle", { cx: 8, cy: 7.4, r: 1.7, stroke: "currentColor", strokeWidth: 1.3 }));
 }
+
+export function CommentIcon({ size = 14, className }: IconProps) {
+  return React.createElement("svg", base(size, className),
+    React.createElement("path", { d: "M3 3.8h10a1 1 0 0 1 1 1v6.1a1 1 0 0 1-1 1H7.4L4.6 13.8v-1.9H3a1 1 0 0 1-1-1V4.8a1 1 0 0 1 1-1Z", stroke: "currentColor", strokeWidth: 1.3, strokeLinejoin: "round" }),
+    React.createElement("path", { d: "M5 6.7h6M5 9h4", stroke: "currentColor", strokeWidth: 1.2, strokeLinecap: "round" }));
+}
+
+export function MoreIcon({ size = 16, className }: IconProps) {
+  return React.createElement("svg", base(size, className),
+    React.createElement("circle", { cx: 3.5, cy: 8, r: 1.15, fill: "currentColor" }),
+    React.createElement("circle", { cx: 8, cy: 8, r: 1.15, fill: "currentColor" }),
+    React.createElement("circle", { cx: 12.5, cy: 8, r: 1.15, fill: "currentColor" }));
+}
+
+export function EditIcon({ size = 14, className }: IconProps) {
+  return React.createElement("svg", base(size, className),
+    React.createElement("path", { d: "M3 13l.7-3.2L10.9 2a1.1 1.1 0 0 1 1.6 0l1.5 1.5a1.1 1.1 0 0 1 0 1.6L6.8 12.3 3.6 13H3Z", stroke: "currentColor", strokeWidth: 1.25, strokeLinejoin: "round" }),
+    React.createElement("path", { d: "M9.5 3.6l2.9 2.9", stroke: "currentColor", strokeWidth: 1.25, strokeLinecap: "round" }));
+}
+
+export function EyeIcon({ size = 14, className }: IconProps) {
+  return React.createElement("svg", base(size, className),
+    React.createElement("path", { d: "M1.7 8s2.1-4 6.3-4 6.3 4 6.3 4-2.1 4-6.3 4S1.7 8 1.7 8Z", stroke: "currentColor", strokeWidth: 1.25, strokeLinejoin: "round" }),
+    React.createElement("circle", { cx: 8, cy: 8, r: 1.9, stroke: "currentColor", strokeWidth: 1.25 }));
+}
+
+export function EyeOffIcon({ size = 14, className }: IconProps) {
+  return React.createElement("svg", base(size, className),
+    React.createElement("path", { d: "M2.3 2.3l11.4 11.4M1.7 8s2.1-4 6.3-4c1 0 1.9.2 2.7.5M13.8 9.4c.3-.5.5-.9.5-.9s-2.1 4-6.3 4c-.8 0-1.5-.1-2.1-.3", stroke: "currentColor", strokeWidth: 1.25, strokeLinecap: "round", strokeLinejoin: "round" }));
+}
+
+export function SelectIcon({ size = 14, className }: IconProps) {
+  return React.createElement("svg", base(size, className),
+    React.createElement("path", { d: "M4.5 2.2l7.2 5.3-3.1.6-1.6 3L4.5 2.2Z", stroke: "currentColor", strokeWidth: 1.25, strokeLinejoin: "round" }),
+    React.createElement("path", { d: "M8.8 8.7l3.2 3.2", stroke: "currentColor", strokeWidth: 1.25, strokeLinecap: "round" }));
+}
+
+export function RegionIcon({ size = 14, className }: IconProps) {
+  return React.createElement("svg", base(size, className),
+    React.createElement("path", { d: "M3 5V2.8h2.2M10.8 2.8H13V5M13 11v2.2h-2.2M5.2 13.2H3V11", stroke: "currentColor", strokeWidth: 1.3, strokeLinecap: "round", strokeLinejoin: "round" }),
+    React.createElement("rect", { x: 5.2, y: 5.2, width: 5.6, height: 5.6, rx: 1, stroke: "currentColor", strokeWidth: 1.15 }));
+}
+
+export function TextModeIcon({ size = 14, className }: IconProps) {
+  return React.createElement("svg", base(size, className),
+    React.createElement("path", { d: "M3 3.5h10M8 3.5v9M5.8 12.5h4.4", stroke: "currentColor", strokeWidth: 1.3, strokeLinecap: "round" }));
+}
+
+export function PenIcon({ size = 14, className }: IconProps) {
+  return React.createElement("svg", base(size, className),
+    React.createElement("path", { d: "M10.8 2.2l3 3-7.6 7.6-3.7.7.7-3.7 7.6-7.6Z", stroke: "currentColor", strokeWidth: 1.25, strokeLinejoin: "round" }),
+    React.createElement("path", { d: "M9.5 3.5l3 3", stroke: "currentColor", strokeWidth: 1.25 }));
+}
+
+export function GlobeIcon({ size = 14, className }: IconProps) {
+  return React.createElement("svg", base(size, className),
+    React.createElement("circle", { cx: 8, cy: 8, r: 5.8, stroke: "currentColor", strokeWidth: 1.25 }),
+    React.createElement("path", { d: "M2.4 8h11.2M8 2.2c1.6 1.5 2.4 3.4 2.4 5.8S9.6 12.3 8 13.8M8 2.2C6.4 3.7 5.6 5.6 5.6 8s.8 4.3 2.4 5.8", stroke: "currentColor", strokeWidth: 1.1, strokeLinecap: "round" }));
+}

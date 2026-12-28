@@ -328,6 +328,90 @@ export function readExcelSelection(info: ArtifactInfo): ArtifactReadResult<Excel
   }
 }
 
+/** Screen rect of the selected cell range overlay in the FortuneSheet fallback, when available. */
+export function readExcelSelectionRect(info: ArtifactInfo): Rect | null {
+  try {
+    const el = info.container.querySelector<HTMLElement>(".luckysheet-cell-selected");
+    if (!el) return null;
+    const r = el.getBoundingClientRect();
+    if (r.width < 1 || r.height < 1) return null;
+    return { x: r.left, y: r.top, width: r.width, height: r.height };
+  } catch { return null; }
+}
+
+/** Recompute live text-layer rects for a stored PDF/Office text selection on the current page. */
+export function readPdfTextRects(info: ArtifactInfo, pageNumber: number, selectedText: string): Rect[] {
+  try {
+    if (!selectedText) return [];
+    const pages = Array.from(info.container.querySelectorAll<HTMLElement>(".page"));
+    const page = pages.find((p) => Number(p.getAttribute("data-page-number") || "0") === pageNumber) ?? pages[pageNumber - 1];
+    const layer = page?.querySelector<HTMLElement>(".textLayer");
+    if (!layer) return [];
+    const walker = document.createTreeWalker(layer, NodeFilter.SHOW_TEXT);
+    const nodes: Text[] = [];
+    const rawStarts: number[] = [];
+    let raw = "";
+    let normalized = "";
+    const normPos: Array<{ nodeIndex: number; offset: number }> = [];
+    while (walker.nextNode()) {
+      const node = walker.currentNode as Text;
+      const value = node.nodeValue || "";
+      if (!value) continue;
+      const nodeIndex = nodes.length;
+      nodes.push(node);
+      rawStarts.push(raw.length);
+      raw += value;
+      for (let i = 0; i < value.length; i++) {
+        const ch = value[i]!;
+        if (/\s/.test(ch)) {
+          if (normalized.length > 0 && !normalized.endsWith(" ")) {
+            normalized += " ";
+            normPos.push({ nodeIndex, offset: i });
+          }
+        } else {
+          normalized += ch;
+          normPos.push({ nodeIndex, offset: i });
+        }
+      }
+    }
+    if (nodes.length === 0) return [];
+    let start: { nodeIndex: number; offset: number } | null = null;
+    let end: { nodeIndex: number; offset: number } | null = null;
+    const rawIdx = raw.indexOf(selectedText);
+    if (rawIdx >= 0) {
+      const rawEnd = rawIdx + selectedText.length;
+      let si = 0;
+      while (si + 1 < nodes.length && rawStarts[si + 1]! <= rawIdx) si++;
+      let ei = si;
+      while (ei + 1 < nodes.length && rawStarts[ei + 1]! < rawEnd) ei++;
+      start = { nodeIndex: si, offset: rawIdx - rawStarts[si]! };
+      end = { nodeIndex: ei, offset: Math.max(0, rawEnd - rawStarts[ei]!) };
+    } else {
+      const needle = selectedText.replace(/\s+/g, " ").trim();
+      const idx = normalized.indexOf(needle);
+      if (!needle || idx < 0) return [];
+      const first = normPos[idx];
+      const last = normPos[idx + needle.length - 1];
+      if (!first || !last) return [];
+      start = first;
+      end = { nodeIndex: last.nodeIndex, offset: last.offset + 1 };
+    }
+    const range = document.createRange();
+    try {
+      range.setStart(nodes[start.nodeIndex]!, start.offset);
+      range.setEnd(nodes[end.nodeIndex]!, end.offset);
+    } catch { return []; }
+    const list = range.getClientRects();
+    const rects: Rect[] = [];
+    for (let i = 0; i < list.length && rects.length < 40; i++) {
+      const r = list[i]!;
+      if (r.width < 1 || r.height < 1) continue;
+      rects.push({ x: Math.round(r.left * 100) / 100, y: Math.round(r.top * 100) / 100, width: Math.round(r.width * 100) / 100, height: Math.round(r.height * 100) / 100 });
+    }
+    return rects;
+  } catch { return []; }
+}
+
 export function selectedTextInPreview(info: ArtifactInfo): boolean {
   try {
     const sel = window.getSelection();

@@ -168,3 +168,25 @@ export function groupItems(items: AnnotationItem[], sessionId: string | null, t:
   }
   return Array.from(groups.values());
 }
+
+/** Short, Codex-style type chip (DOM tag for elements, semantic code for other targets). */
+export function itemTypeChip(item: { kind: string; target?: { tag?: string }; artifact?: { kind?: string; filePath?: string }; surfaceKind?: string }): string {
+  if (item.kind === "element") return (item.target?.tag || "element").toLowerCase();
+  if (item.kind === "region") return item.surfaceKind === "image-region" || item.artifact?.kind === "image" ? "image" : "region";
+  if (item.kind === "text") {
+    const artifactKind = item.artifact?.kind;
+    if (artifactKind === "pdf" || artifactKind === "office") {
+      const clean = (item.artifact?.filePath || "").split(/[\\/]/).pop() || "";
+      const ext = clean.includes(".") ? clean.split(".").pop()!.toLowerCase() : "";
+      return ext || artifactKind;
+    }
+    return "text";
+  }
+  if (item.kind === "cell-range") return "range";
+  if (item.kind === "reply-text") return "reply";
+  return item.kind;
+}
+
+export function draftTypeChip(draft: { targetKind: string; target?: { tag?: string }; artifact?: { kind?: string; filePath?: string }; surfaceKind?: string }): string {
+  return itemTypeChip({ kind: draft.targetKind, target: draft.target, artifact: draft.artifact, surfaceKind: draft.surfaceKind });
+}

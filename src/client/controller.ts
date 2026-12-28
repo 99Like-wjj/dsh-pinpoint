@@ -1306,7 +1306,7 @@ export class PinpointController {
       artifact,
       label: this.t("editor.titleCellRange"),
       summary: data.address,
-      anchorRect: { x: surface.rect.x + 12, y: surface.rect.y + 12, width: 1, height: 1 },
+      anchorRect: this.artifacts.excelSelectionRect(info) ?? { x: surface.rect.x + 12, y: surface.rect.y + 12, width: 1, height: 1 },
     };
     await this.openEditor(draft);
   }
@@ -1802,6 +1802,19 @@ export class PinpointController {
       return false;
     }
     const draft = draftFromItem(item, resolved.rect ?? null, this.t);
+    const selectedText = "selectedText" in item && item.selectedText ? item.selectedText : "";
+    const storedAnchor = "textAnchor" in item ? item.textAnchor : undefined;
+    const artifactSurface = this.state.surface;
+    if ((item.surfaceKind === "pdf-text" || item.surfaceKind === "office-text") && selectedText && artifactSurface?.kind === "artifact"
+      && (artifactSurface.info.kind === "pdf" || artifactSurface.info.kind === "office")) {
+      const pageNumber = item.artifact?.pageNumber || storedAnchor?.pageNumber || 1;
+      const live = this.artifacts.pdfTextRects(artifactSurface.info, pageNumber, selectedText);
+      const box = unionRects(live);
+      if (live.length > 0 && box) {
+        draft.textAnchor = { ...(draft.textAnchor ?? storedAnchor ?? { selectedText }), rects: live };
+        draft.anchorRect = box;
+      }
+    }
     await this.openEditor(draft, { itemId: item.id, comment: item.comment, ...(item.tweaks ? { tweaks: item.tweaks } : {}) });
     return true;
   }
@@ -1886,7 +1899,7 @@ export class PinpointController {
       const pages = Array.from(info.container.querySelectorAll<HTMLElement>(".page"));
       const page = pages.find((p) => Number(p.getAttribute("data-page-number") || "0") === pageNumber) ?? pages[pageNumber - 1];
       if (page) {
-        try { page.scrollIntoView({ block: "center", behavior: "smooth" }); } catch { /* noop */ }
+        try { page.scrollIntoView({ block: "center", behavior: "auto" }); } catch { /* noop */ }
         const pr = page.getBoundingClientRect();
         return { ok: true, rect: { x: pr.left + 12, y: pr.top + 12, width: 1, height: 1 } };
       }

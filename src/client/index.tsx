@@ -6,6 +6,7 @@ import { createShellOverlay } from "./components/ShellOverlay";
 import { createAttachmentSlot } from "./components/AttachmentCard";
 import { createChatCard, createChatNodeDefinition } from "./components/ChatCard";
 import { createSettingsSection, PinpointSettingsIcon } from "./components/SettingsSection";
+import { createOfficeFallback } from "./components/OfficeFallback";
 import { createReplySelectionAction, REPLY_INTERACTION_ID } from "./components/ReplySelectionAction";
 import { isReplySelectionInAssistant } from "./reply/reply-text";
 import { CHAT_NODE_KIND, SOURCE_KIND } from "../shared/protocol";
@@ -80,6 +81,13 @@ export function apply(ctx: PinpointContext): void {
   ctx.slots.inject("settings.section.icon", () => ctx.slots.register(
     { name: "settings.section.icon", id: "dsh-pinpoint" },
     PinpointSettingsIcon as unknown as (props: Record<string, unknown>) => React.ReactElement,
+  ));
+
+  // Office native FrameForwarding hides host annotations and DOM text layers. Shadow it while Pinpoint
+  // is enabled so DSH uses its official PDF/spreadsheet fallbacks that Pinpoint can annotate.
+  ctx.slots.inject("sidebar.right.tab.document.office.native", () => ctx.slots.register(
+    { name: "sidebar.right.tab.document.office.native", id: "dsh-pinpoint.office-fallback", priority: -1, locale: NS },
+    createOfficeFallback(),
   ));
 
   // Conversation integrations: sent annotation cards + reply-text selection action.

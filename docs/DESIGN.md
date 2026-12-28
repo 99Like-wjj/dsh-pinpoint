@@ -38,7 +38,7 @@
 │  ├─ SurfaceAdapters：Browser / HtmlPreview / PdfOffice / Excel / Image / ReplyText              │
 │  ├─ ToolbarActionAdapter（原生工具栏按钮；失败回退浮动入口）                                      │
 │  ├─ HostOverlay（高亮、选框、文字选择、标记、编辑器、Adjust、模式条、回复芯片增强）                 │
-│  ├─ ComposerTray（统一附件卡）/ ChatCard / SettingsSection / i18n                             │
+│  ├─ ComposerTray（批注胶囊与列表）/ ChatCard / SettingsSection / i18n                         │
 │  ├─ SiteExtensionBridge（只读声明桥 + 逐站授权提示；未授权不启用）                               │
 │  └─ PageProbe（只读探测脚本：元素/区域/文字/样式查询与几何）                                     │
 └────────────────────────────────────────────────────────────────────────────────────────────────┘
@@ -52,7 +52,7 @@
 - **Client 与页面**：通过 Electron `<webview>.executeJavaScript(script)` 调用注入的 probe 对象；通过 `<webview>.capturePage(rect)` 截取目标区域。不使用页面内回传长连接，避免依赖 preload 权限。
 - **Host 存储**：`ctx.storageDomain` 存放待发送 JSON（DSH base 组合已默认挂载 storage + storage-json + storage-domain，root 为 `dshHomePath("storages")`）；截图二进制写入 `DSH_HOME/pinpoint/shots/`。所有路径由平台路径适配与 DSH_HOME 计算，不硬编码 macOS 的目录，也不假设 POSIX 权限；Windows 上使用原子重命名重试处理文件占用。
 - **双平台实现**：macOS 与 Windows 的 Desktop 均通过同一 Electron `<webview>` 接口（`executeJavaScript`、`capturePage`、导航事件）访问浏览器页面；Host 通过平台适配层统一 `process.platform`、路径、快捷键、权限尽力而为与文件替换。DSH Web 只显示禁用入口，不加载任何注入脚本。
-- **成果物与回复文字**：HTML 预览使用 iframe 消息桥；PDF 使用 DSH PDF.js 文本层；Word/PPT 复用 DSH `office-kit` 与平台匹配的 LibreOffice 引擎转换出的 PDF；Excel 读取预览选区地址；图片使用灯箱坐标；旧回复文字通过 `uiConversation.interactions` 选区动作接入。它们共用同一队列与 MessageBuilder。
+- **成果物与回复文字**：HTML 预览使用 iframe 消息桥；PDF 使用 DSH PDF.js 文本层；Word/PPT 复用 DSH `office-kit` 与平台匹配的 LibreOffice 引擎转换出的 PDF；Excel 读取预览选区地址；图片使用灯箱坐标；旧回复文字通过 `uiConversation.interactions` 选区动作接入。Pinpoint 启用时通过覆盖 Office 原生岗位触发 DSH 官方回退，停用后恢复原生预览。它们共用同一队列与 MessageBuilder。
 
 ## 3. 包结构、manifest 与构建
 
@@ -110,7 +110,7 @@ dsh-pinpoint/
       site/                   # 站点扩展声明桥与逐站授权 UI
         extension-bridge.ts
       overlay/                # 高亮层、选框、标记、编辑器、Adjust、模式条（React）
-      composer/               # 输入框上方附件卡
+      composer/               # 输入卡片内待发批注胶囊与列表
       chat/                   # 批注卡（conversation.chat.node）
       settings/               # SettingsSection
       i18n/                   # locale 注册内容
@@ -313,7 +313,7 @@ pre-step reject / 非普通用户消息 --> pending 保留
 | 能力 | DSH 接口（0.4.0-rc.1 已核对） | 用法 |
 |---|---|---|
 | 根级宿主浮层 | `ctx.slots.inject("shell.overlay", () => ctx.slots.register({ name: "shell.overlay", id: "dsh-pinpoint.overlay", order }, Component))` | 高亮/选框/标记/编辑器/Adjust/模式条/回复芯片增强，几何跟随当前浏览器或预览区域 |
-| 输入框上方附件 | `conversation.input.overlay`（list, session scope） | 待发送附件卡；注意 fixed 弹层 portal 到 document.body |
+| 输入卡片待发胶囊 | `conversation.input.overlay`（list, session scope） | 仅作为挂载锚点；胶囊与列表弹层 portal 到宿主 composer 卡片的附件流和 document.body，具体见 6.11 |
 | 对话流卡片 | `ctx.uiConversation.events.register(definition)` + `conversation.chat.node`（keyed） | 已发送批注卡；节点数据来自上下文消息的 `source` 与文本，刷新/重放一致 |
 | 设置页 | `settings.section` + `settings.section.icon`（如需） | Pinpoint 设置（截图策略、站点扩展授权入口等） |
 | 本地化 | `ctx.locale.register(ns, { zh, en })` + `ctx.locale.bind(ns)` | 所有 UI 文案；跟随 DSH 语言 |
@@ -326,6 +326,7 @@ pre-step reject / 非普通用户消息 --> pending 保留
 | 持久存储 | `ctx.storageDomain.open(domainSpec)`（`@deepseek-ai/dsh-storage-domain` 的 `defineDomain`/`domainTable`） | 待发快照、站点授权与修订号；会话日志只管已发送事实 |
 | 文本手势 | `ctx.uiConversation.interactions` + `conversation.chat.selection-actions` | 选中旧助手回复文字创建批注；复用同一队列、发送与回跳协议 |
 | 文档预览 | `ctx.documentPreviews.register` + `sidebar.right.tab.document`；`sidebar.right.tab.document.actions` | HTML 预览适配器/文档预览批注层；PDF 文本层、Office→PDF、Excel、图片灯箱各用对应适配器 |
+| Office 原生岗位覆盖 | `sidebar.right.tab.document.office.native`（single；priority 越小越优先） | Pinpoint 启用时以 `priority: -1` 覆盖 DSH 原生 FrameForwarding 预览，挂载即调用 owner 的 `onNativeUnavailable()` 触发官方 PDF/表格回退；停用时随 slot 生命周期移除 |
 | 右侧栏打开/聚焦 | `ctx.sidebarRight.openTab / openResource / focusedTarget / commandTarget` | 成果物文档跳转与回复芯片定位到目标页签；不可达时提示 |
 | 回复芯片渲染 | 优先在 W1 核对公开的助手文本渲染扩展；若无公开 hook，采用集中隔离的纯文本 DOM 增强（不执行 HTML、不依赖未公开样式名）并以回合尾对照卡兜底 | `批注 N：` / `Annotation N:` 变成可点击芯片；模型不按格式回复时仍保留批注卡 |
 | 站点扩展声明桥 | 页面内桥只在当前站点获得逐站授权后接收只读声明；Host 持久化授权与撤销 | 默认关闭；未授权不注册声明、不读取/发送站点提示词；声明只作为不可信证据 |
@@ -382,7 +383,7 @@ pre-step reject / 非普通用户消息 --> pending 保留
 - **点击 vs 拖动**：`pointerdown` 记录起点与时间；移动超过 6 px（或按住超过 350ms 且移动）进入区域拖拽，绘制选框并实时显示尺寸；`pointerup` 时若未进入拖拽 → 元素选中；否则 → 区域选中（`probe.elementsInRect`）。
 - **滚轮**：捕获层收到 wheel 时调用 `probe.scrollBy(deltaX, deltaY)`（或直接对 webview 发送滚动输入，W1 验证）并重算 hover/marker 位置；不吞掉滚动。
 - **标记定位**：对每个已保存批注按 selector 调 `probe.describe(selector)` 取当前 rect；区域按原 rect 加 scroll 偏移；离屏则隐藏。同步策略：可见且有待发时每 500ms 节流同步一次；页面获得点击/滚动后立即同步一次；页面隐藏/会话切走时停止。
-- **编辑器/模式条**：作为 overlay 图层上的同位 React 组件，定位使用目标 rect（页内）+ webview rect（宿主）计算；靠近边缘时翻转；所有 fixed 浮层 portal 到 document.body。
+- **编辑器/模式条**：编辑器锚定卡片优先留在当前预览 pane 的可视范围内：先用目标 rect + 宿主偏移计算，右侧/下方放不下时翻到左侧/上方，必要时夹取；目标离屏时先滚动到目标。PDF/Office 文本批注重新编辑时，按页码和选中文字在当前 textLayer 中重新测量 Range 矩形，并以瞬时滚动定位，避免滚动/缩放后高亮错位；Excel 使用 `.luckysheet-cell-selected` 的当前选区矩形作为锚点。模式条默认固定在当前预览区域底部中央（相对视口底部），拖动后使用控制器夹取在视口内，Home 复位。所有 fixed 浮层 portal 到 document.body。
 - **原生 `<dialog>.showModal()` / 毛玻璃遮罩**：因为评论框/标记/模式条在宿主层，不会被页面 top layer 或遮罩覆盖；捕获层只负责坐标命中，不依赖页面内点击。
 
 ### 6.5 页面导航与锚点失效
@@ -403,8 +404,8 @@ pre-step reject / 非普通用户消息 --> pending 保留
 
 - **统一入口**：`ArtifactAdapter` 接口提供 `discoverActive()`、`captureSelection()`、`restoreAnchor(item)`、`captureScreenshot()`；HTML、PDF、Office、Excel、图片各自实现自己的定位与几何转换，但都产出同一种 `AnnotationItem`，进入同一 PendingStore、编号、附件卡、pre-step 与聊天卡。
 - **HTML 预览**：DSH 0.4.0-rc.1 的交互式 HTML 预览是 `sandbox="allow-scripts"` 的不透明来源 blob iframe，父窗口不可直接读取 `contentDocument`。适配器在保持 sandbox 不变的前提下读取该 blob 的 bootstrap HTML，在 `document.close()` 之后注入 PageProbe 和带随机令牌、方法白名单的 `postMessage` 桥，再以新 blob URL 交回 iframe；父窗口只接受 `event.source === iframe.contentWindow` 的校验消息。静态安全预览（`sandbox=""`）无脚本能力，入口禁用并说明。文件路径使用 DSH 资源地址与规范化路径，跨平台一致。
-- **PDF / Office**：读取 DSH PDF.js 文本层提供的页码、文字、前后文与页内矩形；Word/PPT 复用 DSH `office-kit` 的平台匹配 LibreOffice 引擎转换出的 PDF，不重复实现转换器，不依赖系统 Office。引擎缺失或转换失败时显示明确提示；W1 需在 macOS 与 Windows 的官方 0.4.0-rc.1 安装包中验证 `office-kit` 和引擎可加载。
-- **Excel**：在 DSH Excel 预览中读取当前工作表与选区地址（如 `Sheet1!B2:D7`），支持整行/整列；不复制单元格内容到模型上下文，除非用户评论本身包含。选区地址规范化并在重开工作簿时按地址重定位。
+- **PDF / Office**：读取 DSH PDF.js 文本层提供的页码、文字、前后文与页内矩形；Word/PPT 复用 DSH `office-kit` 的平台匹配 LibreOffice 引擎转换出的 PDF，不重复实现转换器，不依赖系统 Office。引擎缺失或转换失败时显示明确提示；W1 需在 macOS 与 Windows 的官方 0.4.0-rc.1 安装包中验证 `office-kit` 和引擎可加载。**Office 原生预览回退桥**：DSH 0.4.0-rc.1 的原生 Office FrameForwarding 把文档渲染在原生层，会遮蔽宿主 DOM 批注；`src/client/components/OfficeFallback.tsx` 在 Pinpoint 启用时占用 `sidebar.right.tab.document.office.native` 的更高优先级（`priority: -1`），挂载时调用 slot owner 的 `onNativeUnavailable()` 一次，让 DSH 走官方回退（Word/PPT → PDF 文本层，Excel → FortuneSheet 浏览器表格）。停用/卸载插件后覆盖注册随生命周期移除，原生预览恢复；该恢复行为尚待实机复核。切换后原生查看器特有功能（如分页缩放/演示播放）在启用期间不可用，需要在已知限制中说明。
+- **Excel**：在 DSH Excel 预览（Pinpoint 启用时为 FortuneSheet 回退）中读取当前工作表与选区地址（如 `Sheet1!B2:D7`），支持整行/整列；不复制单元格内容到模型上下文，除非用户评论本身包含。选区地址规范化并在重开工作簿时按地址重定位；当前选区 overlay 的矩形用于选中框和编辑器定位。
 - **图片灯箱**：把灯箱显示矩形映射到图片自然尺寸，保存规范化后的图片矩形与可选标注笔画；可发送原图引用或标注后 PNG，原文件保持不变。
 - **安全与边界**：成果物路径、页码、文字与样式同样按不可信证据处理；对页面/文件只做只读探测；截图只截目标所在预览区域，不包含宿主 UI；HTML iframe 与 PDF.js 的桥接必须带来源校验与大小上限。
 
@@ -427,6 +428,14 @@ pre-step reject / 非普通用户消息 --> pending 保留
 - **客户端适配**：通过能力探测判断 Desktop webview、截图、文档预览与站点桥是否存在，不依赖 `navigator.userAgent` 推断 OS；键盘事件同时识别 `metaKey`/`ctrlKey` 并处理 IME 组合态。
 - **单产品**：默认构建一个纯 JS 插件包，不含原生依赖；如果经 W1 实测必须区分平台安装产物，仍使用同一包名、同一版本、同一业务源码与同一协议，只在构建/分发层区分平台，测试矩阵同时覆盖两者。
 - **Windows 是发布硬门槛**：当前实现主机为 macOS；W1、平台验收与最终发布前必须用 Windows 上的 DSH 0.4.0-rc.1 Desktop 实机完成安装、A1–A24、中文 IME、100%/125%/150% 缩放、含空格/中文的路径与卸载。不得以“代码没依赖 macOS”代替 Windows 实测。
+
+### 6.11 Codex 风格界面与统一批注体验
+
+- **视觉系统**：沿用 DSH 主题 token（`--dsw-alias-bg-layer-*`、label、border、danger 等），并以 `--pin-*` 局部变量封装。整体采用深色中性圆角面板、蓝色 `#2f80ed` 圆形编号标记、等宽类型 chip、绿色主保存按钮和圆形图标按钮；所有类名/选择器保持 `pin-` 前缀。颜色优先取宿主 token，深色仅为 fallback。
+- **模式条**：紧凑圆角浮动条，默认位于当前预览区域底部中央；包含拖拽点、“正在批注 · N”、当前工具圆钮（激活为蓝底白图标；浏览器/HTML 为元素/区域/文字，图片为框选/画笔，PDF/Office/Excel 为固定文字/选区按钮）、隐藏标记眼睛、站点扩展地球、垃圾桶与关闭 X。可拖动，Home 复位；按 PRD 不提供 Codex 式独立“发送”按钮，统一走输入框正常发送。
+- **编辑器**：锚定卡片优先限制在当前预览 pane 内并靠近目标。头部为类型 chip + 目标摘要，正文 textarea 聚焦时显示蓝色描边；底部依次为删除（编辑态）、调整、取消与绿色保存。选中目标显示蓝色选框；PDF/Office 重新编辑时按当前文本层重算选区矩形；Excel 使用当前单元格选区 overlay 矩形。
+- **待发胶囊与列表**：`conversation.input.overlay` 只作挂载锚点；胶囊 portal 进 composer 卡片的附件流（从 `[data-composer-session]` 探测 `.attachments` 且 `display: contents`，找不到时回退到卡片本身并 `order:-1`），避免浮在卡片上方压住空会话标题。默认显示最新 2 条评论胶囊和圆形 `…`。列表弹层 portal 到 body，锚定在卡片上方，`max-height` 按视口可用高度计算，过长时只在内部滚动。行内包含缩略图/占位、等宽类型 chip、评论、目标摘要、状态标签与编辑/删除按钮；底部为“随下一条消息发送”和“全部移除”，清空需确认。
+- **可访问性与适配**：图标按钮提供 `aria-label` / `title` / `aria-pressed`，快捷键提示保留在 title 与 sr-only 文本中；列表弹层支持 Esc 关闭。对宿主 composer 结构（`data-composer-session`、附件容器）与 FortuneSheet 选区类名的依赖集中在 `src/client/composer-anchor.ts` 与 `src/client/artifacts/dom.ts`，DSH 升级后需按能力探测重新核对。
 
 ## 7. Host 接口与发送流程
 

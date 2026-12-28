@@ -10,6 +10,13 @@ import { ModeBar } from "./ModeBar";
 import { EditorCard } from "./EditorCard";
 import { PinIcon } from "./icons";
 
+function unionRects(rects: Array<{ x: number; y: number; width: number; height: number }>): { x: number; y: number; width: number; height: number } | null {
+  if (rects.length === 0) return null;
+  let x1 = Infinity, y1 = Infinity, x2 = -Infinity, y2 = -Infinity;
+  for (const r of rects) { x1 = Math.min(x1, r.x); y1 = Math.min(y1, r.y); x2 = Math.max(x2, r.x + r.width); y2 = Math.max(y2, r.y + r.height); }
+  return { x: x1, y: y1, width: Math.max(0, x2 - x1), height: Math.max(0, y2 - y1) };
+}
+
 function supportsCapture(surface: Surface | null): boolean {
   if (!surface || !surface.available) return false;
   if (surface.kind === "browser") return true;
@@ -72,6 +79,17 @@ function Stage({ controller, state, t }: { controller: PinpointController; state
   } : null;
   const hoverLabelLeft = hoverBox ? Math.max(2, Math.min(sr.width - 140, hoverBox.x)) : 0;
   const hoverLabelTop = hoverBox ? Math.max(-4, hoverBox.y - 24) : 0;
+  const activeEditor = state.editor;
+  const textRects = activeEditor?.draft.textAnchor?.rects;
+  const docTextAnchor = surface.kind === "artifact" && (surface.info.kind === "pdf" || surface.info.kind === "office") && textRects && textRects.length > 0
+    ? unionRects(textRects) : null;
+  const fallbackAnchor = activeEditor?.anchorRect && (activeEditor.anchorRect.width >= 4 || activeEditor.anchorRect.height >= 4)
+    ? activeEditor.anchorRect : null;
+  const activeAnchor = docTextAnchor ?? fallbackAnchor;
+  const selectedBox = activeAnchor ? {
+    x: activeAnchor.x - sr.x, y: activeAnchor.y - sr.y,
+    width: Math.max(2, activeAnchor.width), height: Math.max(2, activeAnchor.height),
+  } : null;
 
   const cursor = capture ? (surface.kind === "artifact" && surface.info.kind === "image" ? "crosshair" : state.subMode === "text" ? "text" : "crosshair") : "default";
 
@@ -90,6 +108,11 @@ function Stage({ controller, state, t }: { controller: PinpointController; state
     onPointerCancel: () => { controller.cancelDrag(); },
     onPointerLeave: () => { if (!controller.store.getSnapshot().drag) controller.clearHover(); },
   },
+    selectedBox ? React.createElement("div", {
+      className: "pin-selected-box",
+      style: { left: selectedBox.x + "px", top: selectedBox.y + "px", width: Math.max(1, selectedBox.width) + "px", height: Math.max(1, selectedBox.height) + "px" },
+      "aria-hidden": "true",
+    }) : null,
     hoverBox ? React.createElement("div", {
       className: "pin-hover-box" + (state.hover?.crossOrigin ? " is-cross-origin" : ""),
       style: { left: hoverBox.x + "px", top: hoverBox.y + "px", width: Math.max(1, hoverBox.width) + "px", height: Math.max(1, hoverBox.height) + "px" },
@@ -119,7 +142,7 @@ function Stage({ controller, state, t }: { controller: PinpointController; state
       const regionLike = item.kind === "region" || item.surfaceKind === "image-region";
       const summary = itemTargetSummary(item, t);
       const label = t("pins.markerLabel", { n: item.seq, summary });
-      const highlight = state.highlightPinId === item.id;
+      const highlight = state.highlightPinId === item.id || state.editor?.itemId === item.id;
       const strikeRects = surface.kind === "artifact" && (surface.info.kind === "pdf" || surface.info.kind === "office") && item.kind === "text"
         ? (item.textAnchor?.rects ?? [])
         : [];
@@ -202,7 +225,7 @@ function OverlayBody({ controller, state }: { controller: PinpointController; st
     React.createElement(Stage, { controller, state, t }),
     React.createElement(ArtifactEntry, { controller, state, t }),
     state.mode === "annotate" ? React.createElement(ModeBar, { controller, state, t }) : null,
-    state.editor ? React.createElement(EditorCard, { key: state.editor.itemId || "new-editor", controller, editor: state.editor, t }) : null,
+    state.editor ? React.createElement(EditorCard, { key: state.editor.itemId || "new-editor", controller, editor: state.editor, surface: state.surface, t }) : null,
     state.surfaceNotice ? React.createElement("div", { className: "pin-surface-notice", role: "status" }, state.surfaceNotice) : null,
     state.toast ? React.createElement("div", {
       className: "pin-toast is-" + state.toast.kind,

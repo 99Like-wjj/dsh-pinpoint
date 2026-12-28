@@ -39,12 +39,38 @@ export class ToolbarAdapter {
     btn.setAttribute("data-pinpoint-annotate", "");
     btn.setAttribute("data-pinpoint-ui", "");
     btn.setAttribute("aria-pressed", "false");
+    const icon = document.createElement("span");
+    icon.className = "pin-toolbar-icon";
+    icon.setAttribute("aria-hidden", "true");
+    try {
+      const ns = "http://www.w3.org/2000/svg";
+      const svg = document.createElementNS(ns, "svg");
+      svg.setAttribute("width", "17");
+      svg.setAttribute("height", "17");
+      svg.setAttribute("viewBox", "0 0 16 16");
+      svg.setAttribute("fill", "none");
+      svg.setAttribute("focusable", "false");
+      const bubble = document.createElementNS(ns, "path");
+      bubble.setAttribute("d", "M3 3.4h10a1 1 0 0 1 1 1v6.2a1 1 0 0 1-1 1H7.6L4.8 13.7v-2.1H3a1 1 0 0 1-1-1V4.4a1 1 0 0 1 1-1Z");
+      bubble.setAttribute("stroke", "currentColor");
+      bubble.setAttribute("stroke-width", "1.35");
+      bubble.setAttribute("stroke-linejoin", "round");
+      const dot = document.createElementNS(ns, "circle");
+      dot.setAttribute("cx", "8"); dot.setAttribute("cy", "7.5"); dot.setAttribute("r", "1.6"); dot.setAttribute("fill", "currentColor");
+      svg.append(bubble, dot);
+      icon.appendChild(svg);
+    } catch { /* icon is decorative; label/ARIA still describe the action */ }
+    const label = document.createElement("span");
+    label.className = "pin-toolbar-label";
+    btn.append(icon, label);
     this.applyLabels(btn, labels);
     return btn;
   }
 
   private applyLabels(btn: HTMLButtonElement, labels: ToolbarLabels): void {
-    btn.textContent = labels.label;
+    const text = btn.querySelector<HTMLElement>(".pin-toolbar-label");
+    if (text) text.textContent = labels.label;
+    else btn.textContent = labels.label;
     btn.title = labels.title;
     btn.setAttribute("aria-label", labels.title);
     if (labels.disabled) {

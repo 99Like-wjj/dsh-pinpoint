@@ -46,7 +46,7 @@ __export(index_exports, {
 module.exports = __toCommonJS(index_exports);
 
 // src/client/styles.css
-var styles_default = '/* dsh-pinpoint client styles. Every selector is scoped by a pin- prefix. */\n.pin-portal-root,\n.pin-attachment,\n.pin-chat-card,\n.pin-settings,\n.pin-toolbar-btn,\n.pin-floating-annotate,\n.pin-reply-action-bar,\n.pin-reply-chip,\n.pin-artifact-annotate,\n.pin-unsupported-inline {\n  --pin-bg: var(--dsw-alias-bg-layer-2, #ffffff);\n  --pin-bg-soft: var(--dsw-alias-bg-layer-1, #f6f8fa);\n  --pin-bg-overlay: var(--dsw-alias-bg-layer-2, #ffffff);\n  --pin-text: var(--dsw-alias-label-primary, #1f2328);\n  --pin-text-2: var(--dsw-alias-label-secondary, #57606a);\n  --pin-text-3: var(--dsw-alias-label-caption, #8c959f);\n  --pin-border: var(--dsw-alias-border-l2, rgba(31, 35, 40, 0.16));\n  --pin-border-soft: var(--dsw-alias-border-l1, rgba(31, 35, 40, 0.09));\n  --pin-accent: var(--dsw-alias-state-business-primary, #2563eb);\n  --pin-accent-strong: var(--dsw-alias-button-primary-fill, #1d4ed8);\n  --pin-accent-fg: var(--dsw-alias-label-primary-foreground, #ffffff);\n  --pin-danger: var(--dsw-alias-state-error-primary, #cf222e);\n  --pin-hover: var(--dsw-alias-interactive-bg-hover, rgba(127, 127, 127, 0.12));\n  --pin-shadow: var(--dsw-elevation-panel, 0 8px 28px rgba(0, 0, 0, 0.18));\n  --pin-radius: var(--dsw-radius-panel, 12px);\n  --pin-radius-sm: var(--dsw-radius-sm, 8px);\n  --pin-font: var(--dsw-font-family, system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif);\n  color: var(--pin-text);\n  font-family: var(--pin-font);\n  font-size: 13px;\n  line-height: 1.45;\n  box-sizing: border-box;\n}\n.pin-portal-root *,\n.pin-attachment *,\n.pin-chat-card *,\n.pin-settings *,\n.pin-toolbar-btn *,\n.pin-floating-annotate *,\n.pin-reply-action-bar *,\n.pin-reply-chip *,\n.pin-artifact-annotate *,\n.pin-unsupported-inline * {\n  box-sizing: border-box;\n}\n\n.pin-portal-root {\n  position: fixed;\n  inset: 0;\n  z-index: 1100;\n  pointer-events: none;\n}\n\n/* ---------- stage & overlays ---------- */\n.pin-stage {\n  position: fixed;\n  z-index: 1;\n  pointer-events: none;\n  overflow: visible;\n}\n.pin-stage.is-capture { pointer-events: auto; }\n.pin-hover-box {\n  position: absolute;\n  border: 2px solid var(--pin-accent);\n  border-radius: 3px;\n  background: color-mix(in srgb, var(--pin-accent) 10%, transparent);\n  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.6) inset;\n  pointer-events: none;\n  transition: left 60ms linear, top 60ms linear, width 60ms linear, height 60ms linear;\n}\n.pin-hover-box.is-cross-origin { border-color: var(--pin-danger); background: transparent; }\n.pin-hover-tag {\n  position: absolute;\n  max-width: 220px;\n  padding: 2px 7px;\n  border-radius: 5px;\n  background: var(--pin-text);\n  color: var(--pin-bg);\n  font-size: 11px;\n  line-height: 1.5;\n  white-space: nowrap;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  pointer-events: none;\n  z-index: 3;\n}\n.pin-drag-box {\n  position: absolute;\n  border: 1.5px dashed var(--pin-accent);\n  background: color-mix(in srgb, var(--pin-accent) 12%, transparent);\n  pointer-events: none;\n}\n.pin-drag-box.is-text { border-style: solid; background: color-mix(in srgb, #f59e0b 16%, transparent); border-color: #f59e0b; }\n.pin-drag-size {\n  position: absolute;\n  left: 0;\n  top: -20px;\n  padding: 0 6px;\n  border-radius: 4px;\n  background: var(--pin-accent);\n  color: var(--pin-accent-fg);\n  font-size: 11px;\n  line-height: 18px;\n  white-space: nowrap;\n}\n.pin-pen-layer { position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible; }\n.pin-region-mark {\n  position: absolute;\n  border: 1.5px solid #f59e0b;\n  background: rgba(245, 158, 11, 0.1);\n  border-radius: 3px;\n  pointer-events: none;\n  transition: box-shadow 160ms ease;\n}\n.pin-region-mark.is-highlight { animation: pin-pulse 1.2s ease-in-out infinite; }\n.pin-strike-mark {\n  position: absolute;\n  height: 2px;\n  border-radius: 2px;\n  background: #e5484d;\n  opacity: 0.88;\n  pointer-events: none;\n  z-index: 3;\n}\n.pin-strike-mark.is-highlight { background: var(--pin-accent); height: 3px; }\n.pin-marker {\n  position: absolute;\n  pointer-events: auto;\n  width: 22px;\n  height: 22px;\n  padding: 0;\n  border-radius: 11px 11px 11px 3px;\n  border: 2px solid #ffffff;\n  background: #f59e0b;\n  color: #1f1300;\n  font: 700 12px/1 var(--pin-font);\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  cursor: pointer;\n  z-index: 4;\n  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);\n  transition: transform 120ms ease;\n}\n.pin-marker:hover { transform: scale(1.12); }\n.pin-marker:focus-visible { outline: 2px solid var(--pin-accent); outline-offset: 2px; }\n.pin-marker.is-region { border-radius: 50%; }\n.pin-marker.is-highlight { animation: pin-pulse 0.8s ease-in-out infinite; background: var(--pin-accent); color: var(--pin-accent-fg); }\n@keyframes pin-pulse {\n  0%, 100% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.55); }\n  50% { box-shadow: 0 0 0 8px rgba(37, 99, 235, 0); }\n}\n\n/* ---------- shared controls ---------- */\n.pin-btn {\n  appearance: none;\n  border: 1px solid var(--pin-border);\n  background: var(--pin-bg);\n  color: var(--pin-text);\n  border-radius: 7px;\n  padding: 3px 9px;\n  font: 500 12px/1.5 var(--pin-font);\n  cursor: pointer;\n  white-space: nowrap;\n  min-height: 26px;\n  display: inline-flex;\n  align-items: center;\n  gap: 4px;\n}\n.pin-btn:hover:not(:disabled) { background: var(--pin-hover); }\n.pin-btn:disabled { opacity: 0.45; cursor: default; }\n.pin-btn:focus-visible, .pin-icon-btn:focus-visible, .pin-seg-btn:focus-visible, .pin-input:focus-visible, .pin-editor-textarea:focus-visible {\n  outline: 2px solid var(--pin-accent);\n  outline-offset: 1px;\n}\n.pin-btn-primary { background: var(--pin-accent-strong); border-color: transparent; color: var(--pin-accent-fg); }\n.pin-btn-primary:hover:not(:disabled) { filter: brightness(1.06); background: var(--pin-accent-strong); }\n.pin-btn-quiet { border-color: transparent; background: transparent; color: var(--pin-text-2); }\n.pin-btn-quiet:hover:not(:disabled) { background: var(--pin-hover); color: var(--pin-text); }\n.pin-btn-danger { color: var(--pin-danger); }\n.pin-btn-danger:hover:not(:disabled) { background: color-mix(in srgb, var(--pin-danger) 12%, transparent); }\n.pin-icon-btn {\n  appearance: none;\n  border: 0;\n  background: transparent;\n  color: var(--pin-text-2);\n  width: 24px;\n  height: 24px;\n  border-radius: 6px;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  cursor: pointer;\n  padding: 0;\n  flex: none;\n}\n.pin-icon-btn:hover:not(:disabled) { background: var(--pin-hover); color: var(--pin-text); }\n.pin-icon-btn:disabled { opacity: 0.4; cursor: default; }\n.pin-danger-icon:hover:not(:disabled) { color: var(--pin-danger); }\n.pin-chip {\n  display: inline-flex;\n  align-items: center;\n  padding: 0 5px;\n  border-radius: 4px;\n  background: var(--pin-bg-soft);\n  border: 1px solid var(--pin-border-soft);\n  color: var(--pin-text-2);\n  font-size: 10.5px;\n  line-height: 16px;\n  white-space: nowrap;\n}\n.pin-chip.is-warn { color: #b45309; background: rgba(245, 158, 11, 0.12); border-color: rgba(245, 158, 11, 0.3); }\n.pin-chip.is-muted { color: var(--pin-text-3); }\n.pin-seq {\n  flex: none;\n  width: 20px;\n  height: 20px;\n  border-radius: 10px;\n  background: #f59e0b;\n  color: #1f1300;\n  font-size: 11px;\n  font-weight: 700;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n}\n.pin-kind { font-size: 11px; color: var(--pin-text-2); font-weight: 600; }\n.pin-hint { font-size: 11px; color: var(--pin-text-3); }\n.pin-badge-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--pin-accent); display: inline-block; margin-left: 3px; }\n.pin-input {\n  width: 100%;\n  min-width: 0;\n  border: 1px solid var(--pin-border);\n  background: var(--pin-bg);\n  color: var(--pin-text);\n  border-radius: 6px;\n  padding: 3px 6px;\n  font: 400 12px/1.4 var(--pin-font);\n}\n.pin-seg { display: inline-flex; align-items: center; gap: 1px; padding: 2px; border-radius: 8px; background: var(--pin-bg-soft); border: 1px solid var(--pin-border-soft); }\n.pin-seg-btn {\n  appearance: none;\n  border: 0;\n  background: transparent;\n  color: var(--pin-text-2);\n  padding: 2px 7px;\n  border-radius: 6px;\n  font: 500 11.5px/1.5 var(--pin-font);\n  cursor: pointer;\n  white-space: nowrap;\n}\n.pin-seg-btn:hover { color: var(--pin-text); }\n.pin-seg-btn[aria-pressed="true"] { background: var(--pin-bg); color: var(--pin-text); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.14); }\n.pin-mode-tag { padding: 2px 8px; font-size: 11.5px; color: var(--pin-text-2); }\n\n/* ---------- mode bar ---------- */\n.pin-modebar {\n  position: fixed;\n  left: 50%;\n  bottom: 14px;\n  transform: translateX(-50%);\n  z-index: 5;\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  gap: 6px;\n  max-width: calc(100vw - 20px);\n  padding: 5px 8px;\n  border-radius: var(--pin-radius);\n  border: 1px solid var(--pin-border);\n  background: var(--pin-bg-overlay);\n  box-shadow: var(--pin-shadow);\n  pointer-events: auto;\n}\n.pin-modebar-grip { cursor: grab; touch-action: none; }\n.pin-modebar-grip:active { cursor: grabbing; }\n.pin-modebar-status { font-weight: 600; font-size: 12px; white-space: nowrap; }\n.pin-modebar-status.is-paused { color: #b45309; }\n.pin-modebar-site { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 4px; padding-left: 6px; border-left: 1px solid var(--pin-border-soft); }\n.pin-modebar-origin { font-size: 11px; color: var(--pin-text-2); max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n.pin-modebar-muted { font-size: 11px; color: var(--pin-text-3); }\n.pin-modebar-spacer { flex: 1 1 0; }\n.pin-modebar-hint { white-space: nowrap; }\n.pin-modebar-confirm { display: inline-flex; align-items: center; gap: 6px; color: var(--pin-danger); font-size: 12px; }\n\n/* ---------- editor ---------- */\n.pin-editor {\n  position: fixed;\n  z-index: 6;\n  width: 360px;\n  max-width: calc(100vw - 20px);\n  max-height: min(76vh, 680px);\n  display: flex;\n  flex-direction: column;\n  gap: 6px;\n  padding: 10px 12px 10px;\n  border-radius: var(--pin-radius);\n  border: 1px solid var(--pin-border);\n  background: var(--pin-bg-overlay);\n  box-shadow: var(--pin-shadow);\n  pointer-events: auto;\n}\n.pin-editor-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }\n.pin-editor-heading { display: flex; align-items: center; gap: 6px; min-width: 0; }\n.pin-editor-title { font-weight: 650; font-size: 13px; }\n.pin-editor-target, .pin-editor-selected { display: flex; align-items: baseline; gap: 6px; min-width: 0; font-size: 12px; }\n.pin-editor-target-label { flex: none; color: var(--pin-text-3); font-size: 11px; }\n.pin-editor-target-text { color: var(--pin-text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n.pin-editor-quote {\n  color: var(--pin-text-2);\n  background: var(--pin-bg-soft);\n  border-radius: 5px;\n  padding: 1px 5px;\n  font-size: 11.5px;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  min-width: 0;\n}\n.pin-editor-error {\n  color: var(--pin-danger);\n  background: color-mix(in srgb, var(--pin-danger) 9%, transparent);\n  border-radius: 6px;\n  padding: 4px 7px;\n  font-size: 12px;\n}\n.pin-editor-textarea {\n  width: 100%;\n  min-height: 84px;\n  max-height: 200px;\n  resize: vertical;\n  border: 1px solid var(--pin-border);\n  border-radius: var(--pin-radius-sm);\n  background: var(--pin-bg);\n  color: var(--pin-text);\n  padding: 7px 8px;\n  font: 400 13px/1.5 var(--pin-font);\n  outline: none;\n}\n.pin-editor-textarea::placeholder { color: var(--pin-text-3); }\n.pin-editor-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; }\n.pin-editor-foot { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }\n.pin-editor-spacer { flex: 1 1 0; }\n\n/* ---------- adjust ---------- */\n.pin-adjust { border-top: 1px solid var(--pin-border-soft); padding-top: 6px; display: flex; flex-direction: column; gap: 4px; min-height: 0; }\n.pin-adjust-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }\n.pin-adjust-count { font-size: 12px; font-weight: 600; }\n.pin-adjust-actions { display: flex; gap: 2px; flex-wrap: wrap; }\n.pin-adjust-body { overflow: auto; max-height: 300px; padding-right: 2px; display: flex; flex-direction: column; gap: 6px; }\n.pin-adjust-group { border: 1px solid var(--pin-border-soft); border-radius: var(--pin-radius-sm); padding: 4px 7px 6px; margin: 0; }\n.pin-adjust-group legend { padding: 0 4px; font-size: 11px; color: var(--pin-text-3); }\n.pin-adjust-row { display: grid; grid-template-columns: 92px minmax(0, 1fr) 24px; align-items: center; gap: 5px; margin: 2px 0; }\n.pin-adjust-label { font-size: 11.5px; color: var(--pin-text-2); display: flex; align-items: center; gap: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n.pin-adjust-row.is-changed .pin-adjust-label { color: var(--pin-text); font-weight: 600; }\n.pin-adjust-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--pin-accent); flex: none; }\n.pin-adjust-input { min-height: 24px; }\n.pin-adjust-lock { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--pin-text-2); margin-top: 3px; }\n\n/* ---------- composer attachment card ---------- */\n.pin-composer-anchor { display: none; }\n.pin-attachment {\n  position: fixed;\n  z-index: 900;\n  max-height: min(52vh, 420px);\n  display: flex;\n  flex-direction: column;\n  border-radius: var(--pin-radius);\n  border: 1px solid var(--pin-border);\n  background: var(--pin-bg-overlay);\n  box-shadow: var(--pin-shadow);\n  padding: 7px 9px;\n  gap: 5px;\n  pointer-events: auto;\n  overflow: hidden;\n}\n.pin-att-head { display: flex; align-items: center; gap: 6px; }\n.pin-att-head-main {\n  appearance: none;\n  border: 0;\n  background: transparent;\n  padding: 0;\n  display: flex;\n  align-items: baseline;\n  gap: 8px;\n  min-width: 0;\n  cursor: pointer;\n  color: var(--pin-text);\n  font-family: var(--pin-font);\n  text-align: left;\n}\n.pin-att-title { font-weight: 650; font-size: 12.5px; white-space: nowrap; }\n.pin-att-sub { font-size: 11px; color: var(--pin-text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n.pin-att-head-actions { margin-left: auto; display: flex; align-items: center; gap: 3px; }\n.pin-att-confirm { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; padding: 5px 7px; border-radius: 7px; background: color-mix(in srgb, var(--pin-danger) 8%, transparent); color: var(--pin-text); font-size: 12px; }\n.pin-att-error { display: flex; align-items: center; gap: 8px; color: var(--pin-danger); background: color-mix(in srgb, var(--pin-danger) 8%, transparent); border-radius: 7px; padding: 4px 7px; font-size: 12px; }\n.pin-att-body { overflow: auto; display: flex; flex-direction: column; gap: 6px; padding-right: 2px; }\n.pin-att-group-head { font-size: 11px; color: var(--pin-text-3); padding: 2px 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n.pin-att-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }\n.pin-att-row { display: flex; align-items: flex-start; gap: 7px; padding: 5px 6px; border-radius: 8px; background: var(--pin-bg-soft); border: 1px solid var(--pin-border-soft); }\n.pin-att-row-main { min-width: 0; flex: 1 1 auto; display: flex; flex-direction: column; gap: 2px; }\n.pin-att-row-top { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }\n.pin-att-comment { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 12.5px; color: var(--pin-text); overflow-wrap: anywhere; }\n.pin-att-target { font-size: 11px; color: var(--pin-text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n.pin-att-row-actions { display: flex; align-items: center; gap: 1px; flex: none; }\n\n/* ---------- chat card ---------- */\n.pin-chat-card {\n  margin: 4px 0;\n  padding: 8px 10px;\n  border-radius: var(--pin-radius);\n  border: 1px solid var(--pin-border);\n  background: var(--pin-bg);\n  max-width: 100%;\n}\n.pin-chat-head { display: flex; align-items: center; gap: 6px; }\n.pin-chat-head-main { appearance: none; border: 0; background: transparent; padding: 0; display: flex; align-items: center; gap: 7px; cursor: pointer; color: var(--pin-text); font-family: var(--pin-font); min-width: 0; flex: 1 1 auto; text-align: left; }\n.pin-chat-icon { display: inline-flex; color: var(--pin-accent); }\n.pin-chat-title { font-weight: 650; font-size: 12.5px; white-space: nowrap; }\n.pin-chat-list { list-style: none; margin: 7px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }\n.pin-chat-fallback { margin: 6px 0 0; padding: 7px 8px; border-radius: 8px; background: var(--pin-bg-soft); color: var(--pin-text-2); font: 400 12px/1.5 var(--pin-font); white-space: pre-wrap; overflow-wrap: anywhere; max-height: 220px; overflow: auto; }\n.pin-chat-row {\n  appearance: none;\n  width: 100%;\n  border: 1px solid var(--pin-border-soft);\n  background: var(--pin-bg-soft);\n  color: var(--pin-text);\n  border-radius: 8px;\n  padding: 5px 7px;\n  display: flex;\n  align-items: flex-start;\n  gap: 7px;\n  cursor: pointer;\n  text-align: left;\n  font-family: var(--pin-font);\n}\n.pin-chat-row:hover { background: var(--pin-hover); }\n.pin-chat-row:focus-visible { outline: 2px solid var(--pin-accent); outline-offset: 1px; }\n.pin-chat-row-main { min-width: 0; flex: 1 1 auto; display: flex; flex-direction: column; gap: 2px; }\n.pin-chat-row-meta { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }\n.pin-chat-locate { flex: none; font-size: 11px; color: var(--pin-accent); padding-top: 2px; white-space: nowrap; }\n\n/* ---------- toasts / notices ---------- */\n.pin-toast {\n  position: fixed;\n  top: 14px;\n  left: 50%;\n  transform: translateX(-50%);\n  z-index: 10;\n  max-width: min(520px, calc(100vw - 24px));\n  padding: 7px 12px;\n  border-radius: 9px;\n  background: var(--pin-text);\n  color: var(--pin-bg);\n  box-shadow: var(--pin-shadow);\n  font-size: 12.5px;\n  pointer-events: none;\n}\n.pin-toast.is-error { background: var(--pin-danger); color: #ffffff; }\n.pin-surface-notice { position: fixed; top: 54px; left: 50%; transform: translateX(-50%); z-index: 9; padding: 5px 10px; border-radius: 8px; background: var(--pin-bg-overlay); border: 1px solid var(--pin-border); box-shadow: var(--pin-shadow); font-size: 12px; pointer-events: none; }\n\n/* ---------- artifact entry / unsupported ---------- */\n.pin-artifact-annotate {\n  position: fixed;\n  z-index: 2;\n  pointer-events: auto;\n  appearance: none;\n  display: inline-flex;\n  align-items: center;\n  gap: 5px;\n  padding: 6px 11px;\n  border-radius: 999px;\n  border: 1px solid var(--pin-border);\n  background: var(--pin-bg-overlay);\n  color: var(--pin-text);\n  box-shadow: var(--pin-shadow);\n  font: 600 12px/1.2 var(--pin-font);\n  cursor: pointer;\n}\n.pin-artifact-annotate:hover:not(:disabled) { background: var(--pin-hover); }\n.pin-artifact-annotate:disabled { opacity: 0.55; cursor: not-allowed; }\n.pin-unsupported-inline {\n  position: fixed;\n  z-index: 2;\n  pointer-events: none;\n  max-width: 300px;\n  padding: 5px 9px;\n  border-radius: 8px;\n  border: 1px solid var(--pin-border);\n  background: var(--pin-bg-overlay);\n  color: var(--pin-text-2);\n  font-size: 11.5px;\n  box-shadow: var(--pin-shadow);\n}\n\n/* ---------- toolbar / floating button ---------- */\n.pin-toolbar-btn {\n  appearance: none;\n  flex: none;\n  height: 24px;\n  padding: 0 8px;\n  margin: 0 2px;\n  border-radius: 6px;\n  border: 1px solid var(--pin-border);\n  background: transparent;\n  color: var(--pin-text-2);\n  font: 500 11.5px/1 var(--pin-font);\n  cursor: pointer;\n  white-space: nowrap;\n}\n.pin-toolbar-btn:hover:not(:disabled) { background: var(--pin-hover); color: var(--pin-text); }\n.pin-toolbar-btn[aria-pressed="true"] { background: var(--pin-accent-strong); border-color: transparent; color: var(--pin-accent-fg); }\n.pin-toolbar-btn:disabled { opacity: 0.5; cursor: not-allowed; }\n.pin-toolbar-btn:focus-visible { outline: 2px solid var(--pin-accent); outline-offset: 1px; }\n.pin-floating-annotate {\n  position: fixed;\n  z-index: 900;\n  pointer-events: auto;\n  height: 28px;\n  padding: 0 12px;\n  margin: 0;\n  box-shadow: var(--pin-shadow);\n  background: var(--pin-bg-overlay);\n}\n.pin-floating-annotate[aria-pressed="true"] { background: var(--pin-accent-strong); color: var(--pin-accent-fg); }\n\n/* ---------- reply chips & selection action ---------- */\n.pin-reply-chip {\n  appearance: none;\n  display: inline;\n  border: 0;\n  border-radius: 4px;\n  padding: 0 2px;\n  margin: 0;\n  background: color-mix(in srgb, var(--pin-accent) 12%, transparent);\n  color: var(--pin-accent);\n  font: inherit;\n  font-weight: 600;\n  cursor: pointer;\n  text-decoration: underline;\n  text-underline-offset: 2px;\n  text-decoration-style: dotted;\n}\n.pin-reply-chip:hover { background: color-mix(in srgb, var(--pin-accent) 20%, transparent); }\n.pin-reply-chip:focus-visible { outline: 2px solid var(--pin-accent); outline-offset: 1px; }\n.pin-reply-action-bar { display: inline-flex; align-items: center; }\n.pin-reply-action-btn {\n  appearance: none;\n  border: 0;\n  background: transparent;\n  color: var(--pin-text);\n  padding: 5px 10px;\n  font: 500 12px/1.2 var(--pin-font);\n  cursor: pointer;\n  white-space: nowrap;\n}\n.pin-reply-action-btn:hover { background: var(--pin-hover); }\n.pin-reply-text-highlight {\n  background: color-mix(in srgb, #f59e0b 26%, transparent);\n  border-radius: 3px;\n  box-shadow: 0 0 0 2px color-mix(in srgb, #f59e0b 22%, transparent);\n  transition: background 200ms ease;\n}\n\n/* ---------- settings ---------- */\n.pin-settings { display: flex; flex-direction: column; gap: 14px; max-width: 720px; }\n.pin-settings-head { display: flex; flex-direction: column; gap: 4px; }\n.pin-settings-title { margin: 0; font-size: 16px; font-weight: 650; }\n.pin-settings-desc { margin: 0; color: var(--pin-text-2); font-size: 12.5px; }\n.pin-settings-card { border: 1px solid var(--pin-border); border-radius: var(--pin-radius); background: var(--pin-bg); padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }\n.pin-settings-h3 { margin: 0; font-size: 13.5px; font-weight: 650; }\n.pin-radio, .pin-check { display: flex; align-items: flex-start; gap: 8px; cursor: pointer; }\n.pin-radio input, .pin-check input { margin: 3px 0 0; accent-color: var(--pin-accent-strong); flex: none; }\n.pin-radio-body { display: flex; flex-direction: column; gap: 1px; min-width: 0; }\n.pin-radio-label { font-size: 12.5px; font-weight: 500; }\n.pin-settings-note { margin: 2px 0 0; padding: 6px 8px; border-radius: 7px; background: var(--pin-bg-soft); color: var(--pin-text-2); font-size: 12px; }\n.pin-settings-saved { color: #15803d; font-size: 12px; margin: 0; }\n.pin-settings-error { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; color: var(--pin-danger); font-size: 12px; }\n.pin-settings-warn { margin: 0; padding: 6px 8px; border-radius: 7px; background: rgba(245, 158, 11, 0.14); color: #92400e; font-size: 12px; }\n.pin-site-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }\n.pin-site-row { display: flex; align-items: center; gap: 6px; padding: 5px 7px; border-radius: 8px; background: var(--pin-bg-soft); border: 1px solid var(--pin-border-soft); }\n.pin-site-origin { font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 260px; }\n\n@media (prefers-reduced-motion: reduce) {\n  .pin-portal-root *, .pin-chat-card *, .pin-attachment *, .pin-settings *, .pin-reply-chip, .pin-toolbar-btn, .pin-reply-action-btn {\n    animation: none !important;\n    transition: none !important;\n    scroll-behavior: auto !important;\n  }\n}\n';
+var styles_default = '/* dsh-pinpoint client styles. Every selector is scoped by a pin- prefix.\n * Visual language follows the Codex annotation surface: dark neutral surfaces,\n * blue circular pins, compact icon toolbar, green primary commit action and\n * thumbnail comment rows. Colors fall back to DSH theme tokens for light/dark. */\n.pin-portal-root,\n.pin-attachment,\n.pin-att-panel,\n.pin-chat-card,\n.pin-settings,\n.pin-toolbar-btn,\n.pin-floating-annotate,\n.pin-reply-action-bar,\n.pin-reply-chip,\n.pin-artifact-annotate,\n.pin-unsupported-inline {\n  --pin-bg: var(--dsw-alias-bg-layer-2, #2a2a2d);\n  --pin-bg-soft: color-mix(in srgb, var(--pin-surface) 88%, var(--pin-text) 4%);\n  --pin-surface: var(--dsw-alias-bg-layer-1, #1f1f21);\n  --pin-field: var(--dsw-alias-bg-base, #151517);\n  --pin-bg-overlay: var(--pin-surface);\n  --pin-text: var(--dsw-alias-label-primary, #f5f5f7);\n  --pin-text-2: var(--dsw-alias-label-secondary, #b4b4ba);\n  --pin-text-3: var(--dsw-alias-label-caption, #888890);\n  --pin-border: var(--dsw-alias-border-l2, rgba(255, 255, 255, 0.14));\n  --pin-border-soft: var(--dsw-alias-border-l1, rgba(255, 255, 255, 0.075));\n  --pin-accent: var(--dsw-alias-state-business-primary, #3b82f6);\n  --pin-accent-strong: var(--dsw-alias-button-primary-fill, #2563eb);\n  --pin-accent-fg: var(--dsw-alias-label-primary-foreground, #ffffff);\n  --pin-marker: #2f80ed;\n  --pin-success: #1f9d5a;\n  --pin-success-fg: #ffffff;\n  --pin-danger: var(--dsw-alias-state-error-primary, #e5484d);\n  --pin-hover: var(--dsw-alias-interactive-bg-hover, rgba(127, 127, 127, 0.14));\n  --pin-shadow: 0 18px 52px rgba(0, 0, 0, 0.42), 0 3px 10px rgba(0, 0, 0, 0.24), inset 0 0 0 0.5px rgba(255, 255, 255, 0.06);\n  --pin-radius: 16px;\n  --pin-radius-sm: 9px;\n  --pin-font: var(--dsw-font-family, system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif);\n  --pin-mono: ui-monospace, "SF Mono", "JetBrains Mono", Consolas, monospace;\n  color: var(--pin-text);\n  font-family: var(--pin-font);\n  font-size: 13px;\n  line-height: 1.45;\n  box-sizing: border-box;\n}\n.pin-portal-root *,\n.pin-attachment *,\n.pin-att-panel *,\n.pin-chat-card *,\n.pin-settings *,\n.pin-toolbar-btn *,\n.pin-floating-annotate *,\n.pin-reply-action-bar *,\n.pin-reply-chip *,\n.pin-artifact-annotate *,\n.pin-unsupported-inline * { box-sizing: border-box; }\n\n.pin-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }\n\n.pin-portal-root { position: fixed; inset: 0; z-index: 1100; pointer-events: none; }\n\n/* ---------- stage, target highlights and markers ---------- */\n.pin-stage { position: fixed; z-index: 1; pointer-events: none; overflow: visible; }\n.pin-stage.is-capture { pointer-events: auto; }\n.pin-hover-box {\n  position: absolute;\n  border: 1.5px solid var(--pin-accent);\n  border-radius: 6px;\n  background: color-mix(in srgb, var(--pin-accent) 7%, transparent);\n  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18) inset;\n  pointer-events: none;\n  transition: left 60ms linear, top 60ms linear, width 60ms linear, height 60ms linear;\n}\n.pin-hover-box.is-cross-origin { border-color: var(--pin-danger); background: transparent; }\n.pin-selected-box {\n  position: absolute;\n  border: 2px solid var(--pin-marker);\n  border-radius: 8px;\n  background: rgba(47, 128, 237, 0.09);\n  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16), 0 0 0 4px rgba(47, 128, 237, 0.14);\n  pointer-events: none;\n  z-index: 2;\n}\n.pin-hover-tag {\n  position: absolute;\n  max-width: 220px;\n  padding: 2px 7px;\n  border-radius: 6px;\n  background: var(--pin-surface);\n  border: 1px solid var(--pin-border-soft);\n  color: var(--pin-text);\n  font-size: 11px;\n  line-height: 1.5;\n  white-space: nowrap;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  pointer-events: none;\n  z-index: 3;\n  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.28);\n}\n.pin-drag-box {\n  position: absolute;\n  border: 1.5px solid var(--pin-marker);\n  border-radius: 4px;\n  background: rgba(47, 128, 237, 0.12);\n  pointer-events: none;\n}\n.pin-drag-box.is-text { border-style: solid; background: rgba(47, 128, 237, 0.16); border-color: var(--pin-marker); }\n.pin-drag-size {\n  position: absolute;\n  left: 0;\n  top: -22px;\n  padding: 1px 7px;\n  border-radius: 6px;\n  background: var(--pin-marker);\n  color: #ffffff;\n  font: 600 11px/18px var(--pin-font);\n  white-space: nowrap;\n}\n.pin-pen-layer { position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible; }\n.pin-region-mark {\n  position: absolute;\n  border: 1.5px solid var(--pin-marker);\n  background: rgba(47, 128, 237, 0.08);\n  border-radius: 6px;\n  pointer-events: none;\n  transition: box-shadow 160ms ease, border-color 160ms ease;\n}\n.pin-region-mark.is-highlight { border-color: var(--pin-marker); box-shadow: 0 0 0 3px rgba(47, 128, 237, 0.24); }\n.pin-strike-mark { position: absolute; height: 2px; border-radius: 2px; background: #e5484d; opacity: 0.92; pointer-events: none; z-index: 3; }\n.pin-strike-mark.is-highlight { background: var(--pin-marker); height: 3px; }\n.pin-marker {\n  position: absolute;\n  pointer-events: auto;\n  width: 22px;\n  height: 22px;\n  padding: 0;\n  border-radius: 50%;\n  border: 1.5px solid rgba(255, 255, 255, 0.95);\n  background: var(--pin-marker);\n  color: #ffffff;\n  font: 650 12px/1 var(--pin-font);\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  cursor: pointer;\n  z-index: 4;\n  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35), 0 0 0 2px rgba(47, 128, 237, 0.24);\n  transition: transform 120ms ease, box-shadow 120ms ease;\n}\n.pin-marker:hover { transform: scale(1.1); }\n.pin-marker:focus-visible { outline: 2px solid var(--pin-accent); outline-offset: 2px; }\n.pin-marker.is-region { border-radius: 50%; }\n.pin-marker.is-highlight { background: #3b82f6; box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.34), 0 2px 8px rgba(0, 0, 0, 0.35); }\n\n/* ---------- shared controls ---------- */\n.pin-btn {\n  appearance: none;\n  border: 1px solid var(--pin-border-soft);\n  background: color-mix(in srgb, var(--pin-text) 4%, transparent);\n  color: var(--pin-text);\n  border-radius: 9px;\n  padding: 5px 11px;\n  font: 500 12.5px/1.4 var(--pin-font);\n  cursor: pointer;\n  white-space: nowrap;\n  min-height: 30px;\n  display: inline-flex;\n  align-items: center;\n  gap: 5px;\n}\n.pin-btn:hover:not(:disabled) { background: var(--pin-hover); }\n.pin-btn:disabled { opacity: 0.38; cursor: default; }\n.pin-btn:focus-visible, .pin-icon-btn:focus-visible, .pin-seg-btn:focus-visible, .pin-input:focus-visible, .pin-editor-textarea:focus-visible { outline: 2px solid var(--pin-accent); outline-offset: 1px; }\n.pin-btn-primary { background: var(--pin-success); border-color: transparent; color: var(--pin-success-fg); font-weight: 600; }\n.pin-btn-primary:hover:not(:disabled) { filter: brightness(1.07); background: var(--pin-success); }\n.pin-btn-quiet { border-color: transparent; background: transparent; color: var(--pin-text-2); }\n.pin-btn-quiet:hover:not(:disabled) { background: var(--pin-hover); color: var(--pin-text); }\n.pin-btn-danger { color: var(--pin-danger); }\n.pin-btn-danger:hover:not(:disabled) { background: color-mix(in srgb, var(--pin-danger) 12%, transparent); }\n.pin-icon-btn {\n  appearance: none;\n  border: 0;\n  background: transparent;\n  color: var(--pin-text-2);\n  width: 28px;\n  height: 28px;\n  border-radius: 8px;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  cursor: pointer;\n  padding: 0;\n  flex: none;\n}\n.pin-icon-btn:hover:not(:disabled) { background: var(--pin-hover); color: var(--pin-text); }\n.pin-icon-btn:disabled { opacity: 0.35; cursor: default; }\n.pin-danger-icon:hover:not(:disabled) { color: var(--pin-danger); }\n.pin-chip {\n  display: inline-flex;\n  align-items: center;\n  padding: 0 6px;\n  border-radius: 5px;\n  background: transparent;\n  border: 1px solid var(--pin-border-soft);\n  color: var(--pin-text-3);\n  font-size: 10.5px;\n  line-height: 17px;\n  white-space: nowrap;\n}\n.pin-chip.is-warn { color: #dda24a; background: rgba(221, 162, 74, 0.08); border-color: rgba(221, 162, 74, 0.24); }\n.pin-chip.is-muted { color: var(--pin-text-3); }\n.pin-seq { flex: none; color: var(--pin-text-3); font-size: 11px; font-variant-numeric: tabular-nums; }\n.pin-kind-chip {\n  display: inline-flex;\n  align-items: center;\n  flex: none;\n  padding: 0 7px;\n  height: 20px;\n  border-radius: 6px;\n  border: 1px solid var(--pin-border-soft);\n  background: color-mix(in srgb, var(--pin-text) 5%, transparent);\n  color: var(--pin-text-2);\n  font: 500 11px/1 var(--pin-mono);\n  white-space: nowrap;\n  max-width: 150px;\n  overflow: hidden;\n  text-overflow: ellipsis;\n}\n.pin-hint { font-size: 11px; color: var(--pin-text-3); }\n.pin-badge-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--pin-marker); display: inline-block; margin-left: 2px; }\n.pin-input {\n  width: 100%;\n  min-width: 0;\n  border: 1px solid var(--pin-border-soft);\n  background: var(--pin-field);\n  color: var(--pin-text);\n  border-radius: 8px;\n  padding: 5px 8px;\n  font: 400 12.5px/1.4 var(--pin-font);\n}\n.pin-seg { display: inline-flex; align-items: center; gap: 1px; padding: 2px; border-radius: 10px; background: color-mix(in srgb, var(--pin-text) 5%, transparent); border: 1px solid var(--pin-border-soft); }\n.pin-seg-btn { appearance: none; border: 0; background: transparent; color: var(--pin-text-2); padding: 3px 8px; border-radius: 7px; font: 500 11.5px/1.4 var(--pin-font); cursor: pointer; white-space: nowrap; }\n.pin-seg-btn:hover { color: var(--pin-text); }\n.pin-seg-btn[aria-pressed="true"] { background: var(--pin-surface); color: var(--pin-text); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18); }\n\n/* ---------- mode bar ---------- */\n.pin-modebar {\n  position: fixed;\n  left: 50%;\n  bottom: 16px;\n  transform: translateX(-50%);\n  z-index: 5;\n  display: flex;\n  align-items: center;\n  gap: 3px;\n  max-width: calc(100vw - 20px);\n  padding: 6px 7px;\n  border-radius: 16px;\n  border: 1px solid var(--pin-border-soft);\n  background: var(--pin-surface);\n  box-shadow: var(--pin-shadow);\n  pointer-events: auto;\n}\n.pin-modebar-grip { width: 25px; height: 30px; cursor: grab; touch-action: none; color: var(--pin-text-3); }\n.pin-modebar-grip:active { cursor: grabbing; }\n.pin-modebar-status { font-weight: 600; font-size: 12.5px; white-space: nowrap; padding: 0 5px 0 2px; letter-spacing: -0.005em; }\n.pin-modebar-status.is-paused { color: #dda24a; }\n.pin-modebar-divider { width: 1px; height: 18px; background: var(--pin-border-soft); margin: 0 3px; flex: none; }\n.pin-modebar-modes { display: flex; align-items: center; gap: 1px; }\n.pin-modebar-btn {\n  appearance: none;\n  border: 0;\n  background: transparent;\n  color: var(--pin-text-2);\n  width: 30px;\n  height: 30px;\n  border-radius: 9px;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  cursor: pointer;\n  padding: 0;\n  flex: none;\n  position: relative;\n  font-family: var(--pin-font);\n}\n.pin-modebar-btn:hover:not(:disabled) { background: var(--pin-hover); color: var(--pin-text); }\n.pin-modebar-btn[aria-pressed="true"] { background: var(--pin-marker); color: #ffffff; border-radius: 50%; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28); }\n.pin-modebar-btn[aria-pressed="true"]:hover:not(:disabled) { background: #3b82f6; color: #ffffff; }\n.pin-modebar-btn.is-open { background: color-mix(in srgb, var(--pin-text) 10%, transparent); color: var(--pin-text); }\n.pin-modebar-btn:disabled { opacity: 0.35; cursor: default; }\n.pin-modebar-btn:focus-visible { outline: 2px solid var(--pin-accent); outline-offset: 1px; }\n.pin-modebar-caption { display: inline-flex; align-items: center; gap: 5px; padding: 0 7px; height: 28px; font-size: 11.5px; color: var(--pin-text-2); white-space: nowrap; }\n.pin-modebar-spacer { flex: 1 1 auto; min-width: 4px; }\n.pin-modebar-site-button .pin-online-dot { position: absolute; right: 5px; top: 5px; width: 6px; height: 6px; border-radius: 50%; background: var(--pin-success); box-shadow: 0 0 0 2px var(--pin-surface); }\n.pin-modebar-trash:hover:not(:disabled) { color: #ff7b7b; }\n.pin-modebar-popover { position: absolute; right: 0; bottom: calc(100% + 10px); min-width: 240px; max-width: min(340px, calc(100vw - 24px)); padding: 12px; border-radius: 16px; border: 1px solid var(--pin-border-soft); background: var(--pin-surface); box-shadow: var(--pin-shadow); color: var(--pin-text); z-index: 7; }\n.pin-modebar-confirm { width: 280px; }\n.pin-modebar-popover-text { margin: 0 0 10px; font-size: 12.5px; line-height: 1.45; color: var(--pin-text); }\n.pin-modebar-popover-actions { display: flex; justify-content: flex-end; gap: 6px; }\n.pin-site-popover { min-width: 280px; max-width: 340px; display: flex; flex-direction: column; gap: 10px; }\n.pin-site-popover-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }\n.pin-modebar-origin { font-size: 12px; color: var(--pin-text-2); max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n.pin-modebar-muted { font-size: 11px; color: var(--pin-text-3); }\n.pin-site-popover-label { font-size: 12.5px; font-weight: 600; color: var(--pin-text); line-height: 1.4; }\n.pin-site-popover-section { display: flex; flex-direction: column; gap: 6px; }\n.pin-site-options { display: flex; flex-wrap: wrap; gap: 6px; }\n.pin-option-chip { appearance: none; border: 1px solid var(--pin-border-soft); background: color-mix(in srgb, var(--pin-text) 3%, transparent); color: var(--pin-text-2); border-radius: 999px; padding: 4px 10px; font: 500 11.5px/1.3 var(--pin-font); cursor: pointer; }\n.pin-option-chip:hover { background: var(--pin-hover); color: var(--pin-text); }\n.pin-option-chip[aria-pressed="true"] { background: var(--pin-text); color: var(--pin-surface); border-color: transparent; }\n.pin-site-action { align-self: flex-start; }\n.pin-site-popover-foot { display: flex; justify-content: flex-end; border-top: 1px solid var(--pin-border-soft); padding-top: 8px; margin-top: 1px; }\n\n/* ---------- anchored comment editor ---------- */\n.pin-editor {\n  position: fixed;\n  z-index: 6;\n  width: 356px;\n  max-width: calc(100vw - 24px);\n  max-height: min(78vh, 700px);\n  display: flex;\n  flex-direction: column;\n  gap: 8px;\n  padding: 12px;\n  border-radius: 18px;\n  border: 1px solid var(--pin-border-soft);\n  background: var(--pin-surface);\n  box-shadow: var(--pin-shadow);\n  pointer-events: auto;\n}\n.pin-editor-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }\n.pin-editor-heading { display: flex; align-items: center; gap: 8px; min-width: 0; }\n.pin-editor-target-text { color: var(--pin-text-2); font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }\n.pin-editor-close { width: 26px; height: 26px; border-radius: 8px; color: var(--pin-text-3); }\n.pin-editor-meta-line { font-size: 11.5px; color: var(--pin-text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n.pin-editor-selected { display: flex; min-width: 0; }\n.pin-editor-quote { font-size: 12px; line-height: 1.5; color: var(--pin-text-2); background: color-mix(in srgb, var(--pin-text) 5%, transparent); border-left: 2px solid var(--pin-marker); border-radius: 4px; padding: 4px 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }\n.pin-editor-error { color: #ff8a8a; background: rgba(229, 72, 77, 0.12); border: 1px solid rgba(229, 72, 77, 0.25); border-radius: 10px; padding: 7px 9px; font-size: 12px; line-height: 1.4; }\n.pin-editor-textarea {\n  width: 100%;\n  min-height: 86px;\n  max-height: 200px;\n  resize: vertical;\n  border: 1px solid transparent;\n  border-radius: 12px;\n  background: var(--pin-field);\n  color: var(--pin-text);\n  padding: 10px 12px;\n  font: 400 13.5px/1.55 var(--pin-font);\n  outline: none;\n}\n.pin-editor-textarea::placeholder { color: var(--pin-text-3); }\n.pin-editor-textarea:focus { border-color: color-mix(in srgb, var(--pin-marker) 55%, transparent); box-shadow: 0 0 0 3px rgba(47, 128, 237, 0.16); }\n.pin-editor-meta { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }\n.pin-editor-foot { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; }\n.pin-editor-spacer { flex: 1 1 auto; }\n.pin-editor-adjust-btn { padding: 5px 9px; gap: 5px; }\n.pin-editor-delete { margin-right: 1px; }\n\n/* ---------- adjust inspector ---------- */\n.pin-adjust { border-top: 1px solid var(--pin-border-soft); padding-top: 10px; display: flex; flex-direction: column; gap: 8px; min-height: 0; }\n.pin-adjust-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }\n.pin-adjust-count { font-size: 12px; font-weight: 600; color: var(--pin-text-2); }\n.pin-adjust-actions { display: flex; gap: 2px; flex-wrap: wrap; }\n.pin-adjust-actions .pin-btn { min-height: 24px; padding: 2px 7px; font-size: 11.5px; border-color: transparent; }\n.pin-adjust-body { overflow: auto; max-height: 300px; padding-right: 4px; display: flex; flex-direction: column; gap: 10px; scrollbar-width: thin; }\n.pin-adjust-group { border: 0; border-top: 1px solid var(--pin-border-soft); border-radius: 0; padding: 8px 0 0; margin: 0; }\n.pin-adjust-group:first-child { border-top: 0; padding-top: 0; }\n.pin-adjust-group legend { padding: 0; font-size: 11px; color: var(--pin-text-3); margin-bottom: 4px; }\n.pin-adjust-row { display: grid; grid-template-columns: 86px minmax(0, 1fr) 26px; align-items: center; gap: 7px; margin: 4px 0; }\n.pin-adjust-label { font-size: 12px; color: var(--pin-text-2); display: flex; align-items: center; gap: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n.pin-adjust-row.is-changed .pin-adjust-label { color: var(--pin-text); font-weight: 500; }\n.pin-adjust-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--pin-marker); flex: none; }\n.pin-adjust-input { min-height: 30px; font-size: 12px; }\n.pin-adjust-lock { display: flex; align-items: center; gap: 5px; font-size: 11.5px; color: var(--pin-text-2); margin-top: 6px; }\n\n/* ---------- composer annotation pills & popover ---------- */\n.pin-composer-anchor { display: none; }\n.pin-attachment {\n  position: static;\n  order: -1;\n  z-index: auto;\n  box-sizing: border-box;\n  width: 100%;\n  min-width: 0;\n  padding: 3px 10px 0;\n  pointer-events: auto;\n  display: flex;\n  justify-content: flex-start;\n  align-self: stretch;\n}\n.pin-att-pills { display: flex; align-items: center; flex-wrap: nowrap; gap: 8px; width: 100%; min-width: 0; pointer-events: none; }\n.pin-att-pill {\n  pointer-events: auto;\n  appearance: none;\n  flex: 0 1 auto;\n  min-width: 0;\n  display: inline-flex;\n  align-items: center;\n  gap: 8px;\n  max-width: 260px;\n  height: 36px;\n  padding: 0 13px 0 11px;\n  border-radius: 13px;\n  border: 1px solid var(--pin-border-soft);\n  background: var(--pin-surface);\n  color: var(--pin-text);\n  font: 500 13px/1.2 var(--pin-font);\n  cursor: pointer;\n  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);\n}\n.pin-att-pill:hover { background: color-mix(in srgb, var(--pin-surface) 88%, var(--pin-text) 12%); border-color: var(--pin-border); }\n.pin-att-pill:focus-visible { outline: 2px solid var(--pin-accent); outline-offset: 1px; }\n.pin-att-pill-icon { color: var(--pin-text-2); flex: none; }\n.pin-att-pill-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }\n.pin-att-more {\n  flex: none;\n  pointer-events: auto;\n  appearance: none;\n  width: 36px;\n  height: 36px;\n  border-radius: 50%;\n  border: 1px solid var(--pin-border-soft);\n  background: var(--pin-surface);\n  color: var(--pin-text-2);\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  cursor: pointer;\n  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);\n}\n.pin-att-more:hover, .pin-att-more.is-open { color: var(--pin-text); background: color-mix(in srgb, var(--pin-surface) 88%, var(--pin-text) 12%); }\n.pin-att-more:focus-visible { outline: 2px solid var(--pin-accent); outline-offset: 1px; }\n.pin-att-panel {\n  position: fixed;\n  z-index: 901;\n  max-height: min(58vh, 500px);\n  display: flex;\n  flex-direction: column;\n  padding: 6px 8px 8px;\n  border-radius: 18px;\n  border: 1px solid var(--pin-border-soft);\n  background: var(--pin-surface);\n  box-shadow: var(--pin-shadow);\n  pointer-events: auto;\n  overflow: hidden;\n}\n.pin-att-body { overflow: auto; display: flex; flex-direction: column; gap: 0; padding: 2px 2px 0; scrollbar-width: thin; }\n.pin-att-group + .pin-att-group { margin-top: 2px; }\n.pin-att-group-head { font-size: 10.5px; font-weight: 500; color: var(--pin-text-3); padding: 8px 6px 4px; letter-spacing: 0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n.pin-att-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }\n.pin-att-row { display: flex; align-items: flex-start; gap: 10px; padding: 10px 6px; border-top: 1px solid var(--pin-border-soft); }\n.pin-att-group-head + .pin-att-list > .pin-att-row:first-child { border-top: 0; padding-top: 5px; }\n.pin-att-thumb { flex: none; width: 46px; height: 44px; border-radius: 9px; overflow: hidden; background: #0f0f10; border: 1px solid rgba(255, 255, 255, 0.12); display: inline-flex; align-items: center; justify-content: center; color: #8b8b92; }\n.pin-att-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }\n.pin-att-thumb.is-placeholder { background: color-mix(in srgb, var(--pin-text) 5%, transparent); border-color: var(--pin-border-soft); color: var(--pin-text-3); }\n.pin-att-row-main { appearance: none; border: 0; background: transparent; padding: 0; margin: 0; flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 4px; color: inherit; font-family: var(--pin-font); text-align: left; cursor: pointer; }\n.pin-att-row-main:focus-visible { outline: 2px solid var(--pin-accent); outline-offset: 3px; border-radius: 6px; }\n.pin-att-row-main:disabled { cursor: default; }\n.pin-att-row-top { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }\n.pin-att-comment { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; font-size: 13.5px; line-height: 1.42; color: var(--pin-text); overflow-wrap: anywhere; }\n.pin-att-target { font-size: 11.5px; color: var(--pin-text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n.pin-att-row-actions { display: flex; align-items: center; gap: 2px; flex: none; margin-top: -3px; margin-right: -4px; }\n.pin-att-row-actions .pin-icon-btn { width: 26px; height: 26px; color: var(--pin-text-3); }\n.pin-att-error { display: flex; align-items: center; gap: 8px; color: #ff8a8a; background: rgba(229, 72, 77, 0.1); border-radius: 10px; padding: 7px 9px; margin: 2px 4px 6px; font-size: 12px; }\n.pin-att-confirm { display: flex; flex-direction: column; gap: 8px; padding: 10px 8px 4px; border-top: 1px solid var(--pin-border-soft); color: var(--pin-text); font-size: 12px; line-height: 1.45; }\n.pin-att-confirm-actions { display: flex; justify-content: flex-end; gap: 6px; }\n.pin-att-foot { display: flex; align-items: center; gap: 8px; padding: 9px 6px 2px; border-top: 1px solid var(--pin-border-soft); margin-top: 2px; }\n.pin-att-foot .pin-att-sub { flex: 1 1 auto; min-width: 0; }\n.pin-att-sub { font-size: 11.5px; color: var(--pin-text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n.pin-att-remove { appearance: none; border: 0; background: transparent; color: var(--pin-text); font: 600 12.5px/1.4 var(--pin-font); padding: 2px 0; cursor: pointer; white-space: nowrap; }\n.pin-att-remove:hover:not(:disabled) { color: #ff8a8a; }\n.pin-att-remove:disabled { opacity: 0.4; cursor: default; }\n\n/* ---------- sent annotation card ---------- */\n.pin-chat-card {\n  width: fit-content;\n  min-width: 280px;\n  max-width: min(100%, 430px);\n  margin: 6px 0;\n  padding: 7px 8px 8px;\n  border-radius: 16px;\n  border: 1px solid var(--pin-border-soft);\n  background: var(--pin-surface);\n  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);\n}\n.pin-chat-head { display: flex; align-items: center; gap: 6px; }\n.pin-chat-head-main { appearance: none; border: 0; background: transparent; padding: 4px 4px; border-radius: 8px; display: flex; align-items: center; gap: 8px; cursor: pointer; color: var(--pin-text); font-family: var(--pin-font); min-width: 0; flex: 1 1 auto; text-align: left; }\n.pin-chat-head-main:hover { background: var(--pin-hover); }\n.pin-chat-icon { display: inline-flex; color: var(--pin-text-2); }\n.pin-chat-title { font-weight: 600; font-size: 12px; white-space: nowrap; color: var(--pin-text); }\n.pin-chat-list { list-style: none; margin: 2px 0 0; padding: 0; display: flex; flex-direction: column; }\n.pin-chat-row-item { list-style: none; }\n.pin-chat-row { appearance: none; width: 100%; border: 0; border-top: 1px solid var(--pin-border-soft); background: transparent; color: var(--pin-text); padding: 10px 4px; display: flex; align-items: flex-start; gap: 10px; cursor: pointer; text-align: left; font-family: var(--pin-font); }\n.pin-chat-row-item:first-child .pin-chat-row { border-top: 0; }\n.pin-chat-row:hover { background: color-mix(in srgb, var(--pin-text) 4%, transparent); }\n.pin-chat-row:focus-visible { outline: 2px solid var(--pin-accent); outline-offset: -1px; border-radius: 8px; }\n.pin-chat-row-main { min-width: 0; flex: 1 1 auto; display: flex; flex-direction: column; gap: 3px; }\n.pin-chat-row-meta { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }\n.pin-chat-seq { font-size: 10.5px; color: var(--pin-text-3); font-variant-numeric: tabular-nums; }\n.pin-chat-locate { flex: none; font-size: 11px; color: var(--pin-text-3); padding-top: 3px; white-space: nowrap; }\n.pin-chat-row:hover .pin-chat-locate { color: var(--pin-text); }\n.pin-chat-fallback { margin: 8px 4px 2px; padding: 8px; border-radius: 10px; background: var(--pin-field); color: var(--pin-text-2); font: 400 12px/1.5 var(--pin-font); white-space: pre-wrap; overflow-wrap: anywhere; max-height: 220px; overflow: auto; }\n\n/* ---------- toasts & notices ---------- */\n.pin-toast {\n  position: fixed;\n  top: 14px;\n  left: 50%;\n  transform: translateX(-50%);\n  z-index: 10;\n  max-width: min(520px, calc(100vw - 24px));\n  padding: 8px 14px;\n  border-radius: 12px;\n  border: 1px solid var(--pin-border-soft);\n  background: var(--pin-surface);\n  color: var(--pin-text);\n  box-shadow: var(--pin-shadow);\n  font-size: 12.5px;\n  font-weight: 500;\n  pointer-events: none;\n}\n.pin-toast.is-error { background: #b83a3e; border-color: transparent; color: #ffffff; }\n.pin-surface-notice { position: fixed; top: 54px; left: 50%; transform: translateX(-50%); z-index: 9; padding: 7px 13px; border-radius: 12px; background: var(--pin-surface); border: 1px solid var(--pin-border-soft); color: var(--pin-text); box-shadow: var(--pin-shadow); font-size: 12px; pointer-events: none; }\n\n/* ---------- artifact floating annotation entry ---------- */\n.pin-artifact-annotate {\n  position: fixed;\n  z-index: 2;\n  pointer-events: auto;\n  appearance: none;\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  padding: 7px 12px;\n  border-radius: 12px;\n  border: 1px solid var(--pin-border-soft);\n  background: var(--pin-surface);\n  color: var(--pin-text);\n  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.32), inset 0 0 0 0.5px rgba(255, 255, 255, 0.06);\n  font: 500 12.5px/1.2 var(--pin-font);\n  cursor: pointer;\n}\n.pin-artifact-annotate:hover:not(:disabled) { background: color-mix(in srgb, var(--pin-surface) 86%, var(--pin-text) 14%); }\n.pin-artifact-annotate:focus-visible { outline: 2px solid var(--pin-accent); outline-offset: 2px; }\n.pin-artifact-annotate:disabled { opacity: 0.4; cursor: not-allowed; }\n.pin-unsupported-inline { position: fixed; z-index: 2; pointer-events: none; max-width: 320px; padding: 7px 11px; border-radius: 12px; border: 1px solid var(--pin-border-soft); background: var(--pin-surface); color: var(--pin-text-2); font-size: 12px; box-shadow: var(--pin-shadow); }\n\n/* ---------- browser toolbar annotation button ---------- */\n.pin-toolbar-btn {\n  appearance: none;\n  flex: none;\n  width: 28px;\n  height: 28px;\n  margin: 0 2px;\n  padding: 0;\n  border-radius: 50%;\n  border: 1px solid transparent;\n  background: transparent;\n  color: var(--pin-text-2);\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  cursor: pointer;\n}\n.pin-toolbar-icon { display: inline-flex; align-items: center; justify-content: center; }\n.pin-toolbar-label { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }\n.pin-toolbar-btn:hover:not(:disabled) { background: var(--pin-hover); color: var(--pin-text); }\n.pin-toolbar-btn[aria-pressed="true"] { color: #ffffff; border-color: transparent; background: var(--pin-marker); box-shadow: 0 0 0 2px rgba(47, 128, 237, 0.22); }\n.pin-toolbar-btn:disabled { opacity: 0.45; cursor: not-allowed; }\n.pin-toolbar-btn:focus-visible { outline: 2px solid var(--pin-accent); outline-offset: 1px; }\n.pin-floating-annotate {\n  position: fixed;\n  z-index: 900;\n  pointer-events: auto;\n  width: auto;\n  height: 34px;\n  padding: 0 12px 0 10px;\n  margin: 0;\n  gap: 6px;\n  border-radius: 12px;\n  background: var(--pin-surface);\n  color: var(--pin-text);\n  box-shadow: var(--pin-shadow);\n}\n.pin-floating-annotate .pin-toolbar-label { position: static; width: auto; height: auto; overflow: visible; clip: auto; white-space: nowrap; font: 500 12.5px/1 var(--pin-font); }\n.pin-floating-annotate[aria-pressed="true"] { background: var(--pin-marker); border-color: transparent; color: #ffffff; }\n\n/* ---------- reply chip & text selection action ---------- */\n.pin-reply-chip {\n  appearance: none;\n  display: inline;\n  border: 0;\n  border-radius: 5px;\n  padding: 0 4px;\n  margin: 0 1px;\n  background: rgba(47, 128, 237, 0.16);\n  color: #76a9ff;\n  font: inherit;\n  font-weight: 500;\n  cursor: pointer;\n  text-decoration: none;\n}\n.pin-reply-chip:hover { background: rgba(47, 128, 237, 0.24); }\n.pin-reply-chip:focus-visible { outline: 2px solid var(--pin-accent); outline-offset: 1px; }\n.pin-reply-action-bar { display: inline-flex; align-items: center; }\n.pin-reply-action-btn { appearance: none; border: 0; background: transparent; color: var(--pin-text); padding: 5px 10px; border-radius: 8px; font: 500 12px/1.2 var(--pin-font); cursor: pointer; white-space: nowrap; }\n.pin-reply-action-btn:hover { background: var(--pin-hover); }\n.pin-reply-text-highlight { background: rgba(47, 128, 237, 0.22); border-radius: 4px; box-shadow: 0 0 0 2px rgba(47, 128, 237, 0.16); transition: background 200ms ease; }\n\n/* ---------- settings ---------- */\n.pin-settings { display: flex; flex-direction: column; gap: 14px; max-width: 720px; }\n.pin-settings-head { display: flex; flex-direction: column; gap: 4px; }\n.pin-settings-title { margin: 0; font-size: 16px; font-weight: 600; }\n.pin-settings-desc { margin: 0; color: var(--pin-text-2); font-size: 12.5px; }\n.pin-settings-card { border: 1px solid var(--pin-border-soft); border-radius: 14px; background: var(--pin-surface); padding: 13px 14px; display: flex; flex-direction: column; gap: 8px; }\n.pin-settings-h3 { margin: 0; font-size: 13px; font-weight: 600; }\n.pin-radio, .pin-check { display: flex; align-items: flex-start; gap: 8px; cursor: pointer; }\n.pin-radio input, .pin-check input { margin: 3px 0 0; accent-color: var(--pin-success); flex: none; }\n.pin-radio-body { display: flex; flex-direction: column; gap: 1px; min-width: 0; }\n.pin-radio-label { font-size: 12.5px; font-weight: 500; }\n.pin-settings-note { margin: 2px 0 0; padding: 7px 9px; border-radius: 8px; background: color-mix(in srgb, var(--pin-text) 5%, transparent); color: var(--pin-text-2); font-size: 12px; }\n.pin-settings-saved { color: #39b979; font-size: 12px; margin: 0; }\n.pin-settings-error { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; color: var(--pin-danger); font-size: 12px; }\n.pin-settings-warn { margin: 0; padding: 7px 9px; border-radius: 8px; background: rgba(221, 162, 74, 0.12); color: #dda24a; font-size: 12px; }\n.pin-site-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }\n.pin-site-row { display: flex; align-items: center; gap: 6px; padding: 6px 8px; border-radius: 9px; background: color-mix(in srgb, var(--pin-text) 4%, transparent); border: 1px solid var(--pin-border-soft); }\n.pin-site-origin { font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 260px; }\n\n@media (prefers-reduced-motion: reduce) {\n  .pin-portal-root *, .pin-chat-card *, .pin-attachment *, .pin-att-panel *, .pin-settings *, .pin-reply-chip, .pin-toolbar-btn, .pin-reply-action-btn { animation: none !important; transition: none !important; scroll-behavior: auto !important; }\n}\n';
 
 // src/client/i18n.ts
 var NS = "pinpoint";
@@ -61,6 +61,13 @@ var zh = {
   "mode.barLabel": "\u6279\u6CE8\u5DE5\u5177\u680F",
   "mode.active": "\u6B63\u5728\u6279\u6CE8 \xB7 {count}",
   "mode.paused": "\u5DF2\u6682\u505C \xB7 \u677E\u5F00\u6062\u590D",
+  "mode.pausedShort": "\u5DF2\u6682\u505C",
+  "mode.elementTitle": "\u5143\u7D20\u6279\u6CE8",
+  "mode.regionTitle": "\u533A\u57DF\u6279\u6CE8",
+  "mode.textTitle": "\u6587\u5B57\u6279\u6CE8",
+  "mode.imageRegionTitle": "\u62D6\u62FD\u6846\u9009\u56FE\u7247\u533A\u57DF",
+  "mode.imagePenTitle": "\u5728\u56FE\u7247\u4E0A\u7ED8\u5236\u6807\u6CE8",
+  "mode.siteMenuLabel": "\u7AD9\u70B9\u6269\u5C55",
   "mode.pausedHint": "\u6309\u4F4F Space \u4E34\u65F6\u64CD\u4F5C\u7F51\u9875",
   "mode.element": "\u5143\u7D20",
   "mode.region": "\u533A\u57DF",
@@ -186,6 +193,8 @@ var zh = {
   "attachment.collapse": "\u6298\u53E0\u6279\u6CE8\u5217\u8868",
   "attachment.expand": "\u5C55\u5F00\u6279\u6CE8\u5217\u8868",
   "attachment.clear": "\u6E05\u7A7A",
+  "attachment.more": "\u66F4\u591A\u6279\u6CE8",
+  "attachment.removeAll": "\u5168\u90E8\u79FB\u9664",
   "attachment.edit": "\u7F16\u8F91",
   "attachment.locate": "\u5B9A\u4F4D",
   "attachment.delete": "\u5220\u9664",
@@ -349,6 +358,13 @@ var en = {
   "mode.barLabel": "Annotation toolbar",
   "mode.active": "Annotating \xB7 {count}",
   "mode.paused": "Paused \xB7 release to resume",
+  "mode.pausedShort": "Paused",
+  "mode.elementTitle": "Element annotation",
+  "mode.regionTitle": "Region annotation",
+  "mode.textTitle": "Text annotation",
+  "mode.imageRegionTitle": "Drag to select an image region",
+  "mode.imagePenTitle": "Draw on the image",
+  "mode.siteMenuLabel": "Site extension",
   "mode.pausedHint": "Hold Space to use the page",
   "mode.element": "Element",
   "mode.region": "Region",
@@ -474,6 +490,8 @@ var en = {
   "attachment.collapse": "Collapse annotations",
   "attachment.expand": "Expand annotations",
   "attachment.clear": "Clear",
+  "attachment.more": "More annotations",
+  "attachment.removeAll": "Remove all",
   "attachment.edit": "Edit",
   "attachment.locate": "Locate",
   "attachment.delete": "Delete",
@@ -1792,22 +1810,6 @@ function itemTargetSummary(item, t) {
   }
   return item.pageTitle || item.pageUrl || "";
 }
-function itemKindLabel(item, t) {
-  switch (item.kind) {
-    case "element":
-      return t("chat.kindElement");
-    case "region":
-      return t("chat.kindRegion");
-    case "text":
-      return t("chat.kindText");
-    case "cell-range":
-      return t("chat.kindCellRange");
-    case "reply-text":
-      return t("chat.kindReplyText");
-    default:
-      return "";
-  }
-}
 function itemGroupKey(item, sessionId) {
   if (isReplyItem(item)) return "reply:" + (item.replyText?.messageId ?? "");
   if (item.artifact) return "artifact:" + (item.artifact.resourceAddress || item.artifact.filePath || item.artifact.kind);
@@ -1837,6 +1839,25 @@ function groupItems(items, sessionId, t) {
     group.items.push(item);
   }
   return Array.from(groups.values());
+}
+function itemTypeChip(item) {
+  if (item.kind === "element") return (item.target?.tag || "element").toLowerCase();
+  if (item.kind === "region") return item.surfaceKind === "image-region" || item.artifact?.kind === "image" ? "image" : "region";
+  if (item.kind === "text") {
+    const artifactKind = item.artifact?.kind;
+    if (artifactKind === "pdf" || artifactKind === "office") {
+      const clean = (item.artifact?.filePath || "").split(/[\\/]/).pop() || "";
+      const ext = clean.includes(".") ? clean.split(".").pop().toLowerCase() : "";
+      return ext || artifactKind;
+    }
+    return "text";
+  }
+  if (item.kind === "cell-range") return "range";
+  if (item.kind === "reply-text") return "reply";
+  return item.kind;
+}
+function draftTypeChip(draft) {
+  return itemTypeChip({ kind: draft.targetKind, target: draft.target, artifact: draft.artifact, surfaceKind: draft.surfaceKind });
 }
 
 // src/client/build-item.ts
@@ -2955,6 +2976,92 @@ function readExcelSelection(info) {
     return { ok: false, errorKey: "artifacts.excelNoSelection" };
   }
 }
+function readExcelSelectionRect(info) {
+  try {
+    const el = info.container.querySelector(".luckysheet-cell-selected");
+    if (!el) return null;
+    const r = el.getBoundingClientRect();
+    if (r.width < 1 || r.height < 1) return null;
+    return { x: r.left, y: r.top, width: r.width, height: r.height };
+  } catch {
+    return null;
+  }
+}
+function readPdfTextRects(info, pageNumber, selectedText) {
+  try {
+    if (!selectedText) return [];
+    const pages = Array.from(info.container.querySelectorAll(".page"));
+    const page = pages.find((p) => Number(p.getAttribute("data-page-number") || "0") === pageNumber) ?? pages[pageNumber - 1];
+    const layer = page?.querySelector(".textLayer");
+    if (!layer) return [];
+    const walker = document.createTreeWalker(layer, NodeFilter.SHOW_TEXT);
+    const nodes = [];
+    const rawStarts = [];
+    let raw = "";
+    let normalized = "";
+    const normPos = [];
+    while (walker.nextNode()) {
+      const node = walker.currentNode;
+      const value = node.nodeValue || "";
+      if (!value) continue;
+      const nodeIndex = nodes.length;
+      nodes.push(node);
+      rawStarts.push(raw.length);
+      raw += value;
+      for (let i = 0; i < value.length; i++) {
+        const ch = value[i];
+        if (/\s/.test(ch)) {
+          if (normalized.length > 0 && !normalized.endsWith(" ")) {
+            normalized += " ";
+            normPos.push({ nodeIndex, offset: i });
+          }
+        } else {
+          normalized += ch;
+          normPos.push({ nodeIndex, offset: i });
+        }
+      }
+    }
+    if (nodes.length === 0) return [];
+    let start = null;
+    let end = null;
+    const rawIdx = raw.indexOf(selectedText);
+    if (rawIdx >= 0) {
+      const rawEnd = rawIdx + selectedText.length;
+      let si = 0;
+      while (si + 1 < nodes.length && rawStarts[si + 1] <= rawIdx) si++;
+      let ei = si;
+      while (ei + 1 < nodes.length && rawStarts[ei + 1] < rawEnd) ei++;
+      start = { nodeIndex: si, offset: rawIdx - rawStarts[si] };
+      end = { nodeIndex: ei, offset: Math.max(0, rawEnd - rawStarts[ei]) };
+    } else {
+      const needle = selectedText.replace(/\s+/g, " ").trim();
+      const idx = normalized.indexOf(needle);
+      if (!needle || idx < 0) return [];
+      const first = normPos[idx];
+      const last = normPos[idx + needle.length - 1];
+      if (!first || !last) return [];
+      start = first;
+      end = { nodeIndex: last.nodeIndex, offset: last.offset + 1 };
+    }
+    const range = document.createRange();
+    try {
+      range.setStart(nodes[start.nodeIndex], start.offset);
+      range.setEnd(nodes[end.nodeIndex], end.offset);
+    } catch {
+      return [];
+    }
+    const list = range.getClientRects();
+    const rects = [];
+    for (let i = 0; i < list.length && rects.length < 40; i++) {
+      const r = list[i];
+      if (r.width < 1 || r.height < 1) continue;
+      rects.push({ x: Math.round(r.left * 100) / 100, y: Math.round(r.top * 100) / 100, width: Math.round(r.width * 100) / 100, height: Math.round(r.height * 100) / 100 });
+    }
+    return rects;
+  } catch {
+    return [];
+  }
+}
 function selectedTextInPreview(info) {
   try {
     const sel = window.getSelection();
@@ -3092,8 +3199,14 @@ var ArtifactManager = class {
   readPdf(info) {
     return readPdfSelection(info);
   }
+  pdfTextRects(info, pageNumber, selectedText) {
+    return readPdfTextRects(info, pageNumber, selectedText);
+  }
   readExcel(info) {
     return readExcelSelection(info);
+  }
+  excelSelectionRect(info) {
+    return readExcelSelectionRect(info);
   }
   hasSelection(info) {
     return selectedTextInPreview(info);
@@ -3737,11 +3850,41 @@ var ToolbarAdapter = class {
     btn.setAttribute("data-pinpoint-annotate", "");
     btn.setAttribute("data-pinpoint-ui", "");
     btn.setAttribute("aria-pressed", "false");
+    const icon = document.createElement("span");
+    icon.className = "pin-toolbar-icon";
+    icon.setAttribute("aria-hidden", "true");
+    try {
+      const ns = "http://www.w3.org/2000/svg";
+      const svg = document.createElementNS(ns, "svg");
+      svg.setAttribute("width", "17");
+      svg.setAttribute("height", "17");
+      svg.setAttribute("viewBox", "0 0 16 16");
+      svg.setAttribute("fill", "none");
+      svg.setAttribute("focusable", "false");
+      const bubble = document.createElementNS(ns, "path");
+      bubble.setAttribute("d", "M3 3.4h10a1 1 0 0 1 1 1v6.2a1 1 0 0 1-1 1H7.6L4.8 13.7v-2.1H3a1 1 0 0 1-1-1V4.4a1 1 0 0 1 1-1Z");
+      bubble.setAttribute("stroke", "currentColor");
+      bubble.setAttribute("stroke-width", "1.35");
+      bubble.setAttribute("stroke-linejoin", "round");
+      const dot = document.createElementNS(ns, "circle");
+      dot.setAttribute("cx", "8");
+      dot.setAttribute("cy", "7.5");
+      dot.setAttribute("r", "1.6");
+      dot.setAttribute("fill", "currentColor");
+      svg.append(bubble, dot);
+      icon.appendChild(svg);
+    } catch {
+    }
+    const label = document.createElement("span");
+    label.className = "pin-toolbar-label";
+    btn.append(icon, label);
     this.applyLabels(btn, labels);
     return btn;
   }
   applyLabels(btn, labels) {
-    btn.textContent = labels.label;
+    const text = btn.querySelector(".pin-toolbar-label");
+    if (text) text.textContent = labels.label;
+    else btn.textContent = labels.label;
     btn.title = labels.title;
     btn.setAttribute("aria-label", labels.title);
     if (labels.disabled) {
@@ -5676,7 +5819,7 @@ var PinpointController = class {
       artifact,
       label: this.t("editor.titleCellRange"),
       summary: data.address,
-      anchorRect: { x: surface.rect.x + 12, y: surface.rect.y + 12, width: 1, height: 1 }
+      anchorRect: this.artifacts.excelSelectionRect(info) ?? { x: surface.rect.x + 12, y: surface.rect.y + 12, width: 1, height: 1 }
     };
     await this.openEditor(draft);
   }
@@ -6187,6 +6330,18 @@ var PinpointController = class {
       return false;
     }
     const draft = draftFromItem(item, resolved.rect ?? null, this.t);
+    const selectedText = "selectedText" in item && item.selectedText ? item.selectedText : "";
+    const storedAnchor = "textAnchor" in item ? item.textAnchor : void 0;
+    const artifactSurface = this.state.surface;
+    if ((item.surfaceKind === "pdf-text" || item.surfaceKind === "office-text") && selectedText && artifactSurface?.kind === "artifact" && (artifactSurface.info.kind === "pdf" || artifactSurface.info.kind === "office")) {
+      const pageNumber = item.artifact?.pageNumber || storedAnchor?.pageNumber || 1;
+      const live = this.artifacts.pdfTextRects(artifactSurface.info, pageNumber, selectedText);
+      const box = unionRects(live);
+      if (live.length > 0 && box) {
+        draft.textAnchor = { ...draft.textAnchor ?? storedAnchor ?? { selectedText }, rects: live };
+        draft.anchorRect = box;
+      }
+    }
     await this.openEditor(draft, { itemId: item.id, comment: item.comment, ...item.tweaks ? { tweaks: item.tweaks } : {} });
     return true;
   }
@@ -6279,7 +6434,7 @@ var PinpointController = class {
       const page = pages.find((p) => Number(p.getAttribute("data-page-number") || "0") === pageNumber) ?? pages[pageNumber - 1];
       if (page) {
         try {
-          page.scrollIntoView({ block: "center", behavior: "smooth" });
+          page.scrollIntoView({ block: "center", behavior: "auto" });
         } catch {
         }
         const pr = page.getBoundingClientRect();
@@ -6649,12 +6804,100 @@ function ChevronIcon({ size = 12, open, className }) {
     import_react2.default.createElement("path", { d: open ? "M3.5 6l4.5 4.5L12.5 6" : "M6 3.5L10.5 8 6 12.5", stroke: "currentColor", strokeWidth: 1.5, strokeLinecap: "round", strokeLinejoin: "round" })
   );
 }
+function AdjustIcon({ size = 12, className }) {
+  return import_react2.default.createElement(
+    "svg",
+    base(size, className),
+    import_react2.default.createElement("path", { d: "M2.5 5h11M2.5 11h11", stroke: "currentColor", strokeWidth: 1.3, strokeLinecap: "round" }),
+    import_react2.default.createElement("circle", { cx: 5.5, cy: 5, r: 1.8, fill: "currentColor" }),
+    import_react2.default.createElement("circle", { cx: 10.5, cy: 11, r: 1.8, fill: "currentColor" })
+  );
+}
 function SettingsIcon({ size = 16, className }) {
   return import_react2.default.createElement(
     "svg",
     base(size, className),
     import_react2.default.createElement("path", { d: "M8 1.8l5.2 2.6v3.9c0 2.9-2 5-5.2 6-3.2-1-5.2-3.1-5.2-6V4.4L8 1.8z", stroke: "currentColor", strokeWidth: 1.3, strokeLinejoin: "round" }),
     import_react2.default.createElement("circle", { cx: 8, cy: 7.4, r: 1.7, stroke: "currentColor", strokeWidth: 1.3 })
+  );
+}
+function CommentIcon({ size = 14, className }) {
+  return import_react2.default.createElement(
+    "svg",
+    base(size, className),
+    import_react2.default.createElement("path", { d: "M3 3.8h10a1 1 0 0 1 1 1v6.1a1 1 0 0 1-1 1H7.4L4.6 13.8v-1.9H3a1 1 0 0 1-1-1V4.8a1 1 0 0 1 1-1Z", stroke: "currentColor", strokeWidth: 1.3, strokeLinejoin: "round" }),
+    import_react2.default.createElement("path", { d: "M5 6.7h6M5 9h4", stroke: "currentColor", strokeWidth: 1.2, strokeLinecap: "round" })
+  );
+}
+function MoreIcon({ size = 16, className }) {
+  return import_react2.default.createElement(
+    "svg",
+    base(size, className),
+    import_react2.default.createElement("circle", { cx: 3.5, cy: 8, r: 1.15, fill: "currentColor" }),
+    import_react2.default.createElement("circle", { cx: 8, cy: 8, r: 1.15, fill: "currentColor" }),
+    import_react2.default.createElement("circle", { cx: 12.5, cy: 8, r: 1.15, fill: "currentColor" })
+  );
+}
+function EditIcon({ size = 14, className }) {
+  return import_react2.default.createElement(
+    "svg",
+    base(size, className),
+    import_react2.default.createElement("path", { d: "M3 13l.7-3.2L10.9 2a1.1 1.1 0 0 1 1.6 0l1.5 1.5a1.1 1.1 0 0 1 0 1.6L6.8 12.3 3.6 13H3Z", stroke: "currentColor", strokeWidth: 1.25, strokeLinejoin: "round" }),
+    import_react2.default.createElement("path", { d: "M9.5 3.6l2.9 2.9", stroke: "currentColor", strokeWidth: 1.25, strokeLinecap: "round" })
+  );
+}
+function EyeIcon({ size = 14, className }) {
+  return import_react2.default.createElement(
+    "svg",
+    base(size, className),
+    import_react2.default.createElement("path", { d: "M1.7 8s2.1-4 6.3-4 6.3 4 6.3 4-2.1 4-6.3 4S1.7 8 1.7 8Z", stroke: "currentColor", strokeWidth: 1.25, strokeLinejoin: "round" }),
+    import_react2.default.createElement("circle", { cx: 8, cy: 8, r: 1.9, stroke: "currentColor", strokeWidth: 1.25 })
+  );
+}
+function EyeOffIcon({ size = 14, className }) {
+  return import_react2.default.createElement(
+    "svg",
+    base(size, className),
+    import_react2.default.createElement("path", { d: "M2.3 2.3l11.4 11.4M1.7 8s2.1-4 6.3-4c1 0 1.9.2 2.7.5M13.8 9.4c.3-.5.5-.9.5-.9s-2.1 4-6.3 4c-.8 0-1.5-.1-2.1-.3", stroke: "currentColor", strokeWidth: 1.25, strokeLinecap: "round", strokeLinejoin: "round" })
+  );
+}
+function SelectIcon({ size = 14, className }) {
+  return import_react2.default.createElement(
+    "svg",
+    base(size, className),
+    import_react2.default.createElement("path", { d: "M4.5 2.2l7.2 5.3-3.1.6-1.6 3L4.5 2.2Z", stroke: "currentColor", strokeWidth: 1.25, strokeLinejoin: "round" }),
+    import_react2.default.createElement("path", { d: "M8.8 8.7l3.2 3.2", stroke: "currentColor", strokeWidth: 1.25, strokeLinecap: "round" })
+  );
+}
+function RegionIcon({ size = 14, className }) {
+  return import_react2.default.createElement(
+    "svg",
+    base(size, className),
+    import_react2.default.createElement("path", { d: "M3 5V2.8h2.2M10.8 2.8H13V5M13 11v2.2h-2.2M5.2 13.2H3V11", stroke: "currentColor", strokeWidth: 1.3, strokeLinecap: "round", strokeLinejoin: "round" }),
+    import_react2.default.createElement("rect", { x: 5.2, y: 5.2, width: 5.6, height: 5.6, rx: 1, stroke: "currentColor", strokeWidth: 1.15 })
+  );
+}
+function TextModeIcon({ size = 14, className }) {
+  return import_react2.default.createElement(
+    "svg",
+    base(size, className),
+    import_react2.default.createElement("path", { d: "M3 3.5h10M8 3.5v9M5.8 12.5h4.4", stroke: "currentColor", strokeWidth: 1.3, strokeLinecap: "round" })
+  );
+}
+function PenIcon({ size = 14, className }) {
+  return import_react2.default.createElement(
+    "svg",
+    base(size, className),
+    import_react2.default.createElement("path", { d: "M10.8 2.2l3 3-7.6 7.6-3.7.7.7-3.7 7.6-7.6Z", stroke: "currentColor", strokeWidth: 1.25, strokeLinejoin: "round" }),
+    import_react2.default.createElement("path", { d: "M9.5 3.5l3 3", stroke: "currentColor", strokeWidth: 1.25 })
+  );
+}
+function GlobeIcon({ size = 14, className }) {
+  return import_react2.default.createElement(
+    "svg",
+    base(size, className),
+    import_react2.default.createElement("circle", { cx: 8, cy: 8, r: 5.8, stroke: "currentColor", strokeWidth: 1.25 }),
+    import_react2.default.createElement("path", { d: "M2.4 8h11.2M8 2.2c1.6 1.5 2.4 3.4 2.4 5.8S9.6 12.3 8 13.8M8 2.2C6.4 3.7 5.6 5.6 5.6 8s.8 4.3 2.4 5.8", stroke: "currentColor", strokeWidth: 1.1, strokeLinecap: "round" })
   );
 }
 
@@ -6669,6 +6912,7 @@ function hostOf(origin) {
 function ModeBar({ controller, state, t }) {
   const barRef = import_react3.default.useRef(null);
   const [confirmDiscard, setConfirmDiscard] = import_react3.default.useState(false);
+  const [siteOpen, setSiteOpen] = import_react3.default.useState(false);
   const session = state.activeSessionId ? state.sessions[state.activeSessionId] : void 0;
   const items = pendingItems(session);
   const count = items.length;
@@ -6678,6 +6922,9 @@ function ModeBar({ controller, state, t }) {
   import_react3.default.useEffect(() => {
     if (count === 0 && confirmDiscard) setConfirmDiscard(false);
   }, [count, confirmDiscard]);
+  import_react3.default.useEffect(() => {
+    if (!site?.origin) setSiteOpen(false);
+  }, [site?.origin]);
   const beginDrag = (event) => {
     if (event.button !== 0) return;
     event.preventDefault();
@@ -6712,17 +6959,51 @@ function ModeBar({ controller, state, t }) {
     window.addEventListener("pointercancel", onUp);
   };
   const kind = surface?.kind === "artifact" ? surface.info.kind : "browser";
-  const style = state.modeBarPos ? { left: state.modeBarPos.x + "px", top: state.modeBarPos.y + "px", bottom: "auto", transform: "none" } : {};
+  const surfaceRect = surface?.rect;
+  let defaultStyle = {};
+  if (surfaceRect && typeof window !== "undefined") {
+    const half = Math.min(190, Math.max(100, surfaceRect.width / 2));
+    const center = Math.max(surfaceRect.x + half, Math.min(surfaceRect.x + surfaceRect.width - half, surfaceRect.x + surfaceRect.width / 2));
+    defaultStyle = { left: center + "px", bottom: "12px", transform: "translateX(-50%)" };
+  }
+  const style = state.modeBarPos ? { left: state.modeBarPos.x + "px", top: state.modeBarPos.y + "px", bottom: "auto", transform: "none" } : defaultStyle;
+  const modeButton = (active, labelKey, titleKey, onClick, icon, key) => import_react3.default.createElement("button", {
+    key,
+    type: "button",
+    className: "pin-modebar-btn",
+    "aria-pressed": active ? "true" : "false",
+    "aria-label": t(titleKey),
+    title: t(titleKey),
+    onClick
+  }, icon);
   const subButtons = (() => {
     if (kind === "image") {
-      return /* @__PURE__ */ import_react3.default.createElement(import_react3.default.Fragment, null, /* @__PURE__ */ import_react3.default.createElement("button", { type: "button", className: "pin-seg-btn", "aria-pressed": state.imageTool === "region" ? "true" : "false", onClick: () => controller.setImageTool("region") }, t("mode.imageRegion")), /* @__PURE__ */ import_react3.default.createElement("button", { type: "button", className: "pin-seg-btn", "aria-pressed": state.imageTool === "pen" ? "true" : "false", onClick: () => controller.setImageTool("pen") }, t("mode.imagePen")));
+      return [
+        modeButton(state.imageTool === "region", "mode.imageRegion", "mode.imageRegionTitle", () => controller.setImageTool("region"), import_react3.default.createElement(RegionIcon, { size: 15 }), "img-region"),
+        modeButton(state.imageTool === "pen", "mode.imagePen", "mode.imagePenTitle", () => controller.setImageTool("pen"), import_react3.default.createElement(PenIcon, { size: 15 }), "img-pen")
+      ];
     }
     if (kind === "pdf" || kind === "office" || kind === "excel") {
-      return /* @__PURE__ */ import_react3.default.createElement("span", { className: "pin-mode-tag", "aria-label": t("mode.submodeLabel") }, t(kind === "excel" ? "mode.cellRange" : "mode.text"));
+      return [kind === "excel" ? modeButton(true, "mode.cellRange", "mode.cellRange", () => void 0, import_react3.default.createElement(RegionIcon, { size: 15 }), "fixed-mode") : modeButton(true, "mode.text", "mode.textTitle", () => void 0, import_react3.default.createElement(TextModeIcon, { size: 15 }), "fixed-mode")];
     }
-    return /* @__PURE__ */ import_react3.default.createElement(import_react3.default.Fragment, null, /* @__PURE__ */ import_react3.default.createElement("button", { type: "button", className: "pin-seg-btn", "aria-pressed": state.subMode === "element" ? "true" : "false", onClick: () => controller.setSubMode("element") }, t("mode.element")), /* @__PURE__ */ import_react3.default.createElement("button", { type: "button", className: "pin-seg-btn", "aria-pressed": state.subMode === "region" ? "true" : "false", onClick: () => controller.setSubMode("region") }, t("mode.region")), /* @__PURE__ */ import_react3.default.createElement("button", { type: "button", className: "pin-seg-btn", "aria-pressed": state.subMode === "text" ? "true" : "false", onClick: () => controller.setSubMode("text") }, t("mode.text")));
+    return [
+      modeButton(state.subMode === "element", "mode.element", "mode.elementTitle", () => controller.setSubMode("element"), import_react3.default.createElement(SelectIcon, { size: 15 }), "sub-element"),
+      modeButton(state.subMode === "region", "mode.region", "mode.regionTitle", () => controller.setSubMode("region"), import_react3.default.createElement(RegionIcon, { size: 15 }), "sub-region"),
+      modeButton(state.subMode === "text", "mode.text", "mode.textTitle", () => controller.setSubMode("text"), import_react3.default.createElement(TextModeIcon, { size: 15 }), "sub-text")
+    ];
   })();
-  return /* @__PURE__ */ import_react3.default.createElement(
+  const siteButton = kind === "browser" && site ? import_react3.default.createElement("button", {
+    type: "button",
+    className: "pin-modebar-btn pin-modebar-site-button" + (siteOpen ? " is-open" : ""),
+    "aria-label": t("mode.siteMenuLabel"),
+    "aria-expanded": siteOpen ? "true" : "false",
+    title: t("mode.siteMenuLabel"),
+    onClick: () => {
+      setConfirmDiscard(false);
+      setSiteOpen((v) => !v);
+    }
+  }, import_react3.default.createElement(GlobeIcon, { size: 15 }), site.authorized ? import_react3.default.createElement("span", { className: "pin-online-dot", "aria-hidden": "true" }) : null) : null;
+  return import_react3.default.createElement(
     "div",
     {
       ref: barRef,
@@ -6733,29 +7014,136 @@ function ModeBar({ controller, state, t }) {
       style,
       onPointerDown: (e) => e.stopPropagation()
     },
-    /* @__PURE__ */ import_react3.default.createElement("button", { type: "button", className: "pin-icon-btn pin-modebar-grip", "aria-label": t("mode.gripLabel"), title: t("mode.gripLabel"), onPointerDown: beginDrag }, /* @__PURE__ */ import_react3.default.createElement(GripIcon, { size: 14 })),
-    /* @__PURE__ */ import_react3.default.createElement("span", { className: "pin-modebar-status" + (state.paused ? " is-paused" : ""), role: "status", "aria-live": "polite" }, state.paused ? t("mode.paused") : t("mode.active", { count })),
-    /* @__PURE__ */ import_react3.default.createElement("div", { className: "pin-seg", role: "group", "aria-label": t("mode.submodeLabel") }, subButtons),
-    /* @__PURE__ */ import_react3.default.createElement("button", { type: "button", className: "pin-btn pin-btn-quiet", "aria-pressed": state.pinsHidden ? "true" : "false", onClick: () => controller.togglePinsHidden() }, state.pinsHidden ? t("mode.showPins") : t("mode.hidePins")),
-    kind === "browser" && site ? /* @__PURE__ */ import_react3.default.createElement("div", { className: "pin-modebar-site", role: "group", "aria-label": t("mode.siteModes") }, /* @__PURE__ */ import_react3.default.createElement("span", { className: "pin-modebar-origin", title: site.origin }, hostOf(site.origin)), !site.authorized ? /* @__PURE__ */ import_react3.default.createElement(import_react3.default.Fragment, null, /* @__PURE__ */ import_react3.default.createElement("span", { className: "pin-modebar-muted" }, t("mode.siteUnauthorized")), /* @__PURE__ */ import_react3.default.createElement("button", { type: "button", className: "pin-btn pin-btn-quiet", disabled: site.busy, onClick: () => void controller.setSiteEnabled(site.origin, true) }, site.busy ? t("mode.siteAuthorizing") : t("mode.enableSite"))) : /* @__PURE__ */ import_react3.default.createElement(import_react3.default.Fragment, null, /* @__PURE__ */ import_react3.default.createElement("span", { className: "pin-modebar-muted" }, t("mode.siteEnabled", { label: declaration?.label || declaration?.id || hostOf(site.origin) })), /* @__PURE__ */ import_react3.default.createElement("div", { className: "pin-seg", role: "group", "aria-label": t("mode.siteModes") }, /* @__PURE__ */ import_react3.default.createElement("button", { type: "button", className: "pin-seg-btn", "aria-pressed": site.activeModeId === null ? "true" : "false", onClick: () => controller.selectSiteMode(null) }, t("mode.siteStandard")), siteModes(declaration).map((mode) => /* @__PURE__ */ import_react3.default.createElement(
-      "button",
-      {
-        key: mode.id,
+    import_react3.default.createElement("button", { type: "button", className: "pin-icon-btn pin-modebar-grip", "aria-label": t("mode.gripLabel"), title: t("mode.gripLabel"), onPointerDown: beginDrag }, import_react3.default.createElement(GripIcon, { size: 15 })),
+    import_react3.default.createElement(
+      "span",
+      { className: "pin-modebar-status" + (state.paused ? " is-paused" : ""), role: "status", "aria-live": "polite" },
+      state.paused ? t("mode.pausedShort") : t("mode.active", { count })
+    ),
+    import_react3.default.createElement("span", { className: "pin-modebar-divider", "aria-hidden": "true" }),
+    import_react3.default.createElement("div", { className: "pin-modebar-modes", role: "group", "aria-label": t("mode.submodeLabel") }, ...subButtons),
+    import_react3.default.createElement("button", {
+      type: "button",
+      className: "pin-modebar-btn",
+      "aria-pressed": state.pinsHidden ? "true" : "false",
+      "aria-label": t(state.pinsHidden ? "mode.showPins" : "mode.hidePins"),
+      title: t(state.pinsHidden ? "mode.showPins" : "mode.hidePins"),
+      onClick: () => controller.togglePinsHidden()
+    }, state.pinsHidden ? import_react3.default.createElement(EyeIcon, { size: 15 }) : import_react3.default.createElement(EyeOffIcon, { size: 15 })),
+    siteButton,
+    import_react3.default.createElement("span", { className: "pin-modebar-spacer" }),
+    import_react3.default.createElement("button", {
+      type: "button",
+      className: "pin-modebar-btn pin-modebar-trash",
+      "aria-label": t("mode.discard"),
+      title: t("mode.discard"),
+      disabled: count === 0,
+      onClick: () => {
+        setSiteOpen(false);
+        setConfirmDiscard(true);
+      }
+    }, import_react3.default.createElement(TrashIcon, { size: 16 })),
+    import_react3.default.createElement("button", {
+      type: "button",
+      className: "pin-modebar-btn pin-modebar-close",
+      "aria-label": t("mode.exit"),
+      title: t("mode.exit") + (state.mode === "annotate" ? " \xB7 " + t("mode.escHint") : ""),
+      onClick: () => {
+        setSiteOpen(false);
+        setConfirmDiscard(false);
+        void controller.exitMode();
+      }
+    }, import_react3.default.createElement(CloseIcon, { size: 15 })),
+    import_react3.default.createElement("span", { className: "pin-sr-only" }, t("pins.browserHint") + " \xB7 " + t("mode.spaceHint") + " \xB7 " + t("mode.escHint")),
+    confirmDiscard ? import_react3.default.createElement(
+      "div",
+      { className: "pin-modebar-popover pin-modebar-confirm", role: "alertdialog", "aria-label": t("mode.discard") },
+      import_react3.default.createElement("p", { className: "pin-modebar-popover-text" }, t("mode.discardConfirm", { n: count })),
+      import_react3.default.createElement(
+        "div",
+        { className: "pin-modebar-popover-actions" },
+        import_react3.default.createElement("button", { type: "button", className: "pin-btn pin-btn-quiet", onClick: () => setConfirmDiscard(false) }, t("mode.confirmCancel")),
+        import_react3.default.createElement("button", { type: "button", className: "pin-btn pin-btn-danger", onClick: () => {
+          setConfirmDiscard(false);
+          void controller.discardAll();
+        } }, t("mode.discardConfirmYes"))
+      )
+    ) : null,
+    siteOpen && site ? import_react3.default.createElement(
+      "div",
+      { className: "pin-modebar-popover pin-site-popover", role: "group", "aria-label": t("mode.siteMenuLabel") },
+      import_react3.default.createElement(
+        "div",
+        { className: "pin-site-popover-head" },
+        import_react3.default.createElement("span", { className: "pin-modebar-origin", title: site.origin }, hostOf(site.origin)),
+        !site.authorized ? import_react3.default.createElement("span", { className: "pin-modebar-muted" }, t("mode.siteUnauthorized")) : null
+      ),
+      !site.authorized ? import_react3.default.createElement("button", {
         type: "button",
-        className: "pin-seg-btn",
-        "aria-pressed": site.activeModeId === mode.id ? "true" : "false",
-        onClick: () => controller.selectSiteMode(site.activeModeId === mode.id ? null : mode.id)
-      },
-      mode.label || mode.id
-    ))), siteObjects(declaration).length > 0 ? /* @__PURE__ */ import_react3.default.createElement("div", { className: "pin-seg", role: "group", "aria-label": t("mode.siteObjects") }, siteObjects(declaration).map((object) => /* @__PURE__ */ import_react3.default.createElement("button", { key: object.id, type: "button", className: "pin-seg-btn", title: object.selector, onClick: () => void controller.selectSiteObject(object.id) }, object.label || object.id))) : null, /* @__PURE__ */ import_react3.default.createElement("button", { type: "button", className: "pin-btn pin-btn-quiet", disabled: site.busy, onClick: () => void controller.setSiteEnabled(site.origin, false) }, site.busy ? t("mode.siteAuthorizing") : t("mode.disableSite")))) : null,
-    /* @__PURE__ */ import_react3.default.createElement("span", { className: "pin-hint pin-modebar-hint" }, t(kind === "image" ? "pins.imageHint" : kind === "excel" ? "pins.excelHint" : kind === "pdf" || kind === "office" ? "pins.textHint" : kind === "browser" ? "pins.browserHint" : "artifacts.htmlHint")),
-    /* @__PURE__ */ import_react3.default.createElement("span", { className: "pin-modebar-spacer" }),
-    confirmDiscard ? /* @__PURE__ */ import_react3.default.createElement("span", { className: "pin-modebar-confirm", role: "alertdialog", "aria-label": t("mode.discard") }, /* @__PURE__ */ import_react3.default.createElement("span", null, t("mode.discardConfirm", { n: count })), /* @__PURE__ */ import_react3.default.createElement("button", { type: "button", className: "pin-btn pin-btn-danger", onClick: () => {
-      setConfirmDiscard(false);
-      void controller.discardAll();
-    } }, t("mode.discardConfirmYes")), /* @__PURE__ */ import_react3.default.createElement("button", { type: "button", className: "pin-btn", onClick: () => setConfirmDiscard(false) }, t("mode.confirmCancel"))) : /* @__PURE__ */ import_react3.default.createElement("button", { type: "button", className: "pin-btn pin-btn-quiet", disabled: count === 0, onClick: () => setConfirmDiscard(true) }, t("mode.discard")),
-    /* @__PURE__ */ import_react3.default.createElement("button", { type: "button", className: "pin-btn", onClick: () => void controller.exitMode() }, t("mode.exit")),
-    /* @__PURE__ */ import_react3.default.createElement("span", { className: "pin-hint pin-modebar-hint" }, t("mode.spaceHint"), " \xB7 ", t("mode.escHint"))
+        className: "pin-btn pin-btn-primary pin-site-action",
+        disabled: site.busy,
+        onClick: () => void controller.setSiteEnabled(site.origin, true)
+      }, site.busy ? t("mode.siteAuthorizing") : t("mode.enableSite")) : import_react3.default.createElement(
+        import_react3.default.Fragment,
+        null,
+        import_react3.default.createElement("div", { className: "pin-site-popover-label" }, t("mode.siteEnabled", { label: declaration?.label || declaration?.id || hostOf(site.origin) })),
+        siteModes(declaration).length > 0 ? import_react3.default.createElement(
+          "div",
+          { className: "pin-site-popover-section" },
+          import_react3.default.createElement("span", { className: "pin-modebar-muted" }, t("mode.siteModes")),
+          import_react3.default.createElement(
+            "div",
+            { className: "pin-site-options" },
+            import_react3.default.createElement("button", { type: "button", className: "pin-option-chip", "aria-pressed": site.activeModeId === null ? "true" : "false", onClick: () => {
+              controller.selectSiteMode(null);
+              setSiteOpen(false);
+            } }, t("mode.siteStandard")),
+            siteModes(declaration).map((mode) => import_react3.default.createElement("button", {
+              key: mode.id,
+              type: "button",
+              className: "pin-option-chip",
+              "aria-pressed": site.activeModeId === mode.id ? "true" : "false",
+              onClick: () => {
+                controller.selectSiteMode(site.activeModeId === mode.id ? null : mode.id);
+                setSiteOpen(false);
+              }
+            }, mode.label || mode.id))
+          )
+        ) : null,
+        siteObjects(declaration).length > 0 ? import_react3.default.createElement(
+          "div",
+          { className: "pin-site-popover-section" },
+          import_react3.default.createElement("span", { className: "pin-modebar-muted" }, t("mode.siteObjects")),
+          import_react3.default.createElement(
+            "div",
+            { className: "pin-site-options" },
+            siteObjects(declaration).map((object) => import_react3.default.createElement("button", {
+              key: object.id,
+              type: "button",
+              className: "pin-option-chip",
+              title: object.selector,
+              onClick: () => {
+                setSiteOpen(false);
+                void controller.selectSiteObject(object.id);
+              }
+            }, object.label || object.id))
+          )
+        ) : null,
+        import_react3.default.createElement(
+          "div",
+          { className: "pin-site-popover-foot" },
+          import_react3.default.createElement("button", {
+            type: "button",
+            className: "pin-btn pin-btn-quiet pin-btn-danger",
+            disabled: site.busy,
+            onClick: () => {
+              setSiteOpen(false);
+              void controller.setSiteEnabled(site.origin, false);
+            }
+          }, site.busy ? t("mode.siteAuthorizing") : t("mode.disableSite"))
+        )
+      )
+    ) : null
   );
 }
 
@@ -6834,6 +7222,20 @@ function AdjustPanel({ controller, editor, t }) {
 }
 
 // src/client/components/EditorCard.tsx
+function placementAnchor(editor, surface) {
+  const rects = editor.draft.textAnchor?.rects;
+  if (surface?.kind === "artifact" && (surface.info.kind === "pdf" || surface.info.kind === "office") && rects && rects.length > 0) {
+    let x1 = Infinity, y1 = Infinity, x2 = -Infinity, y2 = -Infinity;
+    for (const r of rects) {
+      x1 = Math.min(x1, r.x);
+      y1 = Math.min(y1, r.y);
+      x2 = Math.max(x2, r.x + r.width);
+      y2 = Math.max(y2, r.y + r.height);
+    }
+    return { x: x1, y: y1, width: Math.max(1, x2 - x1), height: Math.max(1, y2 - y1) };
+  }
+  return editor.anchorRect ?? { x: 200, y: 140, width: 0, height: 0 };
+}
 function kindLabel(draft, t) {
   if (draft.surfaceKind === "reply-text") return t("chat.kindReplyText");
   switch (draft.targetKind) {
@@ -6862,7 +7264,7 @@ function editorTitle(draft, t) {
       return t("editor.titleElement");
   }
 }
-function EditorCard({ controller, editor, t }) {
+function EditorCard({ controller, editor, surface, t }) {
   const cardRef = import_react5.default.useRef(null);
   const taRef = import_react5.default.useRef(null);
   const [pos, setPos] = import_react5.default.useState(null);
@@ -6884,10 +7286,22 @@ function EditorCard({ controller, editor, t }) {
     const el = cardRef.current;
     if (!el) return;
     const update = () => {
-      const anchor = editor.anchorRect ?? { x: 200, y: 140, width: 0, height: 0 };
+      const anchor = placementAnchor(editor, surface);
       const rect = el.getBoundingClientRect();
-      const size = { width: Math.max(rect.width, 340), height: Math.max(rect.height, 200) };
-      const p = placeAnchoredCard(anchor, size, { width: window.innerWidth, height: window.innerHeight }, 10, 10);
+      const size = { width: Math.max(rect.width, 340), height: Math.max(rect.height, 190) };
+      const viewport = { width: window.innerWidth, height: window.innerHeight };
+      const sr = surface?.rect;
+      const pane = sr ? {
+        x: Math.max(0, sr.x),
+        y: Math.max(0, sr.y),
+        width: Math.max(0, Math.min(viewport.width, sr.x + sr.width) - Math.max(0, sr.x)),
+        height: Math.max(0, Math.min(viewport.height, sr.y + sr.height) - Math.max(0, sr.y))
+      } : null;
+      const inPane = pane && pane.width >= size.width + 28 && pane.height >= 160;
+      const bounds = inPane ? pane : { x: 0, y: 0, ...viewport };
+      const localAnchor = { ...anchor, x: anchor.x - bounds.x, y: anchor.y - bounds.y };
+      const local = placeAnchoredCard(localAnchor, size, { width: bounds.width, height: bounds.height }, 14, 12);
+      const p = { x: local.x + bounds.x, y: local.y + bounds.y };
       setPos((prev) => prev && prev.left === p.x && prev.top === p.y ? prev : { left: p.x, top: p.y });
     };
     update();
@@ -6904,7 +7318,7 @@ function EditorCard({ controller, editor, t }) {
       ro?.disconnect();
       window.removeEventListener("resize", update);
     };
-  }, [editor.anchorRect, editor.adjustOpen, editor.error, editor.saving, editor.comment.length]);
+  }, [editor.anchorRect, editor.adjustOpen, editor.error, editor.saving, editor.comment.length, surface?.kind, surface?.rect.x, surface?.rect.y, surface?.rect.width, surface?.rect.height]);
   const onKeyDown = (event) => {
     if (event.key === "Escape") {
       event.preventDefault();
@@ -6919,6 +7333,8 @@ function EditorCard({ controller, editor, t }) {
     }
   };
   const targetSummary = draft.summary || draft.label;
+  const chip = draftTypeChip(draft);
+  const kind = kindLabel(draft, t);
   return /* @__PURE__ */ import_react5.default.createElement(
     "div",
     {
@@ -6931,10 +7347,9 @@ function EditorCard({ controller, editor, t }) {
       style: { left: pos ? pos.left : -9999, top: pos ? pos.top : -9999 },
       onPointerDown: (e) => e.stopPropagation()
     },
-    /* @__PURE__ */ import_react5.default.createElement("div", { className: "pin-editor-head" }, /* @__PURE__ */ import_react5.default.createElement("div", { className: "pin-editor-heading" }, /* @__PURE__ */ import_react5.default.createElement("span", { className: "pin-editor-title" }, editorTitle(draft, t)), /* @__PURE__ */ import_react5.default.createElement("span", { className: "pin-chip" }, kindLabel(draft, t))), /* @__PURE__ */ import_react5.default.createElement("button", { type: "button", className: "pin-icon-btn", "aria-label": t("editor.cancel"), title: t("editor.cancel"), onClick: () => void controller.closeEditor() }, /* @__PURE__ */ import_react5.default.createElement(CloseIcon, { size: 12 }))),
-    /* @__PURE__ */ import_react5.default.createElement("div", { className: "pin-editor-target" }, /* @__PURE__ */ import_react5.default.createElement("span", { className: "pin-editor-target-label" }, t("editor.target")), /* @__PURE__ */ import_react5.default.createElement("span", { className: "pin-editor-target-text", title: targetSummary }, targetSummary)),
-    draft.selectedText ? /* @__PURE__ */ import_react5.default.createElement("div", { className: "pin-editor-selected", title: draft.selectedText }, /* @__PURE__ */ import_react5.default.createElement("span", { className: "pin-editor-target-label" }, t("editor.selectedText")), /* @__PURE__ */ import_react5.default.createElement("span", { className: "pin-editor-quote" }, draft.selectedText)) : null,
-    draft.siteExtension ? /* @__PURE__ */ import_react5.default.createElement("div", { className: "pin-editor-target" }, /* @__PURE__ */ import_react5.default.createElement("span", { className: "pin-editor-target-label" }, t("editor.targetSiteObject")), /* @__PURE__ */ import_react5.default.createElement("span", { className: "pin-editor-target-text" }, draft.siteExtension.label || draft.siteExtension.objectId || draft.siteExtension.modeId || draft.siteExtension.extensionId)) : null,
+    /* @__PURE__ */ import_react5.default.createElement("div", { className: "pin-editor-head" }, /* @__PURE__ */ import_react5.default.createElement("div", { className: "pin-editor-heading" }, /* @__PURE__ */ import_react5.default.createElement("span", { className: "pin-kind-chip", title: kind }, chip), /* @__PURE__ */ import_react5.default.createElement("span", { className: "pin-editor-target-text", title: targetSummary }, targetSummary)), /* @__PURE__ */ import_react5.default.createElement("button", { type: "button", className: "pin-icon-btn pin-editor-close", "aria-label": t("editor.cancel"), title: t("editor.cancel"), onClick: () => void controller.closeEditor() }, /* @__PURE__ */ import_react5.default.createElement(CloseIcon, { size: 14 }))),
+    draft.siteExtension ? /* @__PURE__ */ import_react5.default.createElement("div", { className: "pin-editor-meta-line", title: draft.siteExtension.label || draft.siteExtension.extensionId }, t("editor.targetSiteObject"), " \xB7 ", draft.siteExtension.label || draft.siteExtension.objectId || draft.siteExtension.modeId || draft.siteExtension.extensionId) : null,
+    draft.selectedText ? /* @__PURE__ */ import_react5.default.createElement("div", { className: "pin-editor-selected", title: draft.selectedText }, /* @__PURE__ */ import_react5.default.createElement("span", { className: "pin-editor-quote" }, draft.selectedText)) : null,
     editor.error ? /* @__PURE__ */ import_react5.default.createElement("div", { className: "pin-editor-error", role: "alert" }, editor.error) : null,
     /* @__PURE__ */ import_react5.default.createElement(
       "textarea",
@@ -6943,33 +7358,47 @@ function EditorCard({ controller, editor, t }) {
         className: "pin-editor-textarea",
         value: editor.comment,
         maxLength: 4e3,
-        rows: 4,
+        rows: 3,
         placeholder: t("editor.placeholder"),
         "aria-label": t("editor.placeholder"),
+        title: t("editor.saveHint") + " \xB7 " + modifierKeyLabel() + "+Enter",
         disabled: editor.saving,
         onChange: (e) => controller.setEditorComment(e.currentTarget.value),
         onKeyDown
       }
     ),
-    /* @__PURE__ */ import_react5.default.createElement("div", { className: "pin-editor-meta" }, /* @__PURE__ */ import_react5.default.createElement("span", { className: "pin-hint", title: t("keyboard.modifier") }, t("editor.saveHint"), " \xB7 ", modifierKeyLabel(), "+Enter"), editor.comment.length > 3600 ? /* @__PURE__ */ import_react5.default.createElement("span", { className: "pin-hint" }, editor.comment.length, "/4000") : null),
+    editor.comment.length > 3600 ? /* @__PURE__ */ import_react5.default.createElement("div", { className: "pin-editor-meta" }, /* @__PURE__ */ import_react5.default.createElement("span", { className: "pin-hint" }, editor.comment.length, "/4000")) : null,
     editor.adjustOpen && adjust ? /* @__PURE__ */ import_react5.default.createElement(AdjustPanel, { controller, editor, t }) : null,
-    /* @__PURE__ */ import_react5.default.createElement("div", { className: "pin-editor-foot" }, editor.itemId ? /* @__PURE__ */ import_react5.default.createElement("button", { type: "button", className: "pin-btn pin-btn-danger", disabled: editor.saving, onClick: () => void controller.deleteEditorItem() }, /* @__PURE__ */ import_react5.default.createElement(TrashIcon, { size: 11 }), " ", t("editor.delete")) : null, /* @__PURE__ */ import_react5.default.createElement("span", { className: "pin-editor-spacer" }), /* @__PURE__ */ import_react5.default.createElement(
+    /* @__PURE__ */ import_react5.default.createElement("div", { className: "pin-editor-foot" }, editor.itemId ? /* @__PURE__ */ import_react5.default.createElement("button", { type: "button", className: "pin-icon-btn pin-danger-icon pin-editor-delete", "aria-label": t("editor.delete"), title: t("editor.delete"), disabled: editor.saving, onClick: () => void controller.deleteEditorItem() }, /* @__PURE__ */ import_react5.default.createElement(TrashIcon, { size: 16 })) : null, /* @__PURE__ */ import_react5.default.createElement(
       "button",
       {
         type: "button",
-        className: "pin-btn pin-btn-quiet",
+        className: "pin-btn pin-btn-quiet pin-editor-adjust-btn",
         "aria-expanded": editor.adjustOpen ? "true" : "false",
         disabled: !adjust,
         title: adjust ? t("editor.adjust") : t("editor.adjustUnsupported"),
         onClick: () => controller.toggleEditorAdjust()
       },
+      /* @__PURE__ */ import_react5.default.createElement(AdjustIcon, { size: 14 }),
       editor.adjustOpen ? t("editor.adjustClose") : t("editor.adjust"),
       dirty && adjust ? /* @__PURE__ */ import_react5.default.createElement("span", { className: "pin-badge-dot", "aria-hidden": "true" }) : null
-    ), /* @__PURE__ */ import_react5.default.createElement("button", { type: "button", className: "pin-btn", disabled: editor.saving, onClick: () => void controller.closeEditor() }, t("editor.cancel")), /* @__PURE__ */ import_react5.default.createElement("button", { type: "button", className: "pin-btn pin-btn-primary", disabled: !canSave, "aria-busy": editor.saving ? "true" : void 0, onClick: () => void controller.saveEditor() }, editor.saving ? t("editor.saving") : t("editor.save")))
+    ), /* @__PURE__ */ import_react5.default.createElement("span", { className: "pin-editor-spacer" }), /* @__PURE__ */ import_react5.default.createElement("button", { type: "button", className: "pin-btn pin-btn-quiet", disabled: editor.saving, onClick: () => void controller.closeEditor() }, t("editor.cancel")), /* @__PURE__ */ import_react5.default.createElement("button", { type: "button", className: "pin-btn pin-btn-primary", disabled: !canSave, "aria-busy": editor.saving ? "true" : void 0, onClick: () => void controller.saveEditor() }, editor.saving ? t("editor.saving") : t("editor.save"))),
+    /* @__PURE__ */ import_react5.default.createElement("span", { className: "pin-sr-only" }, editorTitle(draft, t), " \xB7 ", kind, " \xB7 ", t("editor.saveHint"))
   );
 }
 
 // src/client/components/ShellOverlay.tsx
+function unionRects2(rects) {
+  if (rects.length === 0) return null;
+  let x1 = Infinity, y1 = Infinity, x2 = -Infinity, y2 = -Infinity;
+  for (const r of rects) {
+    x1 = Math.min(x1, r.x);
+    y1 = Math.min(y1, r.y);
+    x2 = Math.max(x2, r.x + r.width);
+    y2 = Math.max(y2, r.y + r.height);
+  }
+  return { x: x1, y: y1, width: Math.max(0, x2 - x1), height: Math.max(0, y2 - y1) };
+}
 function supportsCapture(surface) {
   if (!surface || !surface.available) return false;
   if (surface.kind === "browser") return true;
@@ -7031,6 +7460,17 @@ function Stage({ controller, state, t }) {
   } : null;
   const hoverLabelLeft = hoverBox ? Math.max(2, Math.min(sr.width - 140, hoverBox.x)) : 0;
   const hoverLabelTop = hoverBox ? Math.max(-4, hoverBox.y - 24) : 0;
+  const activeEditor = state.editor;
+  const textRects = activeEditor?.draft.textAnchor?.rects;
+  const docTextAnchor = surface.kind === "artifact" && (surface.info.kind === "pdf" || surface.info.kind === "office") && textRects && textRects.length > 0 ? unionRects2(textRects) : null;
+  const fallbackAnchor = activeEditor?.anchorRect && (activeEditor.anchorRect.width >= 4 || activeEditor.anchorRect.height >= 4) ? activeEditor.anchorRect : null;
+  const activeAnchor = docTextAnchor ?? fallbackAnchor;
+  const selectedBox = activeAnchor ? {
+    x: activeAnchor.x - sr.x,
+    y: activeAnchor.y - sr.y,
+    width: Math.max(2, activeAnchor.width),
+    height: Math.max(2, activeAnchor.height)
+  } : null;
   const cursor = capture ? surface.kind === "artifact" && surface.info.kind === "image" ? "crosshair" : state.subMode === "text" ? "text" : "crosshair" : "default";
   return import_react6.default.createElement(
     "div",
@@ -7058,6 +7498,11 @@ function Stage({ controller, state, t }) {
         if (!controller.store.getSnapshot().drag) controller.clearHover();
       }
     },
+    selectedBox ? import_react6.default.createElement("div", {
+      className: "pin-selected-box",
+      style: { left: selectedBox.x + "px", top: selectedBox.y + "px", width: Math.max(1, selectedBox.width) + "px", height: Math.max(1, selectedBox.height) + "px" },
+      "aria-hidden": "true"
+    }) : null,
     hoverBox ? import_react6.default.createElement("div", {
       className: "pin-hover-box" + (state.hover?.crossOrigin ? " is-cross-origin" : ""),
       style: { left: hoverBox.x + "px", top: hoverBox.y + "px", width: Math.max(1, hoverBox.width) + "px", height: Math.max(1, hoverBox.height) + "px" },
@@ -7094,7 +7539,7 @@ function Stage({ controller, state, t }) {
       const regionLike = item.kind === "region" || item.surfaceKind === "image-region";
       const summary = itemTargetSummary(item, t);
       const label = t("pins.markerLabel", { n: item.seq, summary });
-      const highlight = state.highlightPinId === item.id;
+      const highlight = state.highlightPinId === item.id || state.editor?.itemId === item.id;
       const strikeRects = surface.kind === "artifact" && (surface.info.kind === "pdf" || surface.info.kind === "office") && item.kind === "text" ? item.textAnchor?.rects ?? [] : [];
       return import_react6.default.createElement(
         import_react6.default.Fragment,
@@ -7186,7 +7631,7 @@ function OverlayBody({ controller, state }) {
     import_react6.default.createElement(Stage, { controller, state, t }),
     import_react6.default.createElement(ArtifactEntry, { controller, state, t }),
     state.mode === "annotate" ? import_react6.default.createElement(ModeBar, { controller, state, t }) : null,
-    state.editor ? import_react6.default.createElement(EditorCard, { key: state.editor.itemId || "new-editor", controller, editor: state.editor, t }) : null,
+    state.editor ? import_react6.default.createElement(EditorCard, { key: state.editor.itemId || "new-editor", controller, editor: state.editor, surface: state.surface, t }) : null,
     state.surfaceNotice ? import_react6.default.createElement("div", { className: "pin-surface-notice", role: "status" }, state.surfaceNotice) : null,
     state.toast ? import_react6.default.createElement("div", {
       className: "pin-toast is-" + state.toast.kind,
@@ -7206,34 +7651,65 @@ function createShellOverlay(controller) {
 // src/client/components/AttachmentCard.tsx
 var import_react7 = __toESM(require("react"), 1);
 var import_react_dom2 = require("react-dom");
+
+// src/client/shot-url.ts
+function shotUrl(id) {
+  return id ? API_PREFIX + "/shots/" + encodeURIComponent(id) : "";
+}
+
+// src/client/composer-anchor.ts
+function findComposerAnchor(el) {
+  const card = el ? el.closest("[data-composer-session]") : null;
+  if (!card) return null;
+  let attachments = null;
+  for (const child of Array.from(card.children)) {
+    if (!(child instanceof HTMLElement)) continue;
+    const cls = typeof child.className === "string" ? child.className : "";
+    if (!/(^|_)attachments$/.test(cls)) continue;
+    if (!child.querySelector('[data-slot="conversation.input.attachments"]')) continue;
+    attachments = child;
+    break;
+  }
+  return { card, attachments };
+}
+
+// src/client/components/AttachmentCard.tsx
 function useComposerAnchor(anchorRef, active) {
   const [anchor, setAnchor] = import_react7.default.useState(null);
   import_react7.default.useLayoutEffect(() => {
-    if (!active) return;
+    if (!active) {
+      setAnchor(null);
+      return;
+    }
+    let ro = null;
+    let observed = null;
     const update = () => {
-      const el2 = anchorRef.current;
-      if (!el2 || typeof window === "undefined") return;
-      const card2 = el2.closest("[data-composer-session]");
-      const r = (card2 ?? el2).getBoundingClientRect();
+      const el = anchorRef.current;
+      if (!el || typeof window === "undefined") return;
+      const found = findComposerAnchor(el);
+      if (!found) return;
+      const target = found.attachments ?? found.card;
+      const r = found.card.getBoundingClientRect();
       if (r.width < 30) return;
       const vw = window.innerWidth;
       const width = Math.min(Math.max(r.width, 320), Math.min(720, vw - 16));
       const left = Math.min(Math.max(8, r.left), Math.max(8, vw - width - 8));
       const bottom = Math.max(8, window.innerHeight - r.top + 8);
-      setAnchor((prev) => prev && Math.abs(prev.left - left) < 0.5 && Math.abs(prev.bottom - bottom) < 0.5 && Math.abs(prev.width - width) < 0.5 ? prev : { left, bottom, width });
+      if (observed !== found.card) {
+        ro?.disconnect();
+        observed = found.card;
+        if (typeof ResizeObserver !== "undefined") {
+          ro = new ResizeObserver(update);
+          try {
+            ro.observe(found.card);
+            ro.observe(el);
+          } catch {
+          }
+        }
+      }
+      setAnchor((prev) => prev && prev.target === target && Math.abs(prev.left - left) < 0.5 && Math.abs(prev.bottom - bottom) < 0.5 && Math.abs(prev.width - width) < 0.5 ? prev : { target, left, bottom, width });
     };
     update();
-    let ro = null;
-    const el = anchorRef.current;
-    const card = el?.closest("[data-composer-session]");
-    if (typeof ResizeObserver !== "undefined") {
-      ro = new ResizeObserver(update);
-      try {
-        if (card) ro.observe(card);
-        if (el) ro.observe(el);
-      } catch {
-      }
-    }
     window.addEventListener("resize", update);
     window.addEventListener("scroll", update, true);
     return () => {
@@ -7253,6 +7729,14 @@ function anchorChip(item, state, t) {
   }
   return null;
 }
+function commentText(item, t) {
+  return item.comment || t("editor.tweaksOnly", { n: item.tweaks?.length ?? 0 });
+}
+function Thumb({ item }) {
+  const url = shotUrl(item.screenshot?.id);
+  if (url) return import_react7.default.createElement("span", { className: "pin-att-thumb", "aria-hidden": "true" }, import_react7.default.createElement("img", { src: url, alt: "", loading: "lazy", draggable: false }));
+  return import_react7.default.createElement("span", { className: "pin-att-thumb is-placeholder", "aria-hidden": "true" }, import_react7.default.createElement(CommentIcon, { size: 18 }));
+}
 function AttachmentCard({ controller, sessionId, state }) {
   const t = controller.t;
   const anchorRef = import_react7.default.useRef(null);
@@ -7261,15 +7745,41 @@ function AttachmentCard({ controller, sessionId, state }) {
   const active = state.activeSessionId === sessionId;
   const show = active && items.length > 0 && Boolean(session?.loaded);
   const anchor = useComposerAnchor(anchorRef, show);
-  const [collapsed, setCollapsed] = import_react7.default.useState(false);
+  const [panelOpen, setPanelOpen] = import_react7.default.useState(false);
   const [confirmClear, setConfirmClear] = import_react7.default.useState(false);
   const [busyId, setBusyId] = import_react7.default.useState(null);
+  const editorActive = Boolean(state.editor);
   import_react7.default.useEffect(() => {
     if (items.length === 0) {
       setConfirmClear(false);
+      setPanelOpen(false);
       setBusyId(null);
     }
   }, [items.length]);
+  import_react7.default.useEffect(() => {
+    if (editorActive) {
+      setPanelOpen(false);
+      setConfirmClear(false);
+    }
+  }, [editorActive]);
+  import_react7.default.useEffect(() => {
+    if (state.mode !== "off") {
+      setPanelOpen(false);
+      setConfirmClear(false);
+    }
+  }, [state.mode]);
+  import_react7.default.useEffect(() => {
+    if (!panelOpen) return void 0;
+    const onKey = (event) => {
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      event.stopPropagation();
+      if (confirmClear) setConfirmClear(false);
+      else setPanelOpen(false);
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  }, [panelOpen, confirmClear]);
   const run = async (id, fn) => {
     if (busyId) return;
     setBusyId(id);
@@ -7281,70 +7791,82 @@ function AttachmentCard({ controller, sessionId, state }) {
   };
   const error = session?.error;
   const errorText = error ? error.kind === "conflict" ? t("attachment.conflict") : error.kind === "load" ? t("attachment.loadFailed", { reason: error.message }) : t("attachment.syncError", { reason: error.message }) : "";
-  const card = show && anchor ? (0, import_react_dom2.createPortal)(
+  if (!show || !anchor) {
+    return import_react7.default.createElement("span", { ref: anchorRef, className: "pin-composer-anchor", "aria-hidden": "true", "data-pinpoint-ui": "", "data-pinpoint-anchor": "" });
+  }
+  const visible2 = items.slice(-2);
+  const strip = (0, import_react_dom2.createPortal)(
     import_react7.default.createElement(
       "div",
       {
         className: "pin-attachment",
         "data-pinpoint-ui": "",
-        "data-pinpoint-attachment-card": "",
-        role: "region",
-        "aria-label": t("attachment.title", { count: items.length }),
-        style: { left: anchor.left + "px", bottom: anchor.bottom + "px", width: anchor.width + "px" },
+        "data-pinpoint-attachment-strip": "",
         onPointerDown: (e) => e.stopPropagation()
       },
       import_react7.default.createElement(
         "div",
-        { className: "pin-att-head" },
-        import_react7.default.createElement(
-          "button",
-          {
-            type: "button",
-            className: "pin-att-head-main",
-            "aria-expanded": collapsed ? "false" : "true",
-            onClick: () => setCollapsed((v) => !v)
-          },
-          import_react7.default.createElement("span", { className: "pin-att-title" }, t("attachment.title", { count: items.length })),
-          import_react7.default.createElement("span", { className: "pin-att-sub" }, t("attachment.subtitle"))
-        ),
-        import_react7.default.createElement(
-          "div",
-          { className: "pin-att-head-actions" },
-          session?.syncing ? import_react7.default.createElement("span", { className: "pin-hint", role: "status" }, t("attachment.syncing")) : null,
-          import_react7.default.createElement("button", {
-            type: "button",
-            className: "pin-icon-btn",
-            "aria-expanded": collapsed ? "false" : "true",
-            "aria-label": t(collapsed ? "attachment.expand" : "attachment.collapse"),
-            title: t(collapsed ? "attachment.expand" : "attachment.collapse"),
-            onClick: () => setCollapsed((v) => !v)
-          }, import_react7.default.createElement(ChevronIcon, { size: 12, open: !collapsed })),
-          import_react7.default.createElement("button", {
-            type: "button",
-            className: "pin-btn pin-btn-quiet",
-            "aria-label": t("attachment.clearLabel", { count: items.length }),
-            disabled: Boolean(session?.syncing) || Boolean(session?.dirty),
-            onClick: () => setConfirmClear(true)
-          }, t("attachment.clear"))
-        )
-      ),
-      confirmClear ? import_react7.default.createElement(
-        "div",
-        { className: "pin-att-confirm", role: "alertdialog", "aria-label": t("attachment.clear") },
-        import_react7.default.createElement("span", null, t("mode.discardConfirm", { n: items.length })),
-        import_react7.default.createElement("button", { type: "button", className: "pin-btn pin-btn-danger", disabled: Boolean(session?.syncing), onClick: () => {
-          setConfirmClear(false);
-          void controller.clearPending(sessionId);
-        } }, t("mode.discardConfirmYes")),
-        import_react7.default.createElement("button", { type: "button", className: "pin-btn", onClick: () => setConfirmClear(false) }, t("mode.confirmCancel"))
-      ) : null,
+        { className: "pin-att-pills", role: "group", "aria-label": t("attachment.title", { count: items.length }) },
+        visible2.map((item) => {
+          const comment = commentText(item, t);
+          return import_react7.default.createElement(
+            "button",
+            {
+              key: item.id,
+              type: "button",
+              className: "pin-att-pill",
+              title: comment + " \xB7 " + itemTargetSummary(item, t),
+              "aria-label": t("chat.itemLabel", { n: item.seq }) + " \xB7 " + comment,
+              "aria-expanded": panelOpen ? "true" : "false",
+              onClick: () => setPanelOpen((v) => !v)
+            },
+            import_react7.default.createElement(CommentIcon, { size: 15, className: "pin-att-pill-icon" }),
+            import_react7.default.createElement("span", { className: "pin-att-pill-text" }, comment)
+          );
+        }),
+        import_react7.default.createElement("button", {
+          type: "button",
+          className: "pin-att-more" + (panelOpen ? " is-open" : ""),
+          "aria-expanded": panelOpen ? "true" : "false",
+          "aria-label": panelOpen ? t("attachment.collapse") : t("attachment.more", { count: items.length }),
+          title: panelOpen ? t("attachment.collapse") : t("attachment.more", { count: items.length }),
+          onClick: () => setPanelOpen((v) => !v)
+        }, import_react7.default.createElement(MoreIcon, { size: 17 }))
+      )
+    ),
+    anchor.target
+  );
+  if (!panelOpen) return import_react7.default.createElement(
+    import_react7.default.Fragment,
+    null,
+    import_react7.default.createElement("span", { ref: anchorRef, className: "pin-composer-anchor", "aria-hidden": "true", "data-pinpoint-ui": "", "data-pinpoint-anchor": "" }),
+    strip
+  );
+  const viewportWidth = typeof window !== "undefined" ? window.innerWidth : 1024;
+  const viewportHeight = typeof window !== "undefined" ? window.innerHeight : 768;
+  const panelWidth = Math.min(380, Math.max(280, Math.min(anchor.width, viewportWidth - 16)));
+  const panelLeft = Math.min(anchor.left, Math.max(8, viewportWidth - panelWidth - 8));
+  const panelMaxHeight = Math.max(160, Math.min(500, Math.floor(viewportHeight * 0.58), Math.floor(viewportHeight - anchor.bottom - 8)));
+  const panel = (0, import_react_dom2.createPortal)(
+    import_react7.default.createElement(
+      "div",
+      {
+        className: "pin-att-panel",
+        "data-pinpoint-ui": "",
+        "data-pinpoint-attachment-card": "",
+        role: "region",
+        "aria-label": t("attachment.title", { count: items.length }),
+        style: { left: panelLeft + "px", bottom: anchor.bottom + "px", width: panelWidth + "px", maxHeight: panelMaxHeight + "px" },
+        onPointerDown: (e) => e.stopPropagation()
+      },
+      import_react7.default.createElement("span", { className: "pin-sr-only" }, t("attachment.title", { count: items.length }) + " \xB7 " + t("attachment.subtitle")),
       errorText ? import_react7.default.createElement(
         "div",
         { className: "pin-att-error", role: "alert" },
         import_react7.default.createElement("span", null, errorText),
         error?.kind === "load" ? import_react7.default.createElement("button", { type: "button", className: "pin-btn", onClick: () => void controller.ensureSessionLoaded(sessionId) }, t("attachment.retry")) : null
       ) : null,
-      !collapsed ? import_react7.default.createElement(
+      import_react7.default.createElement(
         "div",
         { className: "pin-att-body" },
         groupItems(items, sessionId, t).map((group) => import_react7.default.createElement(
@@ -7357,47 +7879,43 @@ function AttachmentCard({ controller, sessionId, state }) {
             group.items.map((item) => {
               const anchorState = anchorChip(item, state, t);
               const dot = item.screenshotError && item.surfaceKind.startsWith("browser-") ? t("attachment.screenshotFailed") : !item.screenshot && item.surfaceKind !== "reply-text" ? t("attachment.noScreenshot") : null;
+              const comment = commentText(item, t);
               return import_react7.default.createElement(
                 "li",
                 { key: item.id, className: "pin-att-row" },
-                import_react7.default.createElement("span", { className: "pin-seq", "aria-hidden": "true" }, String(item.seq)),
+                import_react7.default.createElement(Thumb, { item }),
                 import_react7.default.createElement(
-                  "div",
-                  { className: "pin-att-row-main" },
+                  "button",
+                  {
+                    type: "button",
+                    className: "pin-att-row-main",
+                    title: t("attachment.locate"),
+                    "aria-label": t("attachment.locateLabel", { n: item.seq }) + " \xB7 " + comment,
+                    disabled: busyId !== null,
+                    onClick: () => void run("locate:" + item.id, () => controller.locateItem(item))
+                  },
                   import_react7.default.createElement(
-                    "div",
+                    "span",
                     { className: "pin-att-row-top" },
-                    import_react7.default.createElement("span", { className: "pin-kind" }, itemKindLabel(item, t)),
-                    item.siteExtension ? import_react7.default.createElement("span", { className: "pin-chip" }, t("attachment.siteTag")) : null,
+                    import_react7.default.createElement("span", { className: "pin-kind-chip", title: t(itemKindKey(item)) }, itemTypeChip(item)),
                     anchorState ? import_react7.default.createElement("span", { className: "pin-chip is-warn" }, anchorState) : null,
-                    dot ? import_react7.default.createElement("span", { className: "pin-chip is-muted" }, dot) : null
+                    dot ? import_react7.default.createElement("span", { className: "pin-chip is-muted" }, dot) : null,
+                    item.siteExtension ? import_react7.default.createElement("span", { className: "pin-chip is-muted" }, t("attachment.siteTag")) : null
                   ),
-                  import_react7.default.createElement(
-                    "div",
-                    { className: "pin-att-comment", title: item.comment || t("editor.tweaksOnly", { n: item.tweaks?.length ?? 0 }) },
-                    item.comment || t("editor.tweaksOnly", { n: item.tweaks?.length ?? 0 })
-                  ),
-                  import_react7.default.createElement("div", { className: "pin-att-target", title: itemTargetSummary(item, t) }, itemTargetSummary(item, t))
+                  import_react7.default.createElement("span", { className: "pin-att-comment" }, comment),
+                  import_react7.default.createElement("span", { className: "pin-att-target", title: itemTargetSummary(item, t) }, itemTargetSummary(item, t))
                 ),
                 import_react7.default.createElement(
                   "div",
                   { className: "pin-att-row-actions" },
                   import_react7.default.createElement("button", {
                     type: "button",
-                    className: "pin-btn pin-btn-quiet",
-                    disabled: busyId !== null,
-                    "aria-label": t("attachment.locateLabel", { n: item.seq }),
-                    title: t("attachment.locate"),
-                    onClick: () => void run("locate:" + item.id, () => controller.locateItem(item))
-                  }, t("attachment.locate")),
-                  import_react7.default.createElement("button", {
-                    type: "button",
-                    className: "pin-btn pin-btn-quiet",
+                    className: "pin-icon-btn",
                     disabled: busyId !== null,
                     "aria-label": t("attachment.editLabel", { n: item.seq }),
                     title: t("attachment.edit"),
                     onClick: () => void run("edit:" + item.id, () => controller.editItem(item.id))
-                  }, t("attachment.edit")),
+                  }, import_react7.default.createElement(EditIcon, { size: 15 })),
                   import_react7.default.createElement("button", {
                     type: "button",
                     className: "pin-icon-btn pin-danger-icon",
@@ -7405,22 +7923,57 @@ function AttachmentCard({ controller, sessionId, state }) {
                     "aria-label": t("attachment.deleteLabel", { n: item.seq }),
                     title: t("attachment.delete"),
                     onClick: () => void run("delete:" + item.id, () => controller.deleteItem(item.id))
-                  }, import_react7.default.createElement(TrashIcon, { size: 11 }))
+                  }, import_react7.default.createElement(TrashIcon, { size: 15 }))
                 )
               );
             })
           )
         ))
-      ) : null
+      ),
+      confirmClear ? import_react7.default.createElement(
+        "div",
+        { className: "pin-att-confirm", role: "alertdialog", "aria-label": t("attachment.clear") },
+        import_react7.default.createElement("span", null, t("mode.discardConfirm", { n: items.length })),
+        import_react7.default.createElement(
+          "div",
+          { className: "pin-att-confirm-actions" },
+          import_react7.default.createElement("button", { type: "button", className: "pin-btn", onClick: () => setConfirmClear(false) }, t("mode.confirmCancel")),
+          import_react7.default.createElement("button", { type: "button", className: "pin-btn pin-btn-danger", disabled: Boolean(session?.syncing), onClick: () => {
+            setConfirmClear(false);
+            void controller.clearPending(sessionId);
+          } }, t("mode.discardConfirmYes"))
+        )
+      ) : null,
+      import_react7.default.createElement(
+        "div",
+        { className: "pin-att-foot" },
+        import_react7.default.createElement("span", { className: "pin-att-sub" }, session?.syncing ? t("attachment.syncing") : t("attachment.subtitle")),
+        import_react7.default.createElement("button", {
+          type: "button",
+          className: "pin-att-remove",
+          "aria-label": t("attachment.clearLabel", { count: items.length }),
+          disabled: Boolean(session?.syncing) || Boolean(session?.dirty),
+          onClick: () => setConfirmClear(true)
+        }, t("attachment.removeAll"))
+      )
     ),
     document.body
-  ) : null;
+  );
   return import_react7.default.createElement(
     import_react7.default.Fragment,
     null,
     import_react7.default.createElement("span", { ref: anchorRef, className: "pin-composer-anchor", "aria-hidden": "true", "data-pinpoint-ui": "", "data-pinpoint-anchor": "" }),
-    card
+    strip,
+    panel
   );
+}
+function itemKindKey(item) {
+  if (item.kind === "element") return "chat.kindElement";
+  if (item.kind === "region") return "chat.kindRegion";
+  if (item.kind === "text") return "chat.kindText";
+  if (item.kind === "cell-range") return "chat.kindCellRange";
+  if (item.kind === "reply-text") return "chat.kindReplyText";
+  return "chat.kindElement";
 }
 function createAttachmentSlot(controller) {
   return function ComposerAttachmentSlot(props) {
@@ -7515,7 +8068,7 @@ function ChatCard({ controller, node, sessionId, t }) {
       import_react8.default.createElement(
         "div",
         { className: "pin-chat-head" },
-        import_react8.default.createElement("span", { className: "pin-chat-icon", "aria-hidden": "true" }, import_react8.default.createElement(PinIcon, { size: 13 })),
+        import_react8.default.createElement("span", { className: "pin-chat-icon", "aria-hidden": "true" }, import_react8.default.createElement(CommentIcon, { size: 15 })),
         import_react8.default.createElement("span", { className: "pin-chat-title" }, t("chat.fallbackTitle"))
       ),
       import_react8.default.createElement("pre", { className: "pin-chat-fallback" }, data.fallbackText)
@@ -7543,7 +8096,7 @@ function ChatCard({ controller, node, sessionId, t }) {
           "aria-controls": bodyId,
           onClick: () => setExpanded((v) => !v)
         },
-        import_react8.default.createElement("span", { className: "pin-chat-icon", "aria-hidden": "true" }, import_react8.default.createElement(PinIcon, { size: 13 })),
+        import_react8.default.createElement("span", { className: "pin-chat-icon", "aria-hidden": "true" }, import_react8.default.createElement(CommentIcon, { size: 15 })),
         import_react8.default.createElement("span", { className: "pin-chat-title" }, t("chat.title", { count: items.length })),
         import_react8.default.createElement("span", { className: "pin-att-sub" }, t("chat.subtitle")),
         imageSummary ? import_react8.default.createElement("span", { className: "pin-hint" }, imageSummary) : null
@@ -7564,8 +8117,9 @@ function ChatCard({ controller, node, sessionId, t }) {
       items.map((item, index) => {
         const seq = item.seq || index + 1;
         const summary = itemTargetSummary(item, t);
-        const kind = itemKindLabel(item, t);
+        const chip = itemTypeChip(item);
         const comment = item.comment || (item.tweaks && item.tweaks.length ? t("editor.tweaksOnly", { n: item.tweaks.length }) : "");
+        const thumb = shotUrl(item.screenshot?.id);
         return import_react8.default.createElement(
           "li",
           { key: item.id || String(index), className: "pin-chat-row-item" },
@@ -7580,15 +8134,16 @@ function ChatCard({ controller, node, sessionId, t }) {
                 void controller.locateItem(item);
               }
             },
-            import_react8.default.createElement("span", { className: "pin-seq", "aria-hidden": "true" }, String(seq)),
+            thumb ? import_react8.default.createElement("span", { className: "pin-att-thumb", "aria-hidden": "true" }, import_react8.default.createElement("img", { src: thumb, alt: "", loading: "lazy", draggable: false })) : import_react8.default.createElement("span", { className: "pin-att-thumb is-placeholder", "aria-hidden": "true" }, import_react8.default.createElement(CommentIcon, { size: 18 })),
             import_react8.default.createElement(
               "span",
               { className: "pin-chat-row-main" },
               import_react8.default.createElement(
                 "span",
                 { className: "pin-chat-row-meta" },
-                import_react8.default.createElement("span", { className: "pin-kind" }, kind),
-                item.siteExtension ? import_react8.default.createElement("span", { className: "pin-chip" }, t("chat.siteTag")) : null,
+                import_react8.default.createElement("span", { className: "pin-chat-seq", "aria-hidden": "true" }, "#" + seq),
+                import_react8.default.createElement("span", { className: "pin-kind-chip" }, chip),
+                item.siteExtension ? import_react8.default.createElement("span", { className: "pin-chip is-muted" }, t("chat.siteTag")) : null,
                 item.tweaks && item.tweaks.length ? import_react8.default.createElement("span", { className: "pin-chip is-muted" }, t("chat.adjustCount", { n: item.tweaks.length })) : null,
                 item.selectedText && item.kind !== "text" ? import_react8.default.createElement("span", { className: "pin-chip is-muted" }, t("chat.selectedText")) : null
               ),
@@ -7788,8 +8343,25 @@ function createSettingsSection(controller) {
   };
 }
 
-// src/client/components/ReplySelectionAction.tsx
+// src/client/components/OfficeFallback.tsx
 var import_react10 = __toESM(require("react"), 1);
+function createOfficeFallback() {
+  return function PinpointOfficeFallback(props) {
+    const reported = import_react10.default.useRef(false);
+    import_react10.default.useEffect(() => {
+      if (reported.current) return;
+      reported.current = true;
+      try {
+        if (typeof props.onNativeUnavailable === "function") props.onNativeUnavailable();
+      } catch {
+      }
+    }, [props.onNativeUnavailable]);
+    return null;
+  };
+}
+
+// src/client/components/ReplySelectionAction.tsx
+var import_react11 = __toESM(require("react"), 1);
 var REPLY_INTERACTION_ID = "pinpoint-reply";
 function ReplySelectionAction({ controller, props }) {
   const t = typeof props.t === "function" ? props.t : controller.t;
@@ -7808,10 +8380,10 @@ function ReplySelectionAction({ controller, props }) {
     dismiss?.();
     return opened;
   };
-  return import_react10.default.createElement(
+  return import_react11.default.createElement(
     "div",
     { className: "pin-reply-action-bar", "data-pinpoint-ui": "", "data-pinpoint-reply-action": "" },
-    import_react10.default.createElement("button", {
+    import_react11.default.createElement("button", {
       type: "button",
       className: "pin-reply-action-btn",
       "aria-label": t("reply.actionLabel"),
@@ -7823,7 +8395,7 @@ function ReplySelectionAction({ controller, props }) {
 }
 function createReplySelectionAction(controller) {
   return function ReplySelectionSlot(props) {
-    return import_react10.default.createElement(ReplySelectionAction, { controller, props });
+    return import_react11.default.createElement(ReplySelectionAction, { controller, props });
   };
 }
 
@@ -7890,6 +8462,10 @@ function apply(ctx) {
   ctx.slots.inject("settings.section.icon", () => ctx.slots.register(
     { name: "settings.section.icon", id: "dsh-pinpoint" },
     PinpointSettingsIcon
+  ));
+  ctx.slots.inject("sidebar.right.tab.document.office.native", () => ctx.slots.register(
+    { name: "sidebar.right.tab.document.office.native", id: "dsh-pinpoint.office-fallback", priority: -1, locale: NS },
+    createOfficeFallback()
   ));
   const registerConversation = (scope) => {
     const ui = readService(scope, "uiConversation");

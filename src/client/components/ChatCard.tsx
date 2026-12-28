@@ -3,8 +3,9 @@ import type { PinpointController } from "../controller";
 import type { Translate } from "../types";
 import type { AnnotationItem, ChatCardItemSummary } from "../../shared/protocol";
 import { CHAT_NODE_KIND, SOURCE_KIND } from "../../shared/protocol";
-import { itemKindLabel, itemTargetSummary } from "../surface";
-import { ChevronIcon, PinIcon } from "./icons";
+import { itemTargetSummary, itemTypeChip } from "../surface";
+import { shotUrl } from "../shot-url";
+import { ChevronIcon, CommentIcon } from "./icons";
 
 export interface ChatCardNodeData {
   items: ChatCardItemSummary[];
@@ -93,7 +94,7 @@ function ChatCard({ controller, node, sessionId, t }: { controller: PinpointCont
       "data-pinpoint-source": "",
     },
       React.createElement("div", { className: "pin-chat-head" },
-        React.createElement("span", { className: "pin-chat-icon", "aria-hidden": "true" }, React.createElement(PinIcon, { size: 13 })),
+        React.createElement("span", { className: "pin-chat-icon", "aria-hidden": "true" }, React.createElement(CommentIcon, { size: 15 })),
         React.createElement("span", { className: "pin-chat-title" }, t("chat.fallbackTitle")),
       ),
       React.createElement("pre", { className: "pin-chat-fallback" }, data.fallbackText),
@@ -115,7 +116,7 @@ function ChatCard({ controller, node, sessionId, t }: { controller: PinpointCont
         "aria-expanded": expanded ? "true" : "false", "aria-controls": bodyId,
         onClick: () => setExpanded((v) => !v),
       },
-        React.createElement("span", { className: "pin-chat-icon", "aria-hidden": "true" }, React.createElement(PinIcon, { size: 13 })),
+        React.createElement("span", { className: "pin-chat-icon", "aria-hidden": "true" }, React.createElement(CommentIcon, { size: 15 })),
         React.createElement("span", { className: "pin-chat-title" }, t("chat.title", { count: items.length })),
         React.createElement("span", { className: "pin-att-sub" }, t("chat.subtitle")),
         imageSummary ? React.createElement("span", { className: "pin-hint" }, imageSummary) : null,
@@ -131,8 +132,9 @@ function ChatCard({ controller, node, sessionId, t }: { controller: PinpointCont
       items.map((item, index) => {
         const seq = item.seq || index + 1;
         const summary = itemTargetSummary(item as AnnotationItem, t);
-        const kind = itemKindLabel(item as AnnotationItem, t);
+        const chip = itemTypeChip(item);
         const comment = item.comment || (item.tweaks && item.tweaks.length ? t("editor.tweaksOnly", { n: item.tweaks.length }) : "");
+        const thumb = shotUrl(item.screenshot?.id);
         return React.createElement("li", { key: item.id || String(index), className: "pin-chat-row-item" },
           React.createElement("button", {
             type: "button",
@@ -141,11 +143,14 @@ function ChatCard({ controller, node, sessionId, t }: { controller: PinpointCont
             title: t("chat.locate"),
             onClick: () => { void controller.locateItem(item); },
           },
-            React.createElement("span", { className: "pin-seq", "aria-hidden": "true" }, String(seq)),
+            thumb
+              ? React.createElement("span", { className: "pin-att-thumb", "aria-hidden": "true" }, React.createElement("img", { src: thumb, alt: "", loading: "lazy", draggable: false }))
+              : React.createElement("span", { className: "pin-att-thumb is-placeholder", "aria-hidden": "true" }, React.createElement(CommentIcon, { size: 18 })),
             React.createElement("span", { className: "pin-chat-row-main" },
               React.createElement("span", { className: "pin-chat-row-meta" },
-                React.createElement("span", { className: "pin-kind" }, kind),
-                item.siteExtension ? React.createElement("span", { className: "pin-chip" }, t("chat.siteTag")) : null,
+                React.createElement("span", { className: "pin-chat-seq", "aria-hidden": "true" }, "#" + seq),
+                React.createElement("span", { className: "pin-kind-chip" }, chip),
+                item.siteExtension ? React.createElement("span", { className: "pin-chip is-muted" }, t("chat.siteTag")) : null,
                 item.tweaks && item.tweaks.length ? React.createElement("span", { className: "pin-chip is-muted" }, t("chat.adjustCount", { n: item.tweaks.length })) : null,
                 item.selectedText && item.kind !== "text" ? React.createElement("span", { className: "pin-chip is-muted" }, t("chat.selectedText")) : null,
               ),
