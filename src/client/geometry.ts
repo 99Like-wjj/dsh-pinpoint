@@ -142,6 +142,53 @@ export function placeAnchoredCard(
 }
 
 /** Map an image-natural-pixel rect back to display CSS px inside imageBox (for markers/highlights). */
+/** Rendered image content box inside the <img> element, honoring object-fit/object-position. */
+export function imageContentRect(
+  imageBox: Rect,
+  naturalWidth: number,
+  naturalHeight: number,
+  fit = "fill",
+  positionX = 0.5,
+  positionY = 0.5,
+): Rect {
+  if (!(naturalWidth > 0) || !(naturalHeight > 0) || imageBox.width <= 0 || imageBox.height <= 0) return { ...imageBox };
+  const mode = fit === "contain" || fit === "cover" || fit === "none" || fit === "scale-down" ? fit : "fill";
+  if (mode === "fill") return { ...imageBox };
+  let sx = imageBox.width / naturalWidth;
+  let sy = imageBox.height / naturalHeight;
+  if (mode === "contain") { const s = Math.min(sx, sy); sx = s; sy = s; }
+  else if (mode === "scale-down") { const s = Math.min(1, Math.min(sx, sy)); sx = s; sy = s; }
+  else if (mode === "cover") { const s = Math.max(sx, sy); sx = s; sy = s; }
+  else if (mode === "none") { sx = 1; sy = 1; }
+  const width = naturalWidth * sx;
+  const height = naturalHeight * sy;
+  return {
+    x: imageBox.x + (imageBox.width - width) * positionX,
+    y: imageBox.y + (imageBox.height - height) * positionY,
+    width,
+    height,
+  };
+}
+
+/** Parse computed object-position into 0..1 fractions along each axis. */
+export function parseObjectPosition(raw: string, box: { width: number; height: number }): { x: number; y: number } {
+  const tokens = String(raw || "50% 50%").trim().split(/\s+/);
+  const factor = (token: string, size: number): number => {
+    const t = token.toLowerCase();
+    if (t === "left" || t === "top") return 0;
+    if (t === "right" || t === "bottom") return 1;
+    if (t === "center") return 0.5;
+    const pct = /^(-?\d+(?:\.\d+)?)%$/.exec(t);
+    if (pct) return Math.max(0, Math.min(1, Number(pct[1]) / 100));
+    const px = /^(-?\d+(?:\.\d+)?)px$/.exec(t);
+    if (px && size > 0) return Math.max(0, Math.min(1, Number(px[1]) / size));
+    return 0.5;
+  };
+  const x = factor(tokens[0] || "50%", box.width);
+  const y = factor(tokens[1] || tokens[0] || "50%", box.height);
+  return { x, y };
+}
+
 export function imageDisplayRect(imageRect: Rect, imageBox: Rect, naturalWidth: number, naturalHeight: number): Rect | null {
   if (!(naturalWidth > 0) || !(naturalHeight > 0) || imageBox.width <= 0 || imageBox.height <= 0) return null;
   const sx = imageBox.width / naturalWidth;

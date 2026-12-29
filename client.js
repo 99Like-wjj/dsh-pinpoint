@@ -1,10 +1,10 @@
-/* dsh-pinpoint client bundle v0.1.2. React is provided by the DSH host module table. */
+/* dsh-pinpoint client bundle v0.1.3. React is provided by the DSH host module table. */
 window.__ModuleLoader__.load({
   id: "dsh-pinpoint",
   factory(require) {
     const module = { exports: {} };
     const exports = module.exports;
-/* dsh-pinpoint client bundle v0.1.2 */
+/* dsh-pinpoint client bundle v0.1.3 */
 "use strict";
 var __create = Object.create;
 var __defProp = Object.defineProperty;
@@ -46,7 +46,7 @@ __export(index_exports, {
 module.exports = __toCommonJS(index_exports);
 
 // src/client/styles.css
-var styles_default = '.pin-portal-root,.pin-attachment,.pin-att-panel,.pin-chat-card,.pin-settings,.pin-toolbar-btn,.pin-floating-annotate,.pin-reply-action-bar,.pin-reply-chip,.pin-artifact-annotate,.pin-unsupported-inline{--pin-bg: var(--dsw-alias-bg-layer-2, #2a2a2d);--pin-bg-soft: color-mix(in srgb, var(--pin-surface) 88%, var(--pin-text) 4%);--pin-surface: var(--dsw-alias-bg-layer-1, #1f1f21);--pin-field: var(--dsw-alias-bg-base, #151517);--pin-bg-overlay: var(--pin-surface);--pin-text: var(--dsw-alias-label-primary, #f5f5f7);--pin-text-2: var(--dsw-alias-label-secondary, #b4b4ba);--pin-text-3: var(--dsw-alias-label-caption, #888890);--pin-border: var(--dsw-alias-border-l2, rgba(255, 255, 255, .14));--pin-border-soft: var(--dsw-alias-border-l1, rgba(255, 255, 255, .075));--pin-accent: var(--dsw-alias-state-business-primary, #3b82f6);--pin-accent-strong: var(--dsw-alias-button-primary-fill, #2563eb);--pin-accent-fg: var(--dsw-alias-label-primary-foreground, #ffffff);--pin-marker: #2f80ed;--pin-success: #1f9d5a;--pin-success-fg: #ffffff;--pin-danger: var(--dsw-alias-state-error-primary, #e5484d);--pin-hover: var(--dsw-alias-interactive-bg-hover, rgba(127, 127, 127, .14));--pin-shadow: 0 18px 52px rgba(0, 0, 0, .42), 0 3px 10px rgba(0, 0, 0, .24), inset 0 0 0 .5px rgba(255, 255, 255, .06);--pin-radius: 16px;--pin-radius-sm: 9px;--pin-font: var(--dsw-font-family, system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif);--pin-mono: ui-monospace, "SF Mono", "JetBrains Mono", Consolas, monospace;color:var(--pin-text);font-family:var(--pin-font);font-size:13px;line-height:1.45;box-sizing:border-box}.pin-portal-root *,.pin-attachment *,.pin-att-panel *,.pin-chat-card *,.pin-settings *,.pin-toolbar-btn *,.pin-floating-annotate *,.pin-reply-action-bar *,.pin-reply-chip *,.pin-artifact-annotate *,.pin-unsupported-inline *{box-sizing:border-box}.pin-sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}.pin-portal-root{position:fixed;inset:0;z-index:1100;pointer-events:none}.pin-stage{position:fixed;z-index:1;pointer-events:none;overflow:visible}.pin-stage.is-capture{pointer-events:auto}.pin-hover-box{position:absolute;border:1.5px solid var(--pin-accent);border-radius:6px;background:color-mix(in srgb,var(--pin-accent) 7%,transparent);box-shadow:0 0 0 1px #ffffff2e inset;pointer-events:none;transition:left 60ms linear,top 60ms linear,width 60ms linear,height 60ms linear}.pin-hover-box.is-cross-origin{border-color:var(--pin-danger);background:transparent}.pin-selected-box{position:absolute;border:2px solid var(--pin-marker);border-radius:8px;background:#2f80ed17;box-shadow:0 0 0 1px #ffffff29,0 0 0 4px #2f80ed24;pointer-events:none;z-index:2}.pin-hover-tag{position:absolute;max-width:220px;padding:2px 7px;border-radius:6px;background:var(--pin-surface);border:1px solid var(--pin-border-soft);color:var(--pin-text);font-size:11px;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;z-index:3;box-shadow:0 3px 12px #00000047}.pin-drag-box{position:absolute;border:1.5px solid var(--pin-marker);border-radius:4px;background:#2f80ed1f;pointer-events:none}.pin-drag-box.is-text{border-style:solid;background:#2f80ed29;border-color:var(--pin-marker)}.pin-drag-size{position:absolute;left:0;top:-22px;padding:1px 7px;border-radius:6px;background:var(--pin-marker);color:#fff;font:600 11px/18px var(--pin-font);white-space:nowrap}.pin-pen-layer{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}.pin-region-mark{position:absolute;border:1.5px solid var(--pin-marker);background:#2f80ed14;border-radius:6px;pointer-events:none;transition:box-shadow .16s ease,border-color .16s ease}.pin-region-mark.is-highlight{border-color:var(--pin-marker);box-shadow:0 0 0 3px #2f80ed3d}.pin-strike-mark{position:absolute;height:2px;border-radius:2px;background:#e5484d;opacity:.92;pointer-events:none;z-index:3}.pin-strike-mark.is-highlight{background:var(--pin-marker);height:3px}.pin-marker{position:absolute;pointer-events:auto;width:22px;height:22px;padding:0;border-radius:50%;border:1.5px solid rgba(255,255,255,.95);background:var(--pin-marker);color:#fff;font:650 12px/1 var(--pin-font);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;z-index:4;box-shadow:0 2px 8px #00000059,0 0 0 2px #2f80ed3d;transition:transform .12s ease,box-shadow .12s ease}.pin-marker:hover{transform:scale(1.1)}.pin-marker:focus-visible{outline:2px solid var(--pin-accent);outline-offset:2px}.pin-marker.is-region{border-radius:50%}.pin-marker.is-highlight{background:#3b82f6;box-shadow:0 0 0 4px #3b82f657,0 2px 8px #00000059}.pin-btn{appearance:none;border:1px solid var(--pin-border-soft);background:color-mix(in srgb,var(--pin-text) 4%,transparent);color:var(--pin-text);border-radius:9px;padding:5px 11px;font:500 12.5px/1.4 var(--pin-font);cursor:pointer;white-space:nowrap;min-height:30px;display:inline-flex;align-items:center;gap:5px}.pin-btn:hover:not(:disabled){background:var(--pin-hover)}.pin-btn:disabled{opacity:.38;cursor:default}.pin-btn:focus-visible,.pin-icon-btn:focus-visible,.pin-seg-btn:focus-visible,.pin-input:focus-visible,.pin-editor-textarea:focus-visible{outline:2px solid var(--pin-accent);outline-offset:1px}.pin-btn-primary{background:var(--pin-success);border-color:transparent;color:var(--pin-success-fg);font-weight:600}.pin-btn-primary:hover:not(:disabled){filter:brightness(1.07);background:var(--pin-success)}.pin-btn-quiet{border-color:transparent;background:transparent;color:var(--pin-text-2)}.pin-btn-quiet:hover:not(:disabled){background:var(--pin-hover);color:var(--pin-text)}.pin-btn-danger{color:var(--pin-danger)}.pin-btn-danger:hover:not(:disabled){background:color-mix(in srgb,var(--pin-danger) 12%,transparent)}.pin-icon-btn{appearance:none;border:0;background:transparent;color:var(--pin-text-2);width:28px;height:28px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;flex:none}.pin-icon-btn:hover:not(:disabled){background:var(--pin-hover);color:var(--pin-text)}.pin-icon-btn:disabled{opacity:.35;cursor:default}.pin-danger-icon:hover:not(:disabled){color:var(--pin-danger)}.pin-chip{display:inline-flex;align-items:center;padding:0 6px;border-radius:5px;background:transparent;border:1px solid var(--pin-border-soft);color:var(--pin-text-3);font-size:10.5px;line-height:17px;white-space:nowrap}.pin-chip.is-warn{color:#dda24a;background:#dda24a14;border-color:#dda24a3d}.pin-chip.is-muted{color:var(--pin-text-3)}.pin-seq{flex:none;color:var(--pin-text-3);font-size:11px;font-variant-numeric:tabular-nums}.pin-kind-chip{display:inline-flex;align-items:center;flex:none;padding:0 7px;height:20px;border-radius:6px;border:1px solid var(--pin-border-soft);background:color-mix(in srgb,var(--pin-text) 5%,transparent);color:var(--pin-text-2);font:500 11px/1 var(--pin-mono);white-space:nowrap;max-width:150px;overflow:hidden;text-overflow:ellipsis}.pin-hint{font-size:11px;color:var(--pin-text-3)}.pin-badge-dot{width:5px;height:5px;border-radius:50%;background:var(--pin-marker);display:inline-block;margin-left:2px}.pin-input{width:100%;min-width:0;border:1px solid var(--pin-border-soft);background:var(--pin-field);color:var(--pin-text);border-radius:8px;padding:5px 8px;font:400 12.5px/1.4 var(--pin-font)}.pin-seg{display:inline-flex;align-items:center;gap:1px;padding:2px;border-radius:10px;background:color-mix(in srgb,var(--pin-text) 5%,transparent);border:1px solid var(--pin-border-soft)}.pin-seg-btn{appearance:none;border:0;background:transparent;color:var(--pin-text-2);padding:3px 8px;border-radius:7px;font:500 11.5px/1.4 var(--pin-font);cursor:pointer;white-space:nowrap}.pin-seg-btn:hover{color:var(--pin-text)}.pin-seg-btn[aria-pressed=true]{background:var(--pin-surface);color:var(--pin-text);box-shadow:0 1px 2px #0000002e}.pin-modebar{position:fixed;left:50%;bottom:16px;transform:translate(-50%);z-index:5;display:flex;align-items:center;gap:3px;max-width:calc(100vw - 20px);padding:6px 7px;border-radius:16px;border:1px solid var(--pin-border-soft);background:var(--pin-surface);box-shadow:var(--pin-shadow);pointer-events:auto}.pin-modebar-grip{width:25px;height:30px;cursor:grab;touch-action:none;color:var(--pin-text-3)}.pin-modebar-grip:active{cursor:grabbing}.pin-modebar-status{font-weight:600;font-size:12.5px;white-space:nowrap;padding:0 5px 0 2px;letter-spacing:-.005em}.pin-modebar-status.is-paused{color:#dda24a}.pin-modebar-divider{width:1px;height:18px;background:var(--pin-border-soft);margin:0 3px;flex:none}.pin-modebar-modes{display:flex;align-items:center;gap:1px}.pin-modebar-btn{appearance:none;border:0;background:transparent;color:var(--pin-text-2);width:30px;height:30px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;flex:none;position:relative;font-family:var(--pin-font)}.pin-modebar-btn:hover:not(:disabled){background:var(--pin-hover);color:var(--pin-text)}.pin-modebar-btn[aria-pressed=true]{background:var(--pin-marker);color:#fff;border-radius:50%;box-shadow:0 2px 8px #00000047}.pin-modebar-btn[aria-pressed=true]:hover:not(:disabled){background:#3b82f6;color:#fff}.pin-modebar-btn.is-open{background:color-mix(in srgb,var(--pin-text) 10%,transparent);color:var(--pin-text)}.pin-modebar-btn:disabled{opacity:.35;cursor:default}.pin-modebar-btn:focus-visible{outline:2px solid var(--pin-accent);outline-offset:1px}.pin-modebar-caption{display:inline-flex;align-items:center;gap:5px;padding:0 7px;height:28px;font-size:11.5px;color:var(--pin-text-2);white-space:nowrap}.pin-modebar-spacer{flex:1 1 auto;min-width:4px}.pin-modebar-site-button .pin-online-dot{position:absolute;right:5px;top:5px;width:6px;height:6px;border-radius:50%;background:var(--pin-success);box-shadow:0 0 0 2px var(--pin-surface)}.pin-modebar-trash:hover:not(:disabled){color:#ff7b7b}.pin-modebar-popover{position:absolute;right:0;bottom:calc(100% + 10px);min-width:240px;max-width:min(340px,calc(100vw - 24px));padding:12px;border-radius:16px;border:1px solid var(--pin-border-soft);background:var(--pin-surface);box-shadow:var(--pin-shadow);color:var(--pin-text);z-index:7}.pin-modebar-confirm{width:280px}.pin-modebar-popover-text{margin:0 0 10px;font-size:12.5px;line-height:1.45;color:var(--pin-text)}.pin-modebar-popover-actions{display:flex;justify-content:flex-end;gap:6px}.pin-site-popover{min-width:280px;max-width:340px;display:flex;flex-direction:column;gap:10px}.pin-site-popover-head{display:flex;align-items:center;justify-content:space-between;gap:10px}.pin-modebar-origin{font-size:12px;color:var(--pin-text-2);max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pin-modebar-muted{font-size:11px;color:var(--pin-text-3)}.pin-site-popover-label{font-size:12.5px;font-weight:600;color:var(--pin-text);line-height:1.4}.pin-site-popover-section{display:flex;flex-direction:column;gap:6px}.pin-site-options{display:flex;flex-wrap:wrap;gap:6px}.pin-option-chip{appearance:none;border:1px solid var(--pin-border-soft);background:color-mix(in srgb,var(--pin-text) 3%,transparent);color:var(--pin-text-2);border-radius:999px;padding:4px 10px;font:500 11.5px/1.3 var(--pin-font);cursor:pointer}.pin-option-chip:hover{background:var(--pin-hover);color:var(--pin-text)}.pin-option-chip[aria-pressed=true]{background:var(--pin-text);color:var(--pin-surface);border-color:transparent}.pin-site-action{align-self:flex-start}.pin-site-popover-foot{display:flex;justify-content:flex-end;border-top:1px solid var(--pin-border-soft);padding-top:8px;margin-top:1px}.pin-editor{position:fixed;z-index:6;width:356px;max-width:calc(100vw - 24px);max-height:min(78vh,700px);display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:18px;border:1px solid var(--pin-border-soft);background:var(--pin-surface);box-shadow:var(--pin-shadow);pointer-events:auto}.pin-editor-head{display:flex;align-items:center;justify-content:space-between;gap:8px}.pin-editor-heading{display:flex;align-items:center;gap:8px;min-width:0}.pin-editor-target-text{color:var(--pin-text-2);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.pin-editor-close{width:26px;height:26px;border-radius:8px;color:var(--pin-text-3)}.pin-editor-meta-line{font-size:11.5px;color:var(--pin-text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pin-editor-selected{display:flex;min-width:0}.pin-editor-quote{font-size:12px;line-height:1.5;color:var(--pin-text-2);background:color-mix(in srgb,var(--pin-text) 5%,transparent);border-left:2px solid var(--pin-marker);border-radius:4px;padding:4px 8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}.pin-editor-error{color:#ff8a8a;background:#e5484d1f;border:1px solid rgba(229,72,77,.25);border-radius:10px;padding:7px 9px;font-size:12px;line-height:1.4}.pin-editor-textarea{width:100%;min-height:86px;max-height:200px;resize:vertical;border:1px solid transparent;border-radius:12px;background:var(--pin-field);color:var(--pin-text);padding:10px 12px;font:400 13.5px/1.55 var(--pin-font);outline:none}.pin-editor-textarea::placeholder{color:var(--pin-text-3)}.pin-editor-textarea:focus{border-color:color-mix(in srgb,var(--pin-marker) 55%,transparent);box-shadow:0 0 0 3px #2f80ed29}.pin-editor-meta{display:flex;align-items:center;justify-content:flex-end;gap:8px}.pin-editor-foot{display:flex;align-items:center;gap:6px;flex-wrap:nowrap}.pin-editor-spacer{flex:1 1 auto}.pin-editor-adjust-btn{padding:5px 9px;gap:5px}.pin-editor-delete{margin-right:1px}.pin-adjust{border-top:1px solid var(--pin-border-soft);padding-top:10px;display:flex;flex-direction:column;gap:8px;min-height:0}.pin-adjust-head{display:flex;align-items:center;justify-content:space-between;gap:6px}.pin-adjust-count{font-size:12px;font-weight:600;color:var(--pin-text-2)}.pin-adjust-actions{display:flex;gap:2px;flex-wrap:wrap}.pin-adjust-actions .pin-btn{min-height:24px;padding:2px 7px;font-size:11.5px;border-color:transparent}.pin-adjust-body{overflow:auto;max-height:300px;padding-right:4px;display:flex;flex-direction:column;gap:10px;scrollbar-width:thin}.pin-adjust-group{border:0;border-top:1px solid var(--pin-border-soft);border-radius:0;padding:8px 0 0;margin:0}.pin-adjust-group:first-child{border-top:0;padding-top:0}.pin-adjust-group legend{padding:0;font-size:11px;color:var(--pin-text-3);margin-bottom:4px}.pin-adjust-row{display:grid;grid-template-columns:86px minmax(0,1fr) 26px;align-items:center;gap:7px;margin:4px 0}.pin-adjust-label{font-size:12px;color:var(--pin-text-2);display:flex;align-items:center;gap:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pin-adjust-row.is-changed .pin-adjust-label{color:var(--pin-text);font-weight:500}.pin-adjust-dot{width:5px;height:5px;border-radius:50%;background:var(--pin-marker);flex:none}.pin-adjust-input{min-height:30px;font-size:12px}.pin-adjust-lock{display:flex;align-items:center;gap:5px;font-size:11.5px;color:var(--pin-text-2);margin-top:6px}.pin-composer-anchor{display:none}.pin-attachment{position:static;order:-1;z-index:auto;box-sizing:border-box;width:100%;min-width:0;padding:3px 10px 0;pointer-events:auto;display:flex;justify-content:flex-start;align-self:stretch}.pin-att-pills{display:flex;align-items:center;flex-wrap:nowrap;gap:8px;width:100%;min-width:0;pointer-events:none}.pin-att-pill{pointer-events:auto;appearance:none;flex:0 1 auto;min-width:0;display:inline-flex;align-items:center;gap:8px;max-width:260px;height:36px;padding:0 13px 0 11px;border-radius:13px;border:1px solid var(--pin-border-soft);background:var(--pin-surface);color:var(--pin-text);font:500 13px/1.2 var(--pin-font);cursor:pointer;box-shadow:0 2px 8px #0000002e}.pin-att-pill:hover{background:color-mix(in srgb,var(--pin-surface) 88%,var(--pin-text) 12%);border-color:var(--pin-border)}.pin-att-pill:focus-visible{outline:2px solid var(--pin-accent);outline-offset:1px}.pin-att-pill-icon{color:var(--pin-text-2);flex:none}.pin-att-pill-text{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.pin-att-more{flex:none;pointer-events:auto;appearance:none;width:36px;height:36px;border-radius:50%;border:1px solid var(--pin-border-soft);background:var(--pin-surface);color:var(--pin-text-2);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 8px #0000002e}.pin-att-more:hover,.pin-att-more.is-open{color:var(--pin-text);background:color-mix(in srgb,var(--pin-surface) 88%,var(--pin-text) 12%)}.pin-att-more:focus-visible{outline:2px solid var(--pin-accent);outline-offset:1px}.pin-att-panel{position:fixed;z-index:901;max-height:min(58vh,500px);display:flex;flex-direction:column;padding:6px 8px 8px;border-radius:18px;border:1px solid var(--pin-border-soft);background:var(--pin-surface);box-shadow:var(--pin-shadow);pointer-events:auto;overflow:hidden}.pin-att-body{overflow:auto;display:flex;flex-direction:column;gap:0;padding:2px 2px 0;scrollbar-width:thin}.pin-att-group+.pin-att-group{margin-top:2px}.pin-att-group-head{font-size:10.5px;font-weight:500;color:var(--pin-text-3);padding:8px 6px 4px;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pin-att-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}.pin-att-row{display:flex;align-items:flex-start;gap:10px;padding:10px 6px;border-top:1px solid var(--pin-border-soft)}.pin-att-group-head+.pin-att-list>.pin-att-row:first-child{border-top:0;padding-top:5px}.pin-att-thumb{flex:none;width:46px;height:44px;border-radius:9px;overflow:hidden;background:#0f0f10;border:1px solid rgba(255,255,255,.12);display:inline-flex;align-items:center;justify-content:center;color:#8b8b92}.pin-att-thumb img{width:100%;height:100%;object-fit:cover;display:block}.pin-att-thumb.is-placeholder{background:color-mix(in srgb,var(--pin-text) 5%,transparent);border-color:var(--pin-border-soft);color:var(--pin-text-3)}.pin-att-row-main{appearance:none;border:0;background:transparent;padding:0;margin:0;flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:4px;color:inherit;font-family:var(--pin-font);text-align:left;cursor:pointer}.pin-att-row-main:focus-visible{outline:2px solid var(--pin-accent);outline-offset:3px;border-radius:6px}.pin-att-row-main:disabled{cursor:default}.pin-att-row-top{display:flex;align-items:center;gap:5px;flex-wrap:wrap}.pin-att-comment{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:13.5px;line-height:1.42;color:var(--pin-text);overflow-wrap:anywhere}.pin-att-target{font-size:11.5px;color:var(--pin-text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pin-att-row-actions{display:flex;align-items:center;gap:2px;flex:none;margin-top:-3px;margin-right:-4px}.pin-att-row-actions .pin-icon-btn{width:26px;height:26px;color:var(--pin-text-3)}.pin-att-error{display:flex;align-items:center;gap:8px;color:#ff8a8a;background:#e5484d1a;border-radius:10px;padding:7px 9px;margin:2px 4px 6px;font-size:12px}.pin-att-confirm{display:flex;flex-direction:column;gap:8px;padding:10px 8px 4px;border-top:1px solid var(--pin-border-soft);color:var(--pin-text);font-size:12px;line-height:1.45}.pin-att-confirm-actions{display:flex;justify-content:flex-end;gap:6px}.pin-att-foot{display:flex;align-items:center;gap:8px;padding:9px 6px 2px;border-top:1px solid var(--pin-border-soft);margin-top:2px}.pin-att-foot .pin-att-sub{flex:1 1 auto;min-width:0}.pin-att-sub{font-size:11.5px;color:var(--pin-text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pin-att-remove{appearance:none;border:0;background:transparent;color:var(--pin-text);font:600 12.5px/1.4 var(--pin-font);padding:2px 0;cursor:pointer;white-space:nowrap}.pin-att-remove:hover:not(:disabled){color:#ff8a8a}.pin-att-remove:disabled{opacity:.4;cursor:default}.pin-chat-card{width:fit-content;min-width:280px;max-width:min(100%,430px);margin:6px 0;padding:7px 8px 8px;border-radius:16px;border:1px solid var(--pin-border-soft);background:var(--pin-surface);box-shadow:0 2px 10px #0000001f}.pin-chat-head{display:flex;align-items:center;gap:6px}.pin-chat-head-main{appearance:none;border:0;background:transparent;padding:4px;border-radius:8px;display:flex;align-items:center;gap:8px;cursor:pointer;color:var(--pin-text);font-family:var(--pin-font);min-width:0;flex:1 1 auto;text-align:left}.pin-chat-head-main:hover{background:var(--pin-hover)}.pin-chat-icon{display:inline-flex;color:var(--pin-text-2)}.pin-chat-title{font-weight:600;font-size:12px;white-space:nowrap;color:var(--pin-text)}.pin-chat-list{list-style:none;margin:2px 0 0;padding:0;display:flex;flex-direction:column}.pin-chat-row-item{list-style:none}.pin-chat-row{appearance:none;width:100%;border:0;border-top:1px solid var(--pin-border-soft);background:transparent;color:var(--pin-text);padding:10px 4px;display:flex;align-items:flex-start;gap:10px;cursor:pointer;text-align:left;font-family:var(--pin-font)}.pin-chat-row-item:first-child .pin-chat-row{border-top:0}.pin-chat-row:hover{background:color-mix(in srgb,var(--pin-text) 4%,transparent)}.pin-chat-row:focus-visible{outline:2px solid var(--pin-accent);outline-offset:-1px;border-radius:8px}.pin-chat-row-main{min-width:0;flex:1 1 auto;display:flex;flex-direction:column;gap:3px}.pin-chat-row-meta{display:flex;align-items:center;gap:5px;flex-wrap:wrap}.pin-chat-seq{font-size:10.5px;color:var(--pin-text-3);font-variant-numeric:tabular-nums}.pin-chat-locate{flex:none;font-size:11px;color:var(--pin-text-3);padding-top:3px;white-space:nowrap}.pin-chat-row:hover .pin-chat-locate{color:var(--pin-text)}.pin-chat-fallback{margin:8px 4px 2px;padding:8px;border-radius:10px;background:var(--pin-field);color:var(--pin-text-2);font:400 12px/1.5 var(--pin-font);white-space:pre-wrap;overflow-wrap:anywhere;max-height:220px;overflow:auto}.pin-toast{position:fixed;top:14px;left:50%;transform:translate(-50%);z-index:10;max-width:min(520px,calc(100vw - 24px));padding:8px 14px;border-radius:12px;border:1px solid var(--pin-border-soft);background:var(--pin-surface);color:var(--pin-text);box-shadow:var(--pin-shadow);font-size:12.5px;font-weight:500;pointer-events:none}.pin-toast.is-error{background:#b83a3e;border-color:transparent;color:#fff}.pin-surface-notice{position:fixed;top:54px;left:50%;transform:translate(-50%);z-index:9;padding:7px 13px;border-radius:12px;background:var(--pin-surface);border:1px solid var(--pin-border-soft);color:var(--pin-text);box-shadow:var(--pin-shadow);font-size:12px;pointer-events:none}.pin-artifact-annotate{position:fixed;z-index:2;pointer-events:auto;appearance:none;display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:12px;border:1px solid var(--pin-border-soft);background:var(--pin-surface);color:var(--pin-text);box-shadow:0 4px 16px #00000052,inset 0 0 0 .5px #ffffff0f;font:500 12.5px/1.2 var(--pin-font);cursor:pointer}.pin-artifact-annotate:hover:not(:disabled){background:color-mix(in srgb,var(--pin-surface) 86%,var(--pin-text) 14%)}.pin-artifact-annotate:focus-visible{outline:2px solid var(--pin-accent);outline-offset:2px}.pin-artifact-annotate:disabled{opacity:.4;cursor:not-allowed}.pin-unsupported-inline{position:fixed;z-index:2;pointer-events:none;max-width:320px;padding:7px 11px;border-radius:12px;border:1px solid var(--pin-border-soft);background:var(--pin-surface);color:var(--pin-text-2);font-size:12px;box-shadow:var(--pin-shadow)}.pin-toolbar-btn{appearance:none;flex:none;width:28px;height:28px;margin:0 2px;padding:0;border-radius:50%;border:1px solid transparent;background:transparent;color:var(--pin-text-2);display:inline-flex;align-items:center;justify-content:center;cursor:pointer}.pin-toolbar-icon{display:inline-flex;align-items:center;justify-content:center}.pin-toolbar-label{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}.pin-toolbar-btn:hover:not(:disabled){background:var(--pin-hover);color:var(--pin-text)}.pin-toolbar-btn[aria-pressed=true]{color:#fff;border-color:transparent;background:var(--pin-marker);box-shadow:0 0 0 2px #2f80ed38}.pin-toolbar-btn:disabled{opacity:.45;cursor:not-allowed}.pin-toolbar-btn:focus-visible{outline:2px solid var(--pin-accent);outline-offset:1px}.pin-floating-annotate{position:fixed;z-index:900;pointer-events:auto;width:auto;height:34px;padding:0 12px 0 10px;margin:0;gap:6px;border-radius:12px;background:var(--pin-surface);color:var(--pin-text);box-shadow:var(--pin-shadow)}.pin-floating-annotate .pin-toolbar-label{position:static;width:auto;height:auto;overflow:visible;clip:auto;white-space:nowrap;font:500 12.5px/1 var(--pin-font)}.pin-floating-annotate[aria-pressed=true]{background:var(--pin-marker);border-color:transparent;color:#fff}.pin-reply-chip{appearance:none;display:inline;border:0;border-radius:5px;padding:0 4px;margin:0 1px;background:#2f80ed29;color:#76a9ff;font:inherit;font-weight:500;cursor:pointer;text-decoration:none}.pin-reply-chip:hover{background:#2f80ed3d}.pin-reply-chip:focus-visible{outline:2px solid var(--pin-accent);outline-offset:1px}.pin-reply-action-bar{display:inline-flex;align-items:center}.pin-reply-action-btn{appearance:none;border:0;background:transparent;color:var(--pin-text);padding:5px 10px;border-radius:8px;font:500 12px/1.2 var(--pin-font);cursor:pointer;white-space:nowrap}.pin-reply-action-btn:hover{background:var(--pin-hover)}.pin-reply-text-highlight{background:#2f80ed38;border-radius:4px;box-shadow:0 0 0 2px #2f80ed29;transition:background .2s ease}.pin-settings{display:flex;flex-direction:column;gap:14px;max-width:720px}.pin-settings-head{display:flex;flex-direction:column;gap:4px}.pin-settings-title{margin:0;font-size:16px;font-weight:600}.pin-settings-desc{margin:0;color:var(--pin-text-2);font-size:12.5px}.pin-settings-card{border:1px solid var(--pin-border-soft);border-radius:14px;background:var(--pin-surface);padding:13px 14px;display:flex;flex-direction:column;gap:8px}.pin-settings-h3{margin:0;font-size:13px;font-weight:600}.pin-radio,.pin-check{display:flex;align-items:flex-start;gap:8px;cursor:pointer}.pin-radio input,.pin-check input{margin:3px 0 0;accent-color:var(--pin-success);flex:none}.pin-radio-body{display:flex;flex-direction:column;gap:1px;min-width:0}.pin-radio-label{font-size:12.5px;font-weight:500}.pin-settings-note{margin:2px 0 0;padding:7px 9px;border-radius:8px;background:color-mix(in srgb,var(--pin-text) 5%,transparent);color:var(--pin-text-2);font-size:12px}.pin-settings-saved{color:#39b979;font-size:12px;margin:0}.pin-settings-error{display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:var(--pin-danger);font-size:12px}.pin-settings-warn{margin:0;padding:7px 9px;border-radius:8px;background:#dda24a1f;color:#dda24a;font-size:12px}.pin-site-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}.pin-site-row{display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:9px;background:color-mix(in srgb,var(--pin-text) 4%,transparent);border:1px solid var(--pin-border-soft)}.pin-site-origin{font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:260px}@media(prefers-reduced-motion:reduce){.pin-portal-root *,.pin-chat-card *,.pin-attachment *,.pin-att-panel *,.pin-settings *,.pin-reply-chip,.pin-toolbar-btn,.pin-reply-action-btn{animation:none!important;transition:none!important;scroll-behavior:auto!important}}\n';
+var styles_default = '.pin-portal-root,.pin-attachment,.pin-att-panel,.pin-chat-card,.pin-settings,.pin-toolbar-btn,.pin-floating-annotate,.pin-reply-action-bar,.pin-reply-chip,.pin-artifact-annotate,.pin-unsupported-inline{--pin-bg: var(--dsw-alias-bg-layer-2, #2a2a2d);--pin-bg-soft: color-mix(in srgb, var(--pin-surface) 88%, var(--pin-text) 4%);--pin-surface: var(--dsw-alias-bg-layer-1, #1f1f21);--pin-field: var(--dsw-alias-bg-base, #151517);--pin-bg-overlay: var(--pin-surface);--pin-text: var(--dsw-alias-label-primary, #f5f5f7);--pin-text-2: var(--dsw-alias-label-secondary, #b4b4ba);--pin-text-3: var(--dsw-alias-label-caption, #888890);--pin-border: var(--dsw-alias-border-l2, rgba(255, 255, 255, .14));--pin-border-soft: var(--dsw-alias-border-l1, rgba(255, 255, 255, .075));--pin-accent: var(--dsw-alias-state-business-primary, #3b82f6);--pin-accent-strong: var(--dsw-alias-button-primary-fill, #2563eb);--pin-accent-fg: var(--dsw-alias-label-primary-foreground, #ffffff);--pin-marker: #2f80ed;--pin-success: #1f9d5a;--pin-success-fg: #ffffff;--pin-danger: var(--dsw-alias-state-error-primary, #e5484d);--pin-hover: var(--dsw-alias-interactive-bg-hover, rgba(127, 127, 127, .14));--pin-shadow: 0 18px 52px rgba(0, 0, 0, .42), 0 3px 10px rgba(0, 0, 0, .24), inset 0 0 0 .5px rgba(255, 255, 255, .06);--pin-radius: 16px;--pin-radius-sm: 9px;--pin-font: var(--dsw-font-family, system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif);--pin-mono: ui-monospace, "SF Mono", "JetBrains Mono", Consolas, monospace;color:var(--pin-text);font-family:var(--pin-font);font-size:13px;line-height:1.45;box-sizing:border-box}.pin-portal-root *,.pin-attachment *,.pin-att-panel *,.pin-chat-card *,.pin-settings *,.pin-toolbar-btn *,.pin-floating-annotate *,.pin-reply-action-bar *,.pin-reply-chip *,.pin-artifact-annotate *,.pin-unsupported-inline *{box-sizing:border-box}.pin-sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}.pin-portal-root{position:fixed;inset:0;z-index:1100;pointer-events:none}.pin-stage{position:fixed;z-index:1;pointer-events:none;overflow:hidden}.pin-stage.is-capture{pointer-events:auto}.pin-hover-box{position:absolute;border:1.5px solid var(--pin-accent);border-radius:6px;background:color-mix(in srgb,var(--pin-accent) 7%,transparent);box-shadow:0 0 0 1px #ffffff2e inset;pointer-events:none;transition:left 60ms linear,top 60ms linear,width 60ms linear,height 60ms linear}.pin-hover-box.is-cross-origin{border-color:var(--pin-danger);background:transparent}.pin-selected-box{position:absolute;border:2px solid var(--pin-marker);border-radius:8px;background:#2f80ed17;box-shadow:0 0 0 1px #ffffff29,0 0 0 4px #2f80ed24;pointer-events:none;z-index:2}.pin-hover-tag{position:absolute;max-width:220px;padding:2px 7px;border-radius:6px;background:var(--pin-surface);border:1px solid var(--pin-border-soft);color:var(--pin-text);font-size:11px;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;z-index:3;box-shadow:0 3px 12px #00000047}.pin-drag-box{position:absolute;border:1.5px solid var(--pin-marker);border-radius:4px;background:#2f80ed1f;pointer-events:none}.pin-drag-box.is-text{border-style:solid;background:#2f80ed29;border-color:var(--pin-marker)}.pin-drag-size{position:absolute;left:0;top:-22px;padding:1px 7px;border-radius:6px;background:var(--pin-marker);color:#fff;font:600 11px/18px var(--pin-font);white-space:nowrap}.pin-pen-layer{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}.pin-region-mark{position:absolute;border:1.5px solid var(--pin-marker);background:#2f80ed14;border-radius:6px;pointer-events:none;transition:box-shadow .16s ease,border-color .16s ease}.pin-region-mark.is-highlight{border-color:var(--pin-marker);box-shadow:0 0 0 3px #2f80ed3d}.pin-strike-mark{position:absolute;height:2px;border-radius:2px;background:#e5484d;opacity:.92;pointer-events:none;z-index:3}.pin-strike-mark.is-highlight{background:var(--pin-marker);height:3px}.pin-marker{position:absolute;pointer-events:auto;width:22px;height:22px;padding:0;border-radius:50%;border:1.5px solid rgba(255,255,255,.95);background:var(--pin-marker);color:#fff;font:650 12px/1 var(--pin-font);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;z-index:4;box-shadow:0 2px 8px #00000059,0 0 0 2px #2f80ed3d;transition:transform .12s ease,box-shadow .12s ease}.pin-marker:hover{transform:scale(1.1)}.pin-marker:focus-visible{outline:2px solid var(--pin-accent);outline-offset:2px}.pin-marker.is-region{border-radius:50%}.pin-marker.is-highlight{background:#3b82f6;box-shadow:0 0 0 4px #3b82f657,0 2px 8px #00000059}.pin-btn{appearance:none;border:1px solid var(--pin-border-soft);background:color-mix(in srgb,var(--pin-text) 4%,transparent);color:var(--pin-text);border-radius:9px;padding:5px 11px;font:500 12.5px/1.4 var(--pin-font);cursor:pointer;white-space:nowrap;min-height:30px;display:inline-flex;align-items:center;gap:5px}.pin-btn:hover:not(:disabled){background:var(--pin-hover)}.pin-btn:disabled{opacity:.38;cursor:default}.pin-btn:focus-visible,.pin-icon-btn:focus-visible,.pin-seg-btn:focus-visible,.pin-input:focus-visible,.pin-editor-textarea:focus-visible{outline:2px solid var(--pin-accent);outline-offset:1px}.pin-btn-primary{background:var(--pin-success);border-color:transparent;color:var(--pin-success-fg);font-weight:600}.pin-btn-primary:hover:not(:disabled){filter:brightness(1.07);background:var(--pin-success)}.pin-btn-quiet{border-color:transparent;background:transparent;color:var(--pin-text-2)}.pin-btn-quiet:hover:not(:disabled){background:var(--pin-hover);color:var(--pin-text)}.pin-btn-danger{color:var(--pin-danger)}.pin-btn-danger:hover:not(:disabled){background:color-mix(in srgb,var(--pin-danger) 12%,transparent)}.pin-icon-btn{appearance:none;border:0;background:transparent;color:var(--pin-text-2);width:28px;height:28px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;flex:none}.pin-icon-btn:hover:not(:disabled){background:var(--pin-hover);color:var(--pin-text)}.pin-icon-btn:disabled{opacity:.35;cursor:default}.pin-danger-icon:hover:not(:disabled){color:var(--pin-danger)}.pin-chip{display:inline-flex;align-items:center;padding:0 6px;border-radius:5px;background:transparent;border:1px solid var(--pin-border-soft);color:var(--pin-text-3);font-size:10.5px;line-height:17px;white-space:nowrap}.pin-chip.is-warn{color:#dda24a;background:#dda24a14;border-color:#dda24a3d}.pin-chip.is-muted{color:var(--pin-text-3)}.pin-seq{flex:none;color:var(--pin-text-3);font-size:11px;font-variant-numeric:tabular-nums}.pin-kind-chip{display:inline-flex;align-items:center;flex:none;padding:0 7px;height:20px;border-radius:6px;border:1px solid var(--pin-border-soft);background:color-mix(in srgb,var(--pin-text) 5%,transparent);color:var(--pin-text-2);font:500 11px/1 var(--pin-mono);white-space:nowrap;max-width:150px;overflow:hidden;text-overflow:ellipsis}.pin-hint{font-size:11px;color:var(--pin-text-3)}.pin-badge-dot{width:5px;height:5px;border-radius:50%;background:var(--pin-marker);display:inline-block;margin-left:2px}.pin-input{width:100%;min-width:0;border:1px solid var(--pin-border-soft);background:var(--pin-field);color:var(--pin-text);border-radius:8px;padding:5px 8px;font:400 12.5px/1.4 var(--pin-font)}.pin-seg{display:inline-flex;align-items:center;gap:1px;padding:2px;border-radius:10px;background:color-mix(in srgb,var(--pin-text) 5%,transparent);border:1px solid var(--pin-border-soft)}.pin-seg-btn{appearance:none;border:0;background:transparent;color:var(--pin-text-2);padding:3px 8px;border-radius:7px;font:500 11.5px/1.4 var(--pin-font);cursor:pointer;white-space:nowrap}.pin-seg-btn:hover{color:var(--pin-text)}.pin-seg-btn[aria-pressed=true]{background:var(--pin-surface);color:var(--pin-text);box-shadow:0 1px 2px #0000002e}.pin-modebar{position:fixed;left:50%;bottom:16px;transform:translate(-50%);z-index:5;display:flex;align-items:center;gap:3px;max-width:calc(100vw - 20px);padding:6px 7px;border-radius:16px;border:1px solid var(--pin-border-soft);background:var(--pin-surface);box-shadow:var(--pin-shadow);pointer-events:auto}.pin-modebar-grip{width:25px;height:30px;cursor:grab;touch-action:none;color:var(--pin-text-3)}.pin-modebar-grip:active{cursor:grabbing}.pin-modebar-status{font-weight:600;font-size:12.5px;white-space:nowrap;padding:0 5px 0 2px;letter-spacing:-.005em}.pin-modebar-status.is-paused{color:#dda24a}.pin-modebar-divider{width:1px;height:18px;background:var(--pin-border-soft);margin:0 3px;flex:none}.pin-modebar-modes{display:flex;align-items:center;gap:1px}.pin-modebar-btn{appearance:none;border:0;background:transparent;color:var(--pin-text-2);width:30px;height:30px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;flex:none;position:relative;font-family:var(--pin-font)}.pin-modebar-btn:hover:not(:disabled){background:var(--pin-hover);color:var(--pin-text)}.pin-modebar-btn[aria-pressed=true]{background:var(--pin-marker);color:#fff;border-radius:50%;box-shadow:0 2px 8px #00000047}.pin-modebar-btn[aria-pressed=true]:hover:not(:disabled){background:#3b82f6;color:#fff}.pin-modebar-btn.is-open{background:color-mix(in srgb,var(--pin-text) 10%,transparent);color:var(--pin-text)}.pin-modebar-btn:disabled{opacity:.35;cursor:default}.pin-modebar-btn:focus-visible{outline:2px solid var(--pin-accent);outline-offset:1px}.pin-modebar-caption{display:inline-flex;align-items:center;gap:5px;padding:0 7px;height:28px;font-size:11.5px;color:var(--pin-text-2);white-space:nowrap}.pin-modebar-spacer{flex:1 1 auto;min-width:4px}.pin-modebar-site-button .pin-online-dot{position:absolute;right:5px;top:5px;width:6px;height:6px;border-radius:50%;background:var(--pin-success);box-shadow:0 0 0 2px var(--pin-surface)}.pin-modebar-trash:hover:not(:disabled){color:#ff7b7b}.pin-modebar-popover{position:absolute;right:0;bottom:calc(100% + 10px);min-width:240px;max-width:min(340px,calc(100vw - 24px));padding:12px;border-radius:16px;border:1px solid var(--pin-border-soft);background:var(--pin-surface);box-shadow:var(--pin-shadow);color:var(--pin-text);z-index:7}.pin-modebar-confirm{width:280px}.pin-modebar-popover-text{margin:0 0 10px;font-size:12.5px;line-height:1.45;color:var(--pin-text)}.pin-modebar-popover-actions{display:flex;justify-content:flex-end;gap:6px}.pin-site-popover{min-width:280px;max-width:340px;display:flex;flex-direction:column;gap:10px}.pin-site-popover-head{display:flex;align-items:center;justify-content:space-between;gap:10px}.pin-modebar-origin{font-size:12px;color:var(--pin-text-2);max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pin-modebar-muted{font-size:11px;color:var(--pin-text-3)}.pin-site-popover-label{font-size:12.5px;font-weight:600;color:var(--pin-text);line-height:1.4}.pin-site-popover-section{display:flex;flex-direction:column;gap:6px}.pin-site-options{display:flex;flex-wrap:wrap;gap:6px}.pin-option-chip{appearance:none;border:1px solid var(--pin-border-soft);background:color-mix(in srgb,var(--pin-text) 3%,transparent);color:var(--pin-text-2);border-radius:999px;padding:4px 10px;font:500 11.5px/1.3 var(--pin-font);cursor:pointer}.pin-option-chip:hover{background:var(--pin-hover);color:var(--pin-text)}.pin-option-chip[aria-pressed=true]{background:var(--pin-text);color:var(--pin-surface);border-color:transparent}.pin-site-action{align-self:flex-start}.pin-site-popover-foot{display:flex;justify-content:flex-end;border-top:1px solid var(--pin-border-soft);padding-top:8px;margin-top:1px}.pin-editor{position:fixed;z-index:6;width:356px;max-width:calc(100vw - 24px);max-height:min(78vh,700px);display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:18px;border:1px solid var(--pin-border-soft);background:var(--pin-surface);box-shadow:var(--pin-shadow);pointer-events:auto}.pin-editor-head{display:flex;align-items:center;justify-content:space-between;gap:8px}.pin-editor-heading{display:flex;align-items:center;gap:8px;min-width:0}.pin-editor-target-text{color:var(--pin-text-2);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.pin-editor-close{width:26px;height:26px;border-radius:8px;color:var(--pin-text-3)}.pin-editor-meta-line{font-size:11.5px;color:var(--pin-text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pin-editor-selected{display:flex;min-width:0}.pin-editor-quote{font-size:12px;line-height:1.5;color:var(--pin-text-2);background:color-mix(in srgb,var(--pin-text) 5%,transparent);border-left:2px solid var(--pin-marker);border-radius:4px;padding:4px 8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}.pin-editor-error{color:#ff8a8a;background:#e5484d1f;border:1px solid rgba(229,72,77,.25);border-radius:10px;padding:7px 9px;font-size:12px;line-height:1.4}.pin-editor-textarea{width:100%;min-height:86px;max-height:200px;resize:vertical;border:1px solid transparent;border-radius:12px;background:var(--pin-field);color:var(--pin-text);padding:10px 12px;font:400 13.5px/1.55 var(--pin-font);outline:none}.pin-editor-textarea::placeholder{color:var(--pin-text-3)}.pin-editor-textarea:focus{border-color:color-mix(in srgb,var(--pin-marker) 55%,transparent);box-shadow:0 0 0 3px #2f80ed29}.pin-editor-meta{display:flex;align-items:center;justify-content:flex-end;gap:8px}.pin-editor-foot{display:flex;align-items:center;gap:6px;flex-wrap:nowrap}.pin-editor-spacer{flex:1 1 auto}.pin-editor-adjust-btn{padding:5px 9px;gap:5px}.pin-editor-delete{margin-right:1px}.pin-adjust{border-top:1px solid var(--pin-border-soft);padding-top:10px;display:flex;flex-direction:column;gap:8px;min-height:0}.pin-adjust-head{display:flex;align-items:center;justify-content:space-between;gap:6px}.pin-adjust-count{font-size:12px;font-weight:600;color:var(--pin-text-2)}.pin-adjust-actions{display:flex;gap:2px;flex-wrap:wrap}.pin-adjust-actions .pin-btn{min-height:24px;padding:2px 7px;font-size:11.5px;border-color:transparent}.pin-adjust-body{overflow:auto;max-height:300px;padding-right:4px;display:flex;flex-direction:column;gap:10px;scrollbar-width:thin}.pin-adjust-group{border:0;border-top:1px solid var(--pin-border-soft);border-radius:0;padding:8px 0 0;margin:0}.pin-adjust-group:first-child{border-top:0;padding-top:0}.pin-adjust-group legend{padding:0;font-size:11px;color:var(--pin-text-3);margin-bottom:4px}.pin-adjust-row{display:grid;grid-template-columns:86px minmax(0,1fr) 26px;align-items:center;gap:7px;margin:4px 0}.pin-adjust-label{font-size:12px;color:var(--pin-text-2);display:flex;align-items:center;gap:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pin-adjust-row.is-changed .pin-adjust-label{color:var(--pin-text);font-weight:500}.pin-adjust-dot{width:5px;height:5px;border-radius:50%;background:var(--pin-marker);flex:none}.pin-adjust-input{min-height:30px;font-size:12px}.pin-adjust-lock{display:flex;align-items:center;gap:5px;font-size:11.5px;color:var(--pin-text-2);margin-top:6px}.pin-composer-anchor{display:none}.pin-attachment{position:static;order:-1;z-index:auto;box-sizing:border-box;width:100%;min-width:0;padding:3px 10px 0;pointer-events:auto;display:flex;justify-content:flex-start;align-self:stretch}.pin-att-pills{display:flex;align-items:center;flex-wrap:nowrap;gap:8px;width:100%;min-width:0;pointer-events:none}.pin-att-pill{pointer-events:auto;appearance:none;flex:0 1 auto;min-width:0;display:inline-flex;align-items:center;gap:8px;max-width:260px;height:36px;padding:0 13px 0 11px;border-radius:13px;border:1px solid var(--pin-border-soft);background:var(--pin-surface);color:var(--pin-text);font:500 13px/1.2 var(--pin-font);cursor:pointer;box-shadow:0 2px 8px #0000002e}.pin-att-pill:hover{background:color-mix(in srgb,var(--pin-surface) 88%,var(--pin-text) 12%);border-color:var(--pin-border)}.pin-att-pill:focus-visible{outline:2px solid var(--pin-accent);outline-offset:1px}.pin-att-pill-icon{color:var(--pin-text-2);flex:none}.pin-att-pill-text{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.pin-att-more{flex:none;pointer-events:auto;appearance:none;width:36px;height:36px;border-radius:50%;border:1px solid var(--pin-border-soft);background:var(--pin-surface);color:var(--pin-text-2);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 8px #0000002e}.pin-att-more:hover,.pin-att-more.is-open{color:var(--pin-text);background:color-mix(in srgb,var(--pin-surface) 88%,var(--pin-text) 12%)}.pin-att-more:focus-visible{outline:2px solid var(--pin-accent);outline-offset:1px}.pin-att-panel{position:fixed;z-index:901;max-height:min(58vh,500px);display:flex;flex-direction:column;padding:6px 8px 8px;border-radius:18px;border:1px solid var(--pin-border-soft);background:var(--pin-surface);box-shadow:var(--pin-shadow);pointer-events:auto;overflow:hidden}.pin-att-body{overflow:auto;display:flex;flex-direction:column;gap:0;padding:2px 2px 0;scrollbar-width:thin}.pin-att-group+.pin-att-group{margin-top:2px}.pin-att-group-head{font-size:10.5px;font-weight:500;color:var(--pin-text-3);padding:8px 6px 4px;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pin-att-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}.pin-att-row{display:flex;align-items:flex-start;gap:10px;padding:10px 6px;border-top:1px solid var(--pin-border-soft)}.pin-att-group-head+.pin-att-list>.pin-att-row:first-child{border-top:0;padding-top:5px}.pin-att-thumb{flex:none;width:46px;height:44px;border-radius:9px;overflow:hidden;background:#0f0f10;border:1px solid rgba(255,255,255,.12);display:inline-flex;align-items:center;justify-content:center;color:#8b8b92}.pin-att-thumb img{width:100%;height:100%;object-fit:cover;display:block}.pin-att-thumb.is-placeholder{background:color-mix(in srgb,var(--pin-text) 5%,transparent);border-color:var(--pin-border-soft);color:var(--pin-text-3)}.pin-att-row-main{appearance:none;border:0;background:transparent;padding:0;margin:0;flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:4px;color:inherit;font-family:var(--pin-font);text-align:left;cursor:pointer}.pin-att-row-main:focus-visible{outline:2px solid var(--pin-accent);outline-offset:3px;border-radius:6px}.pin-att-row-main:disabled{cursor:default}.pin-att-row-top{display:flex;align-items:center;gap:5px;flex-wrap:wrap}.pin-att-comment{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:13.5px;line-height:1.42;color:var(--pin-text);overflow-wrap:anywhere}.pin-att-target{font-size:11.5px;color:var(--pin-text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pin-att-row-actions{display:flex;align-items:center;gap:2px;flex:none;margin-top:-3px;margin-right:-4px}.pin-att-row-actions .pin-icon-btn{width:26px;height:26px;color:var(--pin-text-3)}.pin-att-error{display:flex;align-items:center;gap:8px;color:#ff8a8a;background:#e5484d1a;border-radius:10px;padding:7px 9px;margin:2px 4px 6px;font-size:12px}.pin-att-confirm{display:flex;flex-direction:column;gap:8px;padding:10px 8px 4px;border-top:1px solid var(--pin-border-soft);color:var(--pin-text);font-size:12px;line-height:1.45}.pin-att-confirm-actions{display:flex;justify-content:flex-end;gap:6px}.pin-att-foot{display:flex;align-items:center;gap:8px;padding:9px 6px 2px;border-top:1px solid var(--pin-border-soft);margin-top:2px}.pin-att-foot .pin-att-sub{flex:1 1 auto;min-width:0}.pin-att-sub{font-size:11.5px;color:var(--pin-text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pin-att-remove{appearance:none;border:0;background:transparent;color:var(--pin-text);font:600 12.5px/1.4 var(--pin-font);padding:2px 0;cursor:pointer;white-space:nowrap}.pin-att-remove:hover:not(:disabled){color:#ff8a8a}.pin-att-remove:disabled{opacity:.4;cursor:default}.pin-chat-card{width:fit-content;min-width:280px;max-width:min(100%,430px);margin:6px 0;padding:7px 8px 8px;border-radius:16px;border:1px solid var(--pin-border-soft);background:var(--pin-surface);box-shadow:0 2px 10px #0000001f}.pin-chat-head{display:flex;align-items:center;gap:6px}.pin-chat-head-main{appearance:none;border:0;background:transparent;padding:4px;border-radius:8px;display:flex;align-items:center;gap:8px;cursor:pointer;color:var(--pin-text);font-family:var(--pin-font);min-width:0;flex:1 1 auto;text-align:left}.pin-chat-head-main:hover{background:var(--pin-hover)}.pin-chat-icon{display:inline-flex;color:var(--pin-text-2)}.pin-chat-title{font-weight:600;font-size:12px;white-space:nowrap;color:var(--pin-text)}.pin-chat-list{list-style:none;margin:2px 0 0;padding:0;display:flex;flex-direction:column}.pin-chat-row-item{list-style:none}.pin-chat-row{appearance:none;width:100%;border:0;border-top:1px solid var(--pin-border-soft);background:transparent;color:var(--pin-text);padding:10px 4px;display:flex;align-items:flex-start;gap:10px;cursor:pointer;text-align:left;font-family:var(--pin-font)}.pin-chat-row-item:first-child .pin-chat-row{border-top:0}.pin-chat-row:hover{background:color-mix(in srgb,var(--pin-text) 4%,transparent)}.pin-chat-row:focus-visible{outline:2px solid var(--pin-accent);outline-offset:-1px;border-radius:8px}.pin-chat-row-main{min-width:0;flex:1 1 auto;display:flex;flex-direction:column;gap:3px}.pin-chat-row-meta{display:flex;align-items:center;gap:5px;flex-wrap:wrap}.pin-chat-seq{font-size:10.5px;color:var(--pin-text-3);font-variant-numeric:tabular-nums}.pin-chat-locate{flex:none;font-size:11px;color:var(--pin-text-3);padding-top:3px;white-space:nowrap}.pin-chat-row:hover .pin-chat-locate{color:var(--pin-text)}.pin-chat-fallback{margin:8px 4px 2px;padding:8px;border-radius:10px;background:var(--pin-field);color:var(--pin-text-2);font:400 12px/1.5 var(--pin-font);white-space:pre-wrap;overflow-wrap:anywhere;max-height:220px;overflow:auto}.pin-toast{position:fixed;top:14px;left:50%;transform:translate(-50%);z-index:10;max-width:min(520px,calc(100vw - 24px));padding:8px 14px;border-radius:12px;border:1px solid var(--pin-border-soft);background:var(--pin-surface);color:var(--pin-text);box-shadow:var(--pin-shadow);font-size:12.5px;font-weight:500;pointer-events:none}.pin-toast.is-error{background:#b83a3e;border-color:transparent;color:#fff}.pin-surface-notice{position:fixed;top:54px;left:50%;transform:translate(-50%);z-index:9;padding:7px 13px;border-radius:12px;background:var(--pin-surface);border:1px solid var(--pin-border-soft);color:var(--pin-text);box-shadow:var(--pin-shadow);font-size:12px;pointer-events:none}.pin-artifact-annotate{position:fixed;z-index:2;pointer-events:auto;appearance:none;display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:12px;border:1px solid var(--pin-border-soft);background:var(--pin-surface);color:var(--pin-text);box-shadow:0 4px 16px #00000052,inset 0 0 0 .5px #ffffff0f;font:500 12.5px/1.2 var(--pin-font);cursor:pointer}.pin-artifact-annotate:hover:not(:disabled){background:color-mix(in srgb,var(--pin-surface) 86%,var(--pin-text) 14%)}.pin-artifact-annotate:focus-visible{outline:2px solid var(--pin-accent);outline-offset:2px}.pin-artifact-annotate:disabled{opacity:.4;cursor:not-allowed}.pin-unsupported-inline{position:fixed;z-index:2;pointer-events:none;max-width:320px;padding:7px 11px;border-radius:12px;border:1px solid var(--pin-border-soft);background:var(--pin-surface);color:var(--pin-text-2);font-size:12px;box-shadow:var(--pin-shadow)}.pin-toolbar-btn{appearance:none;flex:none;width:28px;height:28px;margin:0 2px;padding:0;border-radius:50%;border:1px solid transparent;background:transparent;color:var(--pin-text-2);display:inline-flex;align-items:center;justify-content:center;cursor:pointer}.pin-toolbar-icon{display:inline-flex;align-items:center;justify-content:center}.pin-toolbar-label{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}.pin-toolbar-btn:hover:not(:disabled){background:var(--pin-hover);color:var(--pin-text)}.pin-toolbar-btn[aria-pressed=true]{color:#fff;border-color:transparent;background:var(--pin-marker);box-shadow:0 0 0 2px #2f80ed38}.pin-toolbar-btn:disabled{opacity:.45;cursor:not-allowed}.pin-toolbar-btn:focus-visible{outline:2px solid var(--pin-accent);outline-offset:1px}.pin-floating-annotate{position:fixed;z-index:900;pointer-events:auto;width:auto;height:34px;padding:0 12px 0 10px;margin:0;gap:6px;border-radius:12px;background:var(--pin-surface);color:var(--pin-text);box-shadow:var(--pin-shadow)}.pin-floating-annotate .pin-toolbar-label{position:static;width:auto;height:auto;overflow:visible;clip:auto;white-space:nowrap;font:500 12.5px/1 var(--pin-font)}.pin-floating-annotate[aria-pressed=true]{background:var(--pin-marker);border-color:transparent;color:#fff}.pin-reply-chip{appearance:none;display:inline;border:0;border-radius:5px;padding:0 4px;margin:0 1px;background:#2f80ed29;color:#76a9ff;font:inherit;font-weight:500;cursor:pointer;text-decoration:none}.pin-reply-chip:hover{background:#2f80ed3d}.pin-reply-chip:focus-visible{outline:2px solid var(--pin-accent);outline-offset:1px}.pin-reply-action-bar{display:inline-flex;align-items:center}.pin-reply-action-btn{appearance:none;border:0;background:transparent;color:var(--pin-text);padding:5px 10px;border-radius:8px;font:500 12px/1.2 var(--pin-font);cursor:pointer;white-space:nowrap}.pin-reply-action-btn:hover{background:var(--pin-hover)}.pin-reply-text-highlight{background:#2f80ed38;border-radius:4px;box-shadow:0 0 0 2px #2f80ed29;transition:background .2s ease}.pin-settings{display:flex;flex-direction:column;gap:14px;max-width:720px}.pin-settings-head{display:flex;flex-direction:column;gap:4px}.pin-settings-title{margin:0;font-size:16px;font-weight:600}.pin-settings-desc{margin:0;color:var(--pin-text-2);font-size:12.5px}.pin-settings-card{border:1px solid var(--pin-border-soft);border-radius:14px;background:var(--pin-surface);padding:13px 14px;display:flex;flex-direction:column;gap:8px}.pin-settings-h3{margin:0;font-size:13px;font-weight:600}.pin-radio,.pin-check{display:flex;align-items:flex-start;gap:8px;cursor:pointer}.pin-radio input,.pin-check input{margin:3px 0 0;accent-color:var(--pin-success);flex:none}.pin-radio-body{display:flex;flex-direction:column;gap:1px;min-width:0}.pin-radio-label{font-size:12.5px;font-weight:500}.pin-settings-note{margin:2px 0 0;padding:7px 9px;border-radius:8px;background:color-mix(in srgb,var(--pin-text) 5%,transparent);color:var(--pin-text-2);font-size:12px}.pin-settings-saved{color:#39b979;font-size:12px;margin:0}.pin-settings-error{display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:var(--pin-danger);font-size:12px}.pin-settings-warn{margin:0;padding:7px 9px;border-radius:8px;background:#dda24a1f;color:#dda24a;font-size:12px}.pin-site-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}.pin-site-row{display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:9px;background:color-mix(in srgb,var(--pin-text) 4%,transparent);border:1px solid var(--pin-border-soft)}.pin-site-origin{font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:260px}@media(prefers-reduced-motion:reduce){.pin-portal-root *,.pin-chat-card *,.pin-attachment *,.pin-att-panel *,.pin-settings *,.pin-reply-chip,.pin-toolbar-btn,.pin-reply-action-btn{animation:none!important;transition:none!important;scroll-behavior:auto!important}}\n';
 
 // src/client/i18n.ts
 var NS = "pinpoint";
@@ -178,6 +178,8 @@ var zh = {
   "pins.markerLabel": "\u6279\u6CE8 {n}\uFF1A{summary}",
   "pins.detached": "\u5DF2\u5931\u6548",
   "pins.pageChanged": "\u9875\u9762\u5DF2\u53D8\u5316\uFF0C\u6807\u8BB0\u53EF\u80FD\u5931\u6548",
+  "pins.otherPage": "\u5728\u53E6\u4E00\u9875\u9762",
+  "pins.otherSheet": "\u5728\u5176\u4ED6\u5DE5\u4F5C\u8868",
   "pins.injectFailed": "\u5F53\u524D\u9875\u9762\u65E0\u6CD5\u6CE8\u5165\u6807\u6CE8\u811A\u672C",
   "pins.crossOrigin": "\u4E0D\u652F\u6301\u8DE8\u6E90 iframe",
   "pins.shadowClosed": "closed shadow root \u4E0D\u53EF\u8FBE\uFF0C\u5DF2\u9009\u62E9\u5BBF\u4E3B\u5143\u7D20",
@@ -206,6 +208,8 @@ var zh = {
   "attachment.screenshotFailed": "\u622A\u56FE\u5931\u8D25",
   "attachment.detached": "\u5B9A\u4F4D\u53EF\u80FD\u5931\u6548",
   "attachment.pageChanged": "\u9875\u9762\u5DF2\u53D8\u5316",
+  "attachment.otherPage": "\u5728\u53E6\u4E00\u9875\u9762",
+  "attachment.otherSheet": "\u5728\u5176\u4ED6\u5DE5\u4F5C\u8868",
   "attachment.siteTag": "\u7AD9\u70B9\u6269\u5C55",
   "attachment.syncing": "\u540C\u6B65\u4E2D\u2026",
   "attachment.syncError": "\u4FDD\u5B58\u5931\u8D25\uFF1A{reason}",
@@ -340,8 +344,12 @@ var zh = {
   "artifacts.page": "\u7B2C {n} \u9875",
   "artifacts.file": "\u6587\u4EF6",
   "artifacts.pdfLocateFailed": "\u65E0\u6CD5\u5728\u5F53\u524D PDF \u9875\u9762\u5B9A\u4F4D\u8BE5\u6587\u672C",
-  "artifacts.excelLocateFailed": "\u5DF2\u4FDD\u5B58\u533A\u57DF {range}\uFF0C\u8BF7\u5728\u8868\u683C\u4E2D\u624B\u52A8\u5B9A\u4F4D",
+  "artifacts.excelLocateFailed": "\u5DF2\u4FDD\u5B58\u533A\u57DF\u4F4D\u4E8E\u5F53\u524D\u5DE5\u4F5C\u8868\uFF0C\u8BF7\u5728\u8868\u683C\u4E2D\u624B\u52A8\u9009\u4E2D\u5BF9\u5E94\u533A\u57DF",
   "artifacts.imageLocateFailed": "\u65E0\u6CD5\u5728\u5F53\u524D\u56FE\u7247\u4E2D\u5B9A\u4F4D\u8BE5\u533A\u57DF",
+  "artifacts.otherPage": "\u8BE5\u6279\u6CE8\u4F4D\u4E8E\u6210\u679C\u7269\u7684\u53E6\u4E00\u9875\u9762\uFF0C\u8BF7\u5148\u5207\u6362\u5230\u5BF9\u5E94\u9875\u9762",
+  "artifacts.excelOtherSheet": "\u8BE5\u6279\u6CE8\u4F4D\u4E8E\u5176\u4ED6\u5DE5\u4F5C\u8868\uFF0C\u8BF7\u5148\u5207\u6362\u5230\u5BF9\u5E94\u5DE5\u4F5C\u8868",
+  "artifacts.probeLost": "HTML \u9884\u89C8\u5DF2\u91CD\u65B0\u52A0\u8F7D\uFF0C\u6279\u6CE8\u63A2\u9488\u6682\u65F6\u4E0D\u53EF\u7528",
+  "artifacts.viewUnknown": "\u65E0\u6CD5\u8BFB\u53D6\u5F53\u524D HTML \u9875\u9762\u6807\u8BC6\uFF0C\u8BF7\u91CD\u8BD5",
   "artifacts.restoredTab": "\u5DF2\u5207\u6362\u5230\u76EE\u6807\u9884\u89C8",
   "artifacts.replyLocateNote": "\u8BE5\u6279\u6CE8\u6765\u81EA\u56DE\u590D\u6587\u5B57",
   "keyboard.hint": "Enter \u4FDD\u5B58 \xB7 Shift+Enter \u6362\u884C \xB7 Esc \u53D6\u6D88",
@@ -475,6 +483,8 @@ var en = {
   "pins.markerLabel": "Annotation {n}: {summary}",
   "pins.detached": "Detached",
   "pins.pageChanged": "The page has changed; pins may be stale",
+  "pins.otherPage": "On another page",
+  "pins.otherSheet": "On another sheet",
   "pins.injectFailed": "Cannot inject the annotation script into this page",
   "pins.crossOrigin": "Cross-origin iframes are not supported",
   "pins.shadowClosed": "Closed shadow root is unreachable; the host element was selected",
@@ -503,6 +513,8 @@ var en = {
   "attachment.screenshotFailed": "Screenshot failed",
   "attachment.detached": "May be detached",
   "attachment.pageChanged": "Page changed",
+  "attachment.otherPage": "On another page",
+  "attachment.otherSheet": "On another sheet",
   "attachment.siteTag": "Site extension",
   "attachment.syncing": "Saving\u2026",
   "attachment.syncError": "Could not save: {reason}",
@@ -637,8 +649,12 @@ var en = {
   "artifacts.page": "Page {n}",
   "artifacts.file": "File",
   "artifacts.pdfLocateFailed": "Could not locate that text on the current PDF page",
-  "artifacts.excelLocateFailed": "Saved range {range}; locate it manually in the sheet",
+  "artifacts.excelLocateFailed": "The saved range is on the current sheet; select the matching range in the sheet",
   "artifacts.imageLocateFailed": "Could not locate that region on the current image",
+  "artifacts.otherPage": "This annotation belongs to another page of the artifact; switch to that page first",
+  "artifacts.excelOtherSheet": "This annotation belongs to another sheet; switch to that sheet first",
+  "artifacts.probeLost": "The HTML preview reloaded and the annotation probe is unavailable",
+  "artifacts.viewUnknown": "Could not read the current HTML page identity; try again",
   "artifacts.restoredTab": "Switched to the target preview",
   "artifacts.replyLocateNote": "This annotation comes from reply text",
   "keyboard.hint": "Enter to save \xB7 Shift+Enter for newline \xB7 Esc to cancel",
@@ -785,6 +801,12 @@ function cleanArtifact(value) {
   if (resourceAddress) out.resourceAddress = resourceAddress;
   const mime = cleanString(value.mimeType, 100);
   if (mime) out.mimeType = mime;
+  if (kind === "html") {
+    const viewKey = cleanString(value.viewKey, 200);
+    if (viewKey) out.viewKey = viewKey;
+    const viewLabel = cleanString(value.viewLabel, 200);
+    if (viewLabel) out.viewLabel = viewLabel;
+  }
   if (kind === "pdf" || kind === "office") {
     const page = finiteNumber(value.pageNumber);
     if (page === null || !Number.isInteger(page) || page < 1) throw new PinpointValidationError("invalid-artifact", "pageNumber must be a positive integer");
@@ -1512,6 +1534,54 @@ function placeAnchoredCard(target, card, viewport, gap = 10, margin = 10) {
   }
   return clampFloatingPosition({ x, y }, card, viewport, margin);
 }
+function imageContentRect(imageBox, naturalWidth, naturalHeight, fit = "fill", positionX = 0.5, positionY = 0.5) {
+  if (!(naturalWidth > 0) || !(naturalHeight > 0) || imageBox.width <= 0 || imageBox.height <= 0) return { ...imageBox };
+  const mode = fit === "contain" || fit === "cover" || fit === "none" || fit === "scale-down" ? fit : "fill";
+  if (mode === "fill") return { ...imageBox };
+  let sx = imageBox.width / naturalWidth;
+  let sy = imageBox.height / naturalHeight;
+  if (mode === "contain") {
+    const s = Math.min(sx, sy);
+    sx = s;
+    sy = s;
+  } else if (mode === "scale-down") {
+    const s = Math.min(1, Math.min(sx, sy));
+    sx = s;
+    sy = s;
+  } else if (mode === "cover") {
+    const s = Math.max(sx, sy);
+    sx = s;
+    sy = s;
+  } else if (mode === "none") {
+    sx = 1;
+    sy = 1;
+  }
+  const width = naturalWidth * sx;
+  const height = naturalHeight * sy;
+  return {
+    x: imageBox.x + (imageBox.width - width) * positionX,
+    y: imageBox.y + (imageBox.height - height) * positionY,
+    width,
+    height
+  };
+}
+function parseObjectPosition(raw, box) {
+  const tokens = String(raw || "50% 50%").trim().split(/\s+/);
+  const factor = (token, size) => {
+    const t = token.toLowerCase();
+    if (t === "left" || t === "top") return 0;
+    if (t === "right" || t === "bottom") return 1;
+    if (t === "center") return 0.5;
+    const pct = /^(-?\d+(?:\.\d+)?)%$/.exec(t);
+    if (pct) return Math.max(0, Math.min(1, Number(pct[1]) / 100));
+    const px = /^(-?\d+(?:\.\d+)?)px$/.exec(t);
+    if (px && size > 0) return Math.max(0, Math.min(1, Number(px[1]) / size));
+    return 0.5;
+  };
+  const x = factor(tokens[0] || "50%", box.width);
+  const y = factor(tokens[1] || tokens[0] || "50%", box.height);
+  return { x, y };
+}
 function imageDisplayRect(imageRect, imageBox, naturalWidth, naturalHeight) {
   if (!(naturalWidth > 0) || !(naturalHeight > 0) || imageBox.width <= 0 || imageBox.height <= 0) return null;
   const sx = imageBox.width / naturalWidth;
@@ -1736,8 +1806,9 @@ function originOfUrl(url) {
 function browserSurfaceKey(sessionId, url, documentId) {
   return sessionId + ":browser:" + urlWithoutHash(url) + ":" + documentId;
 }
-function artifactSurfaceKey(sessionId, resourceAddress, filePath, fallback = "preview") {
-  return sessionId + ":artifact:" + (resourceAddress || filePath || fallback);
+function artifactSurfaceKey(sessionId, resourceAddress, filePath, fallback = "preview", viewKey) {
+  const base2 = resourceAddress || filePath || fallback;
+  return sessionId + ":artifact:" + base2 + (viewKey ? "#" + encodeURIComponent(viewKey) : "");
 }
 function replySurfaceKey(sessionId, messageId, blockIndex) {
   return sessionId + ":reply:" + messageId + ":" + blockIndex;
@@ -1761,14 +1832,20 @@ function browserAnchorState(item, sessionId, url, documentId) {
   if (item.documentId && documentId && item.documentId !== documentId) return "page-changed";
   return "ok";
 }
-function artifactAnchorState(item, sessionId, resourceAddress, filePath) {
-  if (!sessionId || !isArtifactItem(item) || !item.artifact) return "page-changed";
-  const prefix = sessionId + ":artifact:";
-  if (!item.surfaceKey.startsWith(prefix)) return "page-changed";
-  const id = item.artifact.resourceAddress || item.artifact.filePath || "";
-  const current = resourceAddress || filePath || "";
-  if (id && current && id !== current) return "page-changed";
-  if (item.artifact.filePath && filePath && item.artifact.filePath !== filePath && !item.artifact.resourceAddress) return "page-changed";
+function artifactFileMatches(item, sessionId, resourceAddress, filePath) {
+  if (!sessionId || !isArtifactItem(item) || !item.artifact) return false;
+  if (!item.surfaceKey.startsWith(sessionId + ":artifact:")) return false;
+  const itemRes = item.artifact.resourceAddress;
+  const itemPath = item.artifact.filePath;
+  if (itemRes && resourceAddress && itemRes === resourceAddress) return true;
+  if (itemPath && filePath && itemPath === filePath) return true;
+  return false;
+}
+function artifactAnchorState(item, sessionId, resourceAddress, filePath, viewKey) {
+  if (!artifactFileMatches(item, sessionId, resourceAddress, filePath)) return "page-changed";
+  if (item.artifact?.kind === "html") {
+    if (!item.artifact.viewKey || !viewKey || item.artifact.viewKey !== viewKey) return "page-changed";
+  }
   return "ok";
 }
 function itemsOnSurface(items, sessionId, surface) {
@@ -1793,7 +1870,12 @@ function itemsOnSurface(items, sessionId, surface) {
     } else if (info.kind === "image") {
       if (item.artifact?.kind !== "image") return false;
     }
-    return artifactAnchorState(item, sessionId, info.resourceAddress, info.filePath) !== "page-changed" || !(item.artifact?.resourceAddress || item.artifact?.filePath || info.resourceAddress || info.filePath);
+    if (artifactAnchorState(item, sessionId, info.resourceAddress, info.filePath, info.viewKey) === "page-changed") return false;
+    if (info.kind === "excel") {
+      if (!info.sheetName || !item.artifact?.sheetName) return false;
+      return item.artifact.sheetName === info.sheetName;
+    }
+    return true;
   });
 }
 function itemTargetSummary(item, t) {
@@ -1822,7 +1904,11 @@ function itemTargetSummary(item, t) {
 }
 function itemGroupKey(item, sessionId) {
   if (isReplyItem(item)) return "reply:" + (item.replyText?.messageId ?? "");
-  if (item.artifact) return "artifact:" + (item.artifact.resourceAddress || item.artifact.filePath || item.artifact.kind);
+  if (item.artifact) {
+    const id = item.artifact.resourceAddress || item.artifact.filePath || item.artifact.kind;
+    const scope = item.artifact.kind === "html" ? item.artifact.viewKey || "legacy" : item.artifact.kind === "excel" ? item.artifact.sheetName || "" : item.artifact.kind === "pdf" || item.artifact.kind === "office" ? String(item.artifact.pageNumber || "") : "";
+    return "artifact:" + id + (scope ? ":" + scope : "");
+  }
   return "browser:" + urlWithoutHash(item.pageUrl || "") + ":" + (item.documentId || "");
 }
 function groupItems(items, sessionId, t) {
@@ -1839,7 +1925,11 @@ function groupItems(items, sessionId, t) {
       } else if (item.artifact) {
         kind = "artifact";
         const name = item.artifact.filePath ? item.artifact.filePath.split(/[\\/]/).pop() || "" : item.artifact.resourceAddress || t("attachment.groupArtifact");
-        label = name;
+        let scope = "";
+        if (item.artifact.kind === "html") scope = item.artifact.viewLabel || "";
+        else if (item.artifact.kind === "excel") scope = item.artifact.sheetName || "";
+        else if ((item.artifact.kind === "pdf" || item.artifact.kind === "office") && item.artifact.pageNumber) scope = t("artifacts.page", { n: item.artifact.pageNumber });
+        label = scope ? name + " \xB7 " + scope : name;
       } else {
         label = item.pageTitle || item.pageUrl || t("attachment.groupBrowser");
       }
@@ -1876,7 +1966,7 @@ function buildSurfaceKey(sessionId, draft) {
     return replySurfaceKey(sessionId, draft.replyText.messageId, draft.replyText.blockIndex);
   }
   if (draft.artifact) {
-    return artifactSurfaceKey(sessionId, draft.artifact.resourceAddress, draft.artifact.filePath, draft.artifact.kind);
+    return artifactSurfaceKey(sessionId, draft.artifact.resourceAddress, draft.artifact.filePath, draft.artifact.kind, draft.artifact.viewKey);
   }
   return browserSurfaceKey(sessionId, draft.pageUrl || "", draft.documentId || "");
 }
@@ -1930,17 +2020,17 @@ function buildAnnotationItem(input) {
 }
 
 // src/client/browser/probe-source.ts
-var PROBE_VERSION = 1;
+var PROBE_VERSION = 2;
 var PROBE_GLOBAL = "__dshPinpointProbe";
 var PROBE_SOURCE = [
   "(function () {",
   "  'use strict';",
   '  var G = "__dshPinpointProbe";',
-  "  var VERSION = 1;",
+  "  var VERSION = 2;",
   "  var existing = window[G];",
   "  if (existing && existing.version === VERSION) return true;",
   "  var BS = String.fromCharCode(92);",
-  "  var state = { picking: false, documentId: (function () { try { if (window.crypto && crypto.randomUUID) return crypto.randomUUID(); } catch (e) {} return 'doc-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10); })(), preview: null, history: [], historyIndex: -1, siteDecl: null };",
+  "  var state = { picking: false, documentId: (function () { try { if (window.crypto && crypto.randomUUID) return crypto.randomUUID(); } catch (e) {} return 'doc-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10); })(), preview: null, history: [], historyIndex: -1, siteDecl: null, viewObserver: null, viewCleanup: [] };",
   "  var SKIP_TAGS = { SCRIPT: 1, STYLE: 1, NOSCRIPT: 1, META: 1, LINK: 1, HEAD: 1, TITLE: 1, BASE: 1, TEMPLATE: 1 };",
   "  var SEMANTIC = { P: 1, LI: 1, BUTTON: 1, A: 1, TD: 1, TH: 1, LABEL: 1, H1: 1, H2: 1, H3: 1, H4: 1, H5: 1, H6: 1, INPUT: 1, SELECT: 1, TEXTAREA: 1, SUMMARY: 1, FIGCAPTION: 1, BLOCKQUOTE: 1, PRE: 1, CODE: 1, IMG: 1, SVG: 1 };",
   "  var INLINE = { SPAN: 1, EM: 1, STRONG: 1, B: 1, I: 1, SMALL: 1, CODE: 1, MARK: 1, BR: 1, SUB: 1, SUP: 1, U: 1, S: 1, ABBR: 1, TIME: 1 };",
@@ -2238,6 +2328,276 @@ var PROBE_SOURCE = [
   "    }",
   "    return target;",
   "  }",
+  "  function normViewText(v) { return String(v || '').replace(/\\s+/g, ' ').trim(); }",
+  "  function hash32(v) {",
+  "    var h = 2166136261;",
+  "    var s = String(v || '');",
+  "    for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = (h + (h << 1) + (h << 4) + (h << 7) + (h << 8) + (h << 24)) >>> 0; }",
+  "    return ('0000000' + h.toString(36)).slice(-7);",
+  "  }",
+  "  function styleVisible(el) {",
+  "    if (!el || !el.isConnected) return false;",
+  "    var cur = el;",
+  "    var guard = 0;",
+  "    while (cur && cur.nodeType === 1 && guard++ < 40) {",
+  "      try { if (cur.hidden || (cur.getAttribute && (cur.getAttribute('aria-hidden') === 'true' || cur.hasAttribute('inert')))) return false; } catch (e) {}",
+  "      try {",
+  "        var cs = getComputedStyle(cur);",
+  "        if (cs.display === 'none' || cs.visibility === 'hidden' || cs.visibility === 'collapse' || Number(cs.opacity) === 0) return false;",
+  "      } catch (e) {}",
+  "      cur = cur.parentElement;",
+  "    }",
+  "    return true;",
+  "  }",
+  "  function viewElVisible(el) {",
+  "    if (!el || !el.isConnected || !styleVisible(el)) return false;",
+  "    var r = el.getBoundingClientRect();",
+  "    if (r.width < 8 || r.height < 8) return false;",
+  "    if (r.bottom <= 0 || r.right <= 0) return false;",
+  "    if (r.top >= (window.innerHeight || 1e9) || r.left >= (window.innerWidth || 1e9)) return false;",
+  "    return true;",
+  "  }",
+  "  function isVisibleTarget(el) {",
+  "    if (!el || !el.isConnected || !styleVisible(el)) return false;",
+  "    var r = el.getBoundingClientRect();",
+  "    return r.width > 0.5 && r.height > 0.5;",
+  "  }",
+  "  function viewRootSignature(el) {",
+  "    var tag = tagOf(el);",
+  "    var id = el.id ? '#' + el.id : '';",
+  "    var classes = [];",
+  "    try {",
+  "      var list = el.classList || [];",
+  "      for (var i = 0; i < list.length && classes.length < 2; i++) {",
+  "        var c = list[i];",
+  "        if (!isStableClass(c) || /^(is-|has-)/.test(c) || c === 'active' || c === 'show' || c === 'visible' || c === 'hidden') continue;",
+  "        classes.push(c);",
+  "      }",
+  "    } catch (e) {}",
+  "    var cls = classes.join('.');",
+  "    var data = '';",
+  "    var attrs = ['data-page', 'data-view', 'data-screen', 'data-route', 'data-step'];",
+  "    for (var j = 0; j < attrs.length; j++) {",
+  "      var av = el.getAttribute && el.getAttribute(attrs[j]);",
+  "      if (av) data += '[' + attrs[j] + '=' + String(av).slice(0, 80) + ']';",
+  "    }",
+  "    var heading = '';",
+  "    if (!id && !data) {",
+  "      try {",
+  "        var h = el.querySelector('h1,h2,h3,[role=heading]');",
+  "        if (h && styleVisible(h)) heading = normViewText(h.textContent).slice(0, 60);",
+  "        if (!heading) heading = normViewText(el.textContent).slice(0, 60);",
+  "      } catch (e) {}",
+  "    }",
+  "    return tag + id + (cls ? '.' + cls : '') + data + (heading ? '|' + heading : '');",
+  "  }",
+  "  function computeViewInfo() {",
+  "    var route = '';",
+  "    try {",
+  "      var loc = window.location;",
+  "      if (loc.protocol === 'blob:') route = (loc.search || '') + (loc.hash || '');",
+  "      else route = (loc.pathname || '') + (loc.search || '') + (loc.hash || '');",
+  "    } catch (e) {}",
+  "    var explicitRoute = '';",
+  "    try {",
+  "      var b = document.body;",
+  "      var de = document.documentElement;",
+  "      explicitRoute = (b && b.getAttribute('data-route')) || (de && de.getAttribute('data-route')) || (b && b.getAttribute('data-pinpoint-route')) || '';",
+  "      if (explicitRoute) route = explicitRoute;",
+  "    } catch (e) {}",
+  "    var explicitView = '';",
+  "    var explicitLabel = '';",
+  "    try {",
+  "      var es = ['[data-pinpoint-view]', '[data-view-key]', '[data-page-key]'];",
+  "      for (var ei = 0; ei < es.length && !explicitView; ei++) {",
+  "        var els = document.querySelectorAll(es[ei]);",
+  "        for (var ej = 0; ej < els.length && ej < 20; ej++) {",
+  "          if (!viewElVisible(els[ej])) continue;",
+  "          var attr = es[ei].slice(1, -1);",
+  "          explicitView = String(els[ej].getAttribute(attr) || '').slice(0, 120);",
+  "          explicitLabel = String(els[ej].getAttribute('data-pinpoint-view-label') || els[ej].getAttribute('data-view-label') || '').slice(0, 80);",
+  "          if (explicitView) break;",
+  "        }",
+  "      }",
+  "    } catch (e) {}",
+  "    var roots = [];",
+  "    if (!explicitView) {",
+  "      try {",
+  `        var rsel = '[data-page],[data-view],[data-screen],[data-route],[role="tabpanel"],main > section,main > div,body > section';`,
+  "        var found = document.querySelectorAll(rsel);",
+  "        for (var ri = 0; ri < found.length && roots.length < 4; ri++) {",
+  "          if (!viewElVisible(found[ri])) continue;",
+  "          roots.push(viewRootSignature(found[ri]));",
+  "        }",
+  "      } catch (e) {}",
+  "      if (roots.length === 0) {",
+  "        try {",
+  "          var main = document.querySelector('main') || document.body;",
+  "          if (main) {",
+  "            var h2 = main.querySelector('h1,h2,h3,[role=heading]');",
+  "            roots.push(tagOf(main) + '|' + (h2 && styleVisible(h2) ? normViewText(h2.textContent).slice(0, 60) : '') + '|' + normViewText(main.textContent).slice(0, 80));",
+  "          }",
+  "        } catch (e) {}",
+  "      }",
+  "    }",
+  "    var activeNav = '';",
+  "    try {",
+  `      var nsel = ['[aria-current="page"]', '[aria-current="true"]', 'nav [aria-selected="true"]', '[role="tab"][aria-selected="true"]', 'nav .active', 'nav .is-active', '.nav .active', '.nav .is-active', '.sidebar .active', '.sidebar .is-active', '.menu .active', '.menu .is-active', 'aside .active', 'aside .is-active', '[role="navigation"] .active', '[role="navigation"] .is-active'];`,
+  "      for (var ni = 0; ni < nsel.length && !activeNav; ni++) {",
+  "        var navs = document.querySelectorAll(nsel[ni]);",
+  "        for (var nj = 0; nj < navs.length && nj < 20; nj++) {",
+  "          if (!viewElVisible(navs[nj])) continue;",
+  "          var nt = normViewText(navs[nj].textContent || navs[nj].getAttribute('aria-label') || navs[nj].title || '');",
+  "          if (nt && nt.length <= 80) { activeNav = nt; break; }",
+  "        }",
+  "      }",
+  "    } catch (e) {}",
+  "    var label = explicitLabel || activeNav || '';",
+  "    if (!label) {",
+  "      try {",
+  "        var hs = document.querySelectorAll('h1,h2,[role=heading]');",
+  "        for (var hi = 0; hi < hs.length && hi < 30; hi++) {",
+  "          if (!viewElVisible(hs[hi])) continue;",
+  "          var ht = normViewText(hs[hi].textContent);",
+  "          if (ht) { label = ht.slice(0, 80); break; }",
+  "        }",
+  "      } catch (e) {}",
+  "    }",
+  "    if (!label) label = normViewText(document.title).slice(0, 80);",
+  "    var material = 'route=' + route + '|explicit=' + explicitView + '|roots=' + roots.join(';') + '|nav=' + activeNav;",
+  "    return { route: route.slice(0, 300), viewKey: 'v1-' + hash32(material), viewLabel: label.slice(0, 80) };",
+  "  }",
+  "  function normTextMap(container) {",
+  "    var walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT);",
+  "    var nodes = [];",
+  "    var normalized = '';",
+  "    var map = [];",
+  "    var node = null;",
+  "    var guard = 0;",
+  "    while (guard++ < 20000 && (node = walker.nextNode())) {",
+  "      var value = node.nodeValue || '';",
+  "      if (!value) continue;",
+  "      var nodeIndex = nodes.length;",
+  "      nodes.push(node);",
+  "      for (var i = 0; i < value.length; i++) {",
+  "        var ch = value.charAt(i);",
+  "        if (/\\s/.test(ch)) {",
+  "          if (normalized.length > 0 && normalized.charAt(normalized.length - 1) !== ' ') { normalized += ' '; map.push({ n: nodeIndex, o: i }); }",
+  "        } else {",
+  "          normalized += ch;",
+  "          map.push({ n: nodeIndex, o: i });",
+  "        }",
+  "      }",
+  "    }",
+  "    return { nodes: nodes, normalized: normalized, map: map };",
+  "  }",
+  "  function textRects(containerSelector, selectedText, prefix, suffix) {",
+  "    var container = containerSelector ? queryOne(containerSelector, document) : document.body;",
+  "    if (!container || !styleVisible(container)) return { found: false, rects: [] };",
+  "    var needle = normViewText(selectedText).slice(0, 4000);",
+  "    if (!needle) return { found: false, rects: [] };",
+  "    var ctx = normTextMap(container);",
+  "    var hay = ctx.normalized;",
+  "    var idx = -1;",
+  "    if (hay) {",
+  "      var pre = normViewText(prefix);",
+  "      var suf = normViewText(suffix);",
+  "      var from = 0;",
+  "      var fallback = -1;",
+  "      while (true) {",
+  "        var at = hay.indexOf(needle, from);",
+  "        if (at < 0) break;",
+  "        if (fallback < 0) fallback = at;",
+  "        var before = pre ? hay.slice(Math.max(0, at - pre.length), at) : '';",
+  "        var after = suf ? hay.slice(at + needle.length, at + needle.length + suf.length) : '';",
+  "        if ((!pre || before === pre) && (!suf || after === suf)) { idx = at; break; }",
+  "        from = at + Math.max(1, needle.length);",
+  "      }",
+  "      if (idx < 0) idx = fallback;",
+  "    }",
+  "    if (idx < 0 || !ctx.map.length) return { found: false, rects: [] };",
+  "    var first = ctx.map[idx];",
+  "    var last = ctx.map[Math.min(ctx.map.length - 1, idx + needle.length - 1)];",
+  "    if (!first || !last) return { found: false, rects: [] };",
+  "    var startNode = ctx.nodes[first.n];",
+  "    var endNode = ctx.nodes[last.n];",
+  "    if (!startNode || !endNode) return { found: false, rects: [] };",
+  "    try {",
+  "      var range = document.createRange();",
+  "      range.setStart(startNode, first.o);",
+  "      range.setEnd(endNode, Math.min(endNode.nodeValue.length, last.o + 1));",
+  "      var list = range.getClientRects();",
+  "      var rects = [];",
+  "      for (var i = 0; i < list.length && rects.length < 40; i++) {",
+  "        var rr = list[i];",
+  "        if (rr.width < 0.5 || rr.height < 0.5) continue;",
+  "        rects.push({ x: r2(rr.left), y: r2(rr.top), width: r2(rr.width), height: r2(rr.height) });",
+  "      }",
+  "      return { found: rects.length > 0, rects: rects };",
+  "    } catch (e) { return { found: false, rects: [] }; }",
+  "  }",
+  "  var viewWatchInstalled = false;",
+  "  var viewLastKey = '';",
+  "  var viewTimer = null;",
+  "  var geomTimer = null;",
+  "  function postFrameEvent(kind, info) {",
+  "    try {",
+  "      if (window.parent && window.parent !== window) {",
+  "        window.parent.postMessage({ __dshPinpointFrameEvent: 1, kind: kind, viewKey: info && info.viewKey ? info.viewKey : '', route: info && info.route ? info.route : '' }, '*');",
+  "      }",
+  "    } catch (e) {}",
+  "  }",
+  "  function checkViewChange() {",
+  "    try {",
+  "      var info = computeViewInfo();",
+  "      if (!viewLastKey) { viewLastKey = info.viewKey; return; }",
+  "      if (info.viewKey !== viewLastKey) { viewLastKey = info.viewKey; postFrameEvent('view', info); }",
+  "    } catch (e) {}",
+  "  }",
+  "  function scheduleViewCheck() {",
+  "    if (viewTimer) return;",
+  "    viewTimer = setTimeout(function () { viewTimer = null; checkViewChange(); }, 80);",
+  "  }",
+  "  function scheduleGeometryEvent() {",
+  "    if (geomTimer) return;",
+  "    geomTimer = setTimeout(function () { geomTimer = null; postFrameEvent('geometry', null); }, 40);",
+  "  }",
+  "  function installViewWatch() {",
+  "    if (viewWatchInstalled) return;",
+  "    viewWatchInstalled = true;",
+  "    try { viewLastKey = computeViewInfo().viewKey; } catch (e) { viewLastKey = ''; }",
+  "    try {",
+  "      var addWatch = function (type, fn, capture) {",
+  "        window.addEventListener(type, fn, capture);",
+  "        state.viewCleanup.push(function () { try { window.removeEventListener(type, fn, capture); } catch (e) {} });",
+  "      };",
+  "      addWatch('hashchange', scheduleViewCheck, false);",
+  "      addWatch('popstate', scheduleViewCheck, false);",
+  "      addWatch('pageshow', scheduleViewCheck, false);",
+  "      addWatch('scroll', scheduleGeometryEvent, true);",
+  "      addWatch('resize', scheduleGeometryEvent, false);",
+  "    } catch (e) {}",
+  "    try {",
+  "      var hist = window.history;",
+  "      if (hist && typeof hist.pushState === 'function') {",
+  "        var origPush = hist.pushState;",
+  "        var origReplace = hist.replaceState;",
+  "        var wrappedPush = function () { var res = origPush.apply(this, arguments); scheduleViewCheck(); return res; };",
+  "        var wrappedReplace = function () { var res = origReplace.apply(this, arguments); scheduleViewCheck(); return res; };",
+  "        hist.pushState = wrappedPush;",
+  "        hist.replaceState = wrappedReplace;",
+  "        state.viewCleanup.push(function () { try { if (hist.pushState === wrappedPush) hist.pushState = origPush; if (hist.replaceState === wrappedReplace) hist.replaceState = origReplace; } catch (e) {} });",
+  "      }",
+  "    } catch (e) {}",
+  "    try {",
+  "      if (typeof MutationObserver === 'function') {",
+  "        var mo = new MutationObserver(function () { scheduleViewCheck(); });",
+  "        mo.observe(document.documentElement || document, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['class', 'style', 'hidden', 'aria-hidden', 'aria-selected', 'aria-current', 'data-page', 'data-view', 'data-screen', 'data-route', 'data-active', 'data-pinpoint-view', 'open'] });",
+  "        state.viewObserver = mo;",
+  "        state.viewCleanup.push(function () { try { mo.disconnect(); } catch (e) {} });",
+  "      }",
+  "    } catch (e) {}",
+  "  }",
   "  function getPageInfo() {",
   "    var theme = 'light';",
   "    try {",
@@ -2248,7 +2608,9 @@ var PROBE_SOURCE = [
   "        if (/dark/i.test(cls)) theme = 'dark';",
   "      }",
   "    } catch (e) {}",
-  "    return { url: String(location.href || ''), title: String(document.title || ''), documentId: state.documentId, viewport: { width: window.innerWidth || 0, height: window.innerHeight || 0, scrollX: window.scrollX || 0, scrollY: window.scrollY || 0 }, dpr: window.devicePixelRatio || 1, theme: theme, readyState: document.readyState };",
+  "    var view = { route: '', viewKey: '', viewLabel: '' };",
+  "    try { view = computeViewInfo(); } catch (e) {}",
+  "    return { url: String(location.href || ''), title: String(document.title || ''), documentId: state.documentId, viewport: { width: window.innerWidth || 0, height: window.innerHeight || 0, scrollX: window.scrollX || 0, scrollY: window.scrollY || 0 }, dpr: window.devicePixelRatio || 1, theme: theme, readyState: document.readyState, route: view.route, viewKey: view.viewKey, viewLabel: view.viewLabel };",
   "  }",
   "  function hitTest(x, y) {",
   "    var desc = findDeepElement(document, x, y, 0);",
@@ -2615,29 +2977,35 @@ var PROBE_SOURCE = [
   "  }",
   "  function getVersion() { return VERSION; }",
   "  function teardown() {",
+  "    try { if (state.viewCleanup && state.viewCleanup.length) { for (var ci = 0; ci < state.viewCleanup.length; ci++) { try { state.viewCleanup[ci](); } catch (e2) {} } state.viewCleanup = []; } } catch (e) {}",
+  "    try { if (state.viewObserver && state.viewObserver.disconnect) state.viewObserver.disconnect(); } catch (e) {}",
+  "    try { if (viewTimer) clearTimeout(viewTimer); if (geomTimer) clearTimeout(geomTimer); } catch (e) {}",
   "    try { clearPreview(); } catch (e) {}",
   "    try { removeSiteBridge(); } catch (e) {}",
   "    try { delete window[G]; } catch (e) {}",
   "    return true;",
   "  }",
+  "  installViewWatch();",
   "  var api = {",
   "    version: VERSION,",
   "    getVersion: getVersion,",
   "    getPageInfo: getPageInfo,",
   "    hitTest: hitTest,",
   "    hitTestMode: hitTestMode,",
-  "    describe: function (selector, hintRect) {",
+  "    describe: function (selector, hintRect, visibleOnly) {",
   "      var ctx = resolveSelector(selector, document);",
   "      if (!ctx) return { found: false, detached: true };",
   "      var list = [];",
   "      try { list = Array.prototype.slice.call(ctx.root.querySelectorAll(ctx.local)); } catch (e) { list = []; }",
+  "      if (visibleOnly) list = list.filter(isVisibleTarget);",
   "      var el = chooseBest(list, hintRect);",
   "      if (!el) return { found: false, detached: true };",
-  "      return { found: true, detached: false, target: describeElement(el), matches: list.length };",
+  "      return { found: true, detached: false, target: describeElement(el), matches: list.length, visible: isVisibleTarget(el) };",
   "    },",
   "    elementsInRect: elementsInRect,",
   "    scrollBy: scrollBy,",
   "    getSelection: getSelection,",
+  "    textRects: textRects,",
   "    selectTextBetweenPoints: selectTextBetweenPoints,",
   "    getComputedStyles: getComputedStyles,",
   "    reveal: reveal,",
@@ -2722,8 +3090,9 @@ function visible(el, min = 12) {
   let guard = 0;
   while (cur && guard++ < 40) {
     if (cur instanceof HTMLElement && cur.hidden) return false;
+    if (cur.getAttribute("aria-hidden") === "true" || cur.hasAttribute("inert")) return false;
     const cs = getComputedStyle(cur);
-    if (cs.display === "none" || cs.visibility === "hidden") return false;
+    if (cs.display === "none" || cs.visibility === "hidden" || cs.visibility === "collapse" || Number(cs.opacity) === 0) return false;
     cur = cur.parentElement;
   }
   return true;
@@ -2737,7 +3106,9 @@ function findVisibleSessionPanel(sessionId) {
   }
   const matching = panels.filter((el) => !sessionId || el.getAttribute("data-sidebar-right-session") === sessionId);
   for (const el of matching) {
-    if (el.hidden) continue;
+    if (el.hidden || el.getAttribute("aria-hidden") === "true" || el.hasAttribute("inert")) continue;
+    const cs = getComputedStyle(el);
+    if (cs.display === "none" || cs.visibility === "hidden" || cs.visibility === "collapse") continue;
     const r = el.getBoundingClientRect();
     if (r.width < 80 || r.height < 80) continue;
     return el;
@@ -2799,6 +3170,12 @@ function readPathLabel(container) {
   const text = (title || el.textContent || "").trim();
   return text || void 0;
 }
+function readExcelSheetName(container) {
+  const el = container.querySelector(PREVIEW_SELECTORS.excelActiveSheet);
+  if (!el) return void 0;
+  const raw = (el.textContent || "").trim().split(/\n/)[0]?.trim();
+  return raw || void 0;
+}
 function kindFromPath(path, fallback) {
   const ext = fileExtensionOf(path);
   if (ext === "docx" || ext === "pptx") return "office";
@@ -2831,12 +3208,16 @@ function discoverArtifact(sidebarRight, sessionId) {
     } catch {
       bodies = [];
     }
-  }
-  if (bodies.length === 0) {
+    if (bodies.length === 0) return { info: null };
+  } else {
     try {
       bodies = Array.from(panel.querySelectorAll(PREVIEW_SELECTORS.tabBody)).filter((el) => el.tagName === "DIV");
     } catch {
       bodies = [];
+    }
+    if (bodies.length > 1) {
+      const focused = bodies.filter((el) => Boolean(el.closest("[data-dockkit-pane-active], [data-dockkit-float-active]")));
+      if (focused.length > 0) bodies = focused;
     }
   }
   bodies = bodies.filter((el) => visible(el, 40));
@@ -2870,6 +3251,10 @@ function discoverArtifact(sidebarRight, sessionId) {
     if (resourceAddress) info.resourceAddress = resourceAddress;
     if (activeTabId) info.tabId = activeTabId;
     if (kind === "html") info.mimeType = "text/html";
+    if (kind === "excel") {
+      const sheetName = readExcelSheetName(container);
+      if (sheetName) info.sheetName = sheetName;
+    }
     return { info };
   }
   return { info: null };
@@ -2920,7 +3305,14 @@ function getImageGeometry(info) {
   const naturalWidth = img.naturalWidth || Number(img.getAttribute("width")) || 0;
   const naturalHeight = img.naturalHeight || Number(img.getAttribute("height")) || 0;
   if (!(naturalWidth > 0) || !(naturalHeight > 0) || box.width < 1 || box.height < 1) return null;
-  return { img, box, naturalWidth, naturalHeight };
+  let contentBox = box;
+  try {
+    const cs = getComputedStyle(img);
+    const pos = parseObjectPosition(cs.objectPosition || "50% 50%", { width: box.width, height: box.height });
+    contentBox = imageContentRect(box, naturalWidth, naturalHeight, cs.objectFit || "fill", pos.x, pos.y);
+  } catch {
+  }
+  return { img, box, contentBox, naturalWidth, naturalHeight };
 }
 function pageElements(info) {
   return Array.from(info.container.querySelectorAll(PREVIEW_SELECTORS.pdfPage));
@@ -3103,7 +3495,10 @@ function selectedTextInPreview(info) {
   }
 }
 function isPreviewElementVisible(info) {
-  return visible(info.container, 40) && visible(info.previewEl, 12);
+  if (!visible(info.container, 40) || !visible(info.previewEl, 12)) return false;
+  const viewport = { x: 0, y: 0, width: window.innerWidth, height: window.innerHeight };
+  const clipped = visibleRectOf(info.previewEl, viewport);
+  return Boolean(clipped && clipped.width >= 12 && clipped.height >= 12);
 }
 
 // src/client/artifacts/html-bridge.ts
@@ -3118,6 +3513,7 @@ var HTML_BRIDGE_ALLOWED_METHODS = [
   "elementsInRect",
   "scrollBy",
   "getSelection",
+  "textRects",
   "selectTextBetweenPoints",
   "getComputedStyles",
   "reveal",
@@ -3184,14 +3580,34 @@ function createBridgeToken() {
 var ArtifactManager = class {
   constructor(sidebarRight) {
     __publicField(this, "sidebarRight");
+    __publicField(this, "handlers", {});
     __publicField(this, "htmlBridges", /* @__PURE__ */ new WeakMap());
     __publicField(this, "bridgeSet", /* @__PURE__ */ new Set());
+    __publicField(this, "watchedFrames", /* @__PURE__ */ new Map());
     __publicField(this, "rpcSeq", 0);
     __publicField(this, "messageListenerAttached", false);
     __publicField(this, "disposed", false);
     __publicField(this, "onWindowMessage", (event) => {
       const data = event.data;
-      if (!data || typeof data !== "object" || data[HTML_BRIDGE_FLAG] !== 1) return;
+      if (!data || typeof data !== "object") return;
+      if (data.__dshPinpointFrameEvent === 1) {
+        const kind = data.kind === "view" ? "view" : data.kind === "geometry" ? "geometry" : null;
+        if (!kind) return;
+        for (const iframe of this.watchedFrames.keys()) {
+          let win = null;
+          try {
+            win = iframe.contentWindow;
+          } catch {
+            continue;
+          }
+          if (win && win === event.source) {
+            this.emitFrameEvent(iframe, kind);
+            return;
+          }
+        }
+        return;
+      }
+      if (data[HTML_BRIDGE_FLAG] !== 1) return;
       for (const entry of [...this.bridgeSet]) {
         let win = null;
         try {
@@ -3214,6 +3630,50 @@ var ArtifactManager = class {
   }
   setSidebarRight(sidebarRight) {
     this.sidebarRight = sidebarRight;
+  }
+  setHandlers(handlers) {
+    this.handlers = handlers;
+  }
+  emitFrameEvent(iframe, kind) {
+    if (this.disposed) return;
+    try {
+      this.handlers.onFrameEvent?.(iframe, kind);
+    } catch {
+    }
+  }
+  watchFrame(iframe) {
+    this.installMessageListener();
+    for (const [frame, off] of [...this.watchedFrames]) {
+      if (frame.isConnected) continue;
+      off();
+      this.watchedFrames.delete(frame);
+      const stale = this.htmlBridges.get(frame);
+      if (stale) this.retireBridge(stale);
+    }
+    if (this.watchedFrames.has(iframe)) return;
+    const onLoad = () => {
+      const entry = this.htmlBridges.get(iframe);
+      if (entry?.installing) return;
+      if (entry) {
+        entry.loaded = false;
+        for (const pending of entry.pending.values()) {
+          clearTimeout(pending.timer);
+          pending.reject(new Error("bridge-reloaded"));
+        }
+        entry.pending.clear();
+      }
+      this.emitFrameEvent(iframe, "load");
+    };
+    try {
+      iframe.addEventListener("load", onLoad);
+    } catch {
+    }
+    this.watchedFrames.set(iframe, () => {
+      try {
+        iframe.removeEventListener("load", onLoad);
+      } catch {
+      }
+    });
   }
   discover(sessionId) {
     const found = discoverArtifact(this.sidebarRight, sessionId);
@@ -3288,6 +3748,7 @@ var ArtifactManager = class {
   }
   retireBridge(entry) {
     if (!this.bridgeSet.delete(entry)) return;
+    entry.loaded = false;
     for (const pending of entry.pending.values()) {
       clearTimeout(pending.timer);
       pending.reject(new Error("bridge-disposed"));
@@ -3361,18 +3822,22 @@ var ArtifactManager = class {
       patchedSrc: "",
       generatedUrl: null,
       loaded: false,
+      installing: true,
       ready: Promise.resolve(false),
       pending: /* @__PURE__ */ new Map()
     };
     this.htmlBridges.set(iframe, entry);
     this.bridgeSet.add(entry);
-    entry.ready = this.runBridgeInstall(entry, originalSrc);
+    entry.ready = this.runBridgeInstall(entry, originalSrc).finally(() => {
+      entry.installing = false;
+    });
     return entry.ready;
   }
   /** Install the probe inside either an accessible HTML frame or a script-enabled opaque blob frame. */
-  async ensureHtmlProbe(info) {
+  async ensureHtmlProbe(info, force = false) {
     const iframe = this.htmlFrame(info);
     if (!iframe) return false;
+    this.watchFrame(iframe);
     if (inspectHtmlFrame(iframe).mode === "static") return false;
     let win = null;
     let doc = null;
@@ -3386,7 +3851,7 @@ var ArtifactManager = class {
     if (doc && win && doc.documentElement) {
       try {
         const existing = win[PROBE_GLOBAL];
-        if (existing && existing.version === PROBE_VERSION) return true;
+        if (!force && existing && existing.version === PROBE_VERSION) return true;
       } catch {
       }
       try {
@@ -3410,14 +3875,29 @@ var ArtifactManager = class {
     } catch {
       src = "";
     }
+    let entry0 = this.htmlBridges.get(iframe);
+    if (entry0?.installing) {
+      try {
+        return await entry0.ready;
+      } catch {
+        return false;
+      }
+    }
     if (!/^blob:/i.test(src)) return false;
-    let entry = this.htmlBridges.get(iframe);
-    if (entry && src !== entry.originalSrc && src !== entry.patchedSrc) {
+    let entry = entry0;
+    if (entry && (force || src !== entry.originalSrc && src !== entry.patchedSrc)) {
+      const original = entry.originalSrc;
       this.retireBridge(entry);
       entry = void 0;
+      src = original;
     }
     if (!entry) return await this.startHtmlBridge(iframe, src);
-    if (entry.loaded && src === entry.patchedSrc) return true;
+    if (!entry.loaded) {
+      const original = entry.originalSrc;
+      this.retireBridge(entry);
+      return await this.startHtmlBridge(iframe, original);
+    }
+    if (src === entry.patchedSrc) return true;
     try {
       return await entry.ready;
     } catch {
@@ -3469,6 +3949,13 @@ var ArtifactManager = class {
       }
     }
     this.messageListenerAttached = false;
+    for (const off of this.watchedFrames.values()) {
+      try {
+        off();
+      } catch {
+      }
+    }
+    this.watchedFrames.clear();
     for (const entry of [...this.bridgeSet]) this.retireBridge(entry);
     this.bridgeSet.clear();
     this.htmlBridges = /* @__PURE__ */ new WeakMap();
@@ -3501,6 +3988,7 @@ function elementVisible(el, minSize = 24) {
       if (cur.hidden) return false;
       if (cur.hasAttribute("inert")) return false;
     }
+    if (cur.getAttribute("aria-hidden") === "true") return false;
     const style = getComputedStyle(cur);
     if (style.display === "none" || style.visibility === "hidden" || style.visibility === "collapse") return false;
     if (Number(style.opacity) === 0) return false;
@@ -4541,15 +5029,26 @@ function syntheticTarget(rect, kind = "region") {
     nodePosition: { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 }
   };
 }
-function sameSurface(a, b) {
+function sameSurfaceIdentity(a, b) {
   if (a === b) return true;
   if (!a || !b || a.kind !== b.kind) return false;
-  if (!rectsEqual(a.rect, b.rect)) return false;
   if (a.kind === "browser" && b.kind === "browser") {
-    return a.available === b.available && a.probeReady === b.probeReady && a.page?.url === b.page?.url && a.page?.documentId === b.page?.documentId && a.page?.title === b.page?.title && a.unavailableReason === b.unavailableReason;
+    return a.page?.url === b.page?.url && a.page?.documentId === b.page?.documentId;
   }
   if (a.kind === "artifact" && b.kind === "artifact") {
-    return a.available === b.available && a.unavailableReason === b.unavailableReason && a.info.kind === b.info.kind && a.info.resourceAddress === b.info.resourceAddress && a.info.filePath === b.info.filePath && a.info.tabId === b.info.tabId && a.info.title === b.info.title && a.info.htmlMode === b.info.htmlMode;
+    return a.info.kind === b.info.kind && a.info.resourceAddress === b.info.resourceAddress && a.info.filePath === b.info.filePath && a.info.tabId === b.info.tabId && a.info.container === b.info.container && a.info.previewEl === b.info.previewEl && a.info.viewKey === b.info.viewKey && a.info.sheetName === b.info.sheetName;
+  }
+  return false;
+}
+function sameSurface(a, b) {
+  if (!sameSurfaceIdentity(a, b)) return false;
+  if (!a || !b) return a === b;
+  if (!rectsEqual(a.visibleRect ?? null, b.visibleRect ?? null)) return false;
+  if (a.kind === "browser" && b.kind === "browser") {
+    return a.available === b.available && a.probeReady === b.probeReady && a.page?.title === b.page?.title && a.unavailableReason === b.unavailableReason;
+  }
+  if (a.kind === "artifact" && b.kind === "artifact") {
+    return a.available === b.available && a.unavailableReason === b.unavailableReason && a.info.title === b.info.title && a.info.htmlMode === b.info.htmlMode && a.info.viewLabel === b.info.viewLabel && a.info.pageUrl === b.info.pageUrl && a.info.documentId === b.info.documentId;
   }
   return false;
 }
@@ -4631,6 +5130,14 @@ var PinpointController = class {
     __publicField(this, "mutationObserver", null);
     __publicField(this, "surfaceResizeObserver", null);
     __publicField(this, "observedSurfaceEl", null);
+    __publicField(this, "observedSurfaceContainer", null);
+    __publicField(this, "htmlPageMeta", /* @__PURE__ */ new WeakMap());
+    __publicField(this, "htmlProbeFailedFrame", null);
+    __publicField(this, "htmlProbeRetryAt", 0);
+    __publicField(this, "surfaceEpoch", 0);
+    __publicField(this, "geometryPumpRaf", 0);
+    __publicField(this, "geometryPumpUntil", 0);
+    __publicField(this, "pinsRefreshTimer", null);
     __publicField(this, "chipEnhancer", null);
     __publicField(this, "sentItems", /* @__PURE__ */ new Map());
     __publicField(this, "toolbarHostEl", null);
@@ -4691,7 +5198,36 @@ var PinpointController = class {
     });
     __publicField(this, "handleResize", () => {
       this.scheduleSurfaceRefresh();
+      this.schedulePinsRefresh(40);
       this.toolbar.positionFloating(this.toolbarHostEl ?? document.createElement("div"));
+    });
+    __publicField(this, "handleTransitionEvent", (event) => {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      const surface = this.state.surface;
+      const currentEl = surface?.kind === "artifact" ? surface.info.previewEl : surface?.kind === "browser" ? this.browser.el : null;
+      const insideSidebar = Boolean(target.closest?.("[data-sidebar-right-session]"));
+      const touchesSurface = Boolean(currentEl && (target === currentEl || target.contains(currentEl) || currentEl.contains(target)));
+      if (!insideSidebar && !touchesSurface) return;
+      if (event.type === "transitionrun" || event.type === "transitionstart" || event.type === "animationstart") {
+        this.scheduleGeometryPump(1e3);
+      }
+      this.scheduleSurfaceRefresh();
+      if (event.type === "transitionend" || event.type === "transitioncancel" || event.type === "animationend" || event.type === "animationcancel") {
+        this.schedulePinsRefresh(0);
+      }
+    });
+    __publicField(this, "handleDocumentScroll", (event) => {
+      const target = event.target;
+      const surface = this.state.surface;
+      if (!surface) return;
+      const container = surface.kind === "artifact" ? surface.info.container : this.browser.el;
+      const isDocument = target === document || target === document.documentElement || target === document.body;
+      const inside = Boolean(container && target instanceof Node && (target === container || container.contains(target)));
+      const insideSidebar = target instanceof Element && Boolean(target.closest?.("[data-sidebar-right-session]"));
+      if (!isDocument && !inside && !insideSidebar) return;
+      this.scheduleSurfaceRefresh();
+      if (inside || insideSidebar) this.schedulePinsRefresh(40);
     });
     __publicField(this, "handleLocateEvent", (event) => {
       const detail = event.detail;
@@ -4723,12 +5259,306 @@ var PinpointController = class {
     this.now = deps.now ?? (() => Date.now());
     this.makeId = deps.makeId ?? (() => createId("ann"));
     this.artifacts = new ArtifactManager(this.sidebarRight);
+    this.artifacts.setHandlers({
+      onFrameEvent: (iframe, kind) => {
+        this.handleArtifactFrameEvent(iframe, kind);
+      }
+    });
     this.browser = new BrowserWebview({
       onPageChanged: () => this.handleBrowserPageChanged(),
       onReady: () => this.handleBrowserReady(),
       onGeometryChanged: () => this.scheduleSurfaceRefresh(),
       onDetached: () => this.scheduleSurfaceRefresh()
     });
+  }
+  // ------------------------------------------------------------------ surface runtime helpers
+  clippedVisibleRect(el) {
+    if (!el || typeof window === "undefined") return void 0;
+    const rect = visibleRectOf(el, { x: 0, y: 0, width: window.innerWidth, height: window.innerHeight });
+    if (!rect || rect.width < 4 || rect.height < 4) return void 0;
+    return rect;
+  }
+  sidebarAllows(el) {
+    if (!el) return false;
+    let expanded;
+    try {
+      expanded = this.sidebarRight?.isExpanded?.();
+    } catch {
+      expanded = void 0;
+    }
+    if (expanded === false) {
+      try {
+        if (el.closest("[data-dockkit-float]")) return true;
+      } catch {
+      }
+      return false;
+    }
+    return true;
+  }
+  clearPinsRefreshTimer() {
+    if (this.pinsRefreshTimer) {
+      clearTimeout(this.pinsRefreshTimer);
+      this.pinsRefreshTimer = null;
+    }
+  }
+  schedulePinsRefresh(delay = 40) {
+    if (this.disposed || this.pinsRefreshTimer) return;
+    const epoch = this.surfaceEpoch;
+    this.pinsRefreshTimer = setTimeout(() => {
+      this.pinsRefreshTimer = null;
+      if (epoch !== this.surfaceEpoch) return;
+      void this.refreshPins();
+    }, delay);
+  }
+  hasActiveSurfaceTransition() {
+    if (typeof document === "undefined" || typeof document.getAnimations !== "function") return false;
+    try {
+      const surface = this.state.surface;
+      const target = surface?.kind === "artifact" ? surface.info.previewEl : this.browser.el;
+      if (!target) return false;
+      const session = target.closest("[data-sidebar-right-session]");
+      for (const anim of document.getAnimations()) {
+        const playState = anim.playState;
+        if (playState !== "running" && playState !== "pending") continue;
+        const effect = anim.effect;
+        const el = effect?.target;
+        if (!el) continue;
+        if (el === session || el.contains(target) || target.contains(el) || el.closest?.("[data-sidebar-right-session]")) return true;
+      }
+    } catch {
+    }
+    return false;
+  }
+  /** Keep overlay geometry in lockstep with DSH's sidebar slide/fullscreen transitions. */
+  scheduleGeometryPump(durationMs = 900) {
+    if (this.disposed || typeof requestAnimationFrame !== "function" || typeof performance === "undefined") return;
+    const now = performance.now();
+    this.geometryPumpUntil = Math.max(this.geometryPumpUntil, now + durationMs);
+    if (this.geometryPumpRaf) return;
+    const tick = () => {
+      this.geometryPumpRaf = 0;
+      if (this.disposed) return;
+      this.refreshSurface();
+      if (performance.now() < this.geometryPumpUntil || this.hasActiveSurfaceTransition()) {
+        this.geometryPumpRaf = requestAnimationFrame(tick);
+      }
+    };
+    this.geometryPumpRaf = requestAnimationFrame(tick);
+  }
+  /** Synchronously drop every transient overlay/editor tied to the old surface and clean it up. */
+  beginSurfaceInvalidation(oldSurface, clearPins = true) {
+    this.surfaceEpoch++;
+    this.pinSeq++;
+    this.hoverSeq++;
+    this.editorSeq++;
+    this.clearPinsRefreshTimer();
+    const s = this.state;
+    const patch = { hover: null, drag: null, highlightPinId: null, highlightRect: null };
+    if (clearPins && Object.keys(s.pins).length > 0) patch.pins = {};
+    if (s.editor && s.editor.draft.surfaceKind !== "reply-text") {
+      patch.editor = null;
+      patch.replyDraft = null;
+    }
+    if (s.mode === "annotate") {
+      patch.mode = "off";
+      patch.paused = false;
+      patch.subMode = "element";
+      patch.surfaceNotice = null;
+    }
+    if (Object.keys(patch).length > 0) this.patch(patch);
+    this.observeSurface(null);
+    if (oldSurface) {
+      void this.clearPreviewOn(oldSurface);
+      if (oldSurface.kind === "browser") {
+        void this.browser.exec("setPickingActive", false).catch(() => void 0);
+      }
+    }
+    this.updateToolbar(this.toolbarHostEl);
+    this.updateChipSeqs();
+  }
+  applyHtmlMeta(info, meta) {
+    if (!meta) return;
+    if (meta.viewKey) info.viewKey = meta.viewKey;
+    else delete info.viewKey;
+    if (meta.viewLabel) info.viewLabel = meta.viewLabel;
+    else delete info.viewLabel;
+    if (meta.pageUrl) info.pageUrl = meta.pageUrl;
+    else delete info.pageUrl;
+    if (meta.documentId) info.documentId = meta.documentId;
+    else delete info.documentId;
+    if (meta.viewport) info.viewport = { ...meta.viewport };
+    else delete info.viewport;
+  }
+  async readHtmlPageMeta(info) {
+    try {
+      const raw = await this.artifacts.execHtml(info, "getPageInfo");
+      if (!raw || typeof raw !== "object") return null;
+      const meta = {};
+      if (typeof raw.viewKey === "string" && raw.viewKey) meta.viewKey = raw.viewKey.slice(0, 200);
+      if (typeof raw.viewLabel === "string" && raw.viewLabel) meta.viewLabel = raw.viewLabel.slice(0, 200);
+      if (typeof raw.route === "string") meta.route = raw.route.slice(0, 300);
+      if (meta.route) meta.pageUrl = meta.route;
+      if (typeof raw.documentId === "string" && raw.documentId) meta.documentId = raw.documentId.slice(0, 120);
+      if (raw.viewport) {
+        const width = Number(raw.viewport.width);
+        const height = Number(raw.viewport.height);
+        const scrollX = Number(raw.viewport.scrollX) || 0;
+        const scrollY = Number(raw.viewport.scrollY) || 0;
+        if (Number.isFinite(width) && Number.isFinite(height) && width > 0 && height > 0) {
+          meta.viewport = { width, height, scrollX, scrollY };
+        }
+      }
+      const iframe = info.html?.iframe ?? (info.previewEl instanceof HTMLIFrameElement ? info.previewEl : null);
+      if (iframe) this.htmlPageMeta.set(iframe, meta);
+      return meta;
+    } catch {
+      return null;
+    }
+  }
+  /** Ensure the HTML probe is alive, read its page meta, and re-key the active surface by view. */
+  async prepareHtmlSurface(info, force = false) {
+    const previewEl = info.html?.iframe ?? info.previewEl;
+    const epoch = this.surfaceEpoch;
+    this.htmlProbeFailedFrame = null;
+    const ok = await this.artifacts.ensureHtmlProbe(info, force);
+    const currentAfter = this.state.surface;
+    const stillCurrent = Boolean(currentAfter && currentAfter.kind === "artifact" && currentAfter.info.kind === "html" && currentAfter.info.previewEl === previewEl);
+    if (!ok) {
+      this.htmlProbeReady = false;
+      this.htmlProbeFailedFrame = previewEl;
+      this.htmlProbeRetryAt = (typeof performance !== "undefined" ? performance.now() : Date.now()) + 1200;
+      if (stillCurrent && currentAfter && currentAfter.kind === "artifact") {
+        this.patch({ surface: { ...currentAfter, available: false, unavailableReason: "artifacts.probeLost" } });
+        this.syncPinTimer();
+      }
+      if (typeof setTimeout === "function") {
+        setTimeout(() => {
+          if (!this.disposed && this.htmlProbeFailedFrame === previewEl) this.scheduleSurfaceRefresh();
+        }, 1250);
+      }
+      return false;
+    }
+    if (!stillCurrent) return false;
+    if (epoch !== this.surfaceEpoch) return false;
+    this.htmlProbeReady = true;
+    this.htmlProbeFailedFrame = null;
+    const meta = await this.readHtmlPageMeta(info);
+    if (this.disposed || epoch !== this.surfaceEpoch) return false;
+    const latest = this.state.surface;
+    if (!latest || latest.kind !== "artifact" || latest.info.kind !== "html" || latest.info.previewEl !== previewEl) return false;
+    if (!meta) {
+      this.patch({ surface: { ...latest, available: false, unavailableReason: "artifacts.probeLost" } });
+      this.syncPinTimer();
+      return false;
+    }
+    const nextInfo = { ...latest.info };
+    this.applyHtmlMeta(nextInfo, meta);
+    const nextKey = artifactSurfaceKey(this.state.activeSessionId ?? "", nextInfo.resourceAddress, nextInfo.filePath, nextInfo.tabId || nextInfo.title, nextInfo.viewKey);
+    const viewChanged = Boolean(latest.info.viewKey && latest.info.viewKey !== nextInfo.viewKey) || !latest.info.viewKey && Boolean(nextInfo.viewKey) && (this.state.mode === "annotate" || Boolean(this.state.editor));
+    if (viewChanged) {
+      this.beginSurfaceInvalidation(latest, true);
+      const current = this.state.surface;
+      if (!current || current.kind !== "artifact" || current.info.previewEl !== previewEl) return false;
+      const nextSurface2 = { ...current, info: nextInfo, available: true, unavailableReason: void 0 };
+      this.patch({ surface: nextSurface2, surfaceKey: nextKey, unsupportedPreview: null });
+      this.observeSurface(nextSurface2);
+      this.updateToolbar(this.toolbarHostEl);
+      this.syncPinTimer();
+      this.refreshPinsSoon();
+      return true;
+    }
+    const nextSurface = { ...latest, info: nextInfo, available: true, unavailableReason: void 0 };
+    this.patch({ surface: nextSurface, surfaceKey: nextKey, unsupportedPreview: null });
+    this.observeSurface(nextSurface);
+    this.updateToolbar(this.toolbarHostEl);
+    this.syncPinTimer();
+    this.refreshPinsSoon();
+    return true;
+  }
+  async handleHtmlViewChanged(iframe) {
+    const surface = this.state.surface;
+    if (!surface || surface.kind !== "artifact" || surface.info.kind !== "html" || surface.info.previewEl !== iframe) return;
+    const epoch = this.surfaceEpoch;
+    let meta = null;
+    try {
+      if (!this.htmlProbeReady) {
+        const ok = await this.artifacts.ensureHtmlProbe(surface.info);
+        if (!ok) {
+          await this.handleHtmlFrameLoad(iframe);
+          return;
+        }
+        this.htmlProbeReady = true;
+      }
+      meta = await this.readHtmlPageMeta(surface.info);
+    } catch {
+      meta = null;
+    }
+    if (this.disposed || epoch !== this.surfaceEpoch) return;
+    const latest = this.state.surface;
+    if (!latest || latest.kind !== "artifact" || latest.info.kind !== "html" || latest.info.previewEl !== iframe) return;
+    if (!meta) {
+      await this.handleHtmlFrameLoad(iframe);
+      return;
+    }
+    const nextInfo = { ...latest.info };
+    this.applyHtmlMeta(nextInfo, meta);
+    const nextKey = artifactSurfaceKey(this.state.activeSessionId ?? "", nextInfo.resourceAddress, nextInfo.filePath, nextInfo.tabId || nextInfo.title, nextInfo.viewKey);
+    if (latest.info.viewKey === nextInfo.viewKey) {
+      const nextSurface2 = { ...latest, info: nextInfo, available: true, unavailableReason: void 0 };
+      this.patch({ surface: nextSurface2, surfaceKey: nextKey });
+      this.schedulePinsRefresh(0);
+      return;
+    }
+    this.beginSurfaceInvalidation(latest, true);
+    const cur = this.state.surface;
+    if (!cur || cur.kind !== "artifact" || cur.info.previewEl !== iframe) return;
+    const nextSurface = { ...cur, info: nextInfo, available: true, unavailableReason: void 0 };
+    this.patch({ surface: nextSurface, surfaceKey: nextKey, unsupportedPreview: null });
+    this.observeSurface(nextSurface);
+    this.updateToolbar(this.toolbarHostEl);
+    this.syncPinTimer();
+    this.refreshPinsSoon();
+  }
+  async handleHtmlFrameLoad(iframe) {
+    const surface = this.state.surface;
+    if (!surface || surface.kind !== "artifact" || surface.info.kind !== "html" || surface.info.previewEl !== iframe) return;
+    this.beginSurfaceInvalidation(surface, true);
+    this.htmlProbeReady = false;
+    this.htmlPageMeta.delete(iframe);
+    const latest = this.state.surface;
+    if (!latest || latest.kind !== "artifact" || latest.info.previewEl !== iframe) return;
+    const clearedInfo = { ...latest.info };
+    delete clearedInfo.viewKey;
+    delete clearedInfo.viewLabel;
+    delete clearedInfo.pageUrl;
+    delete clearedInfo.documentId;
+    delete clearedInfo.viewport;
+    const cleared = { ...latest, info: clearedInfo, available: false, unavailableReason: "artifacts.probeLost" };
+    const clearedKey = artifactSurfaceKey(this.state.activeSessionId ?? "", clearedInfo.resourceAddress, clearedInfo.filePath, clearedInfo.tabId || clearedInfo.title);
+    this.patch({ surface: cleared, surfaceKey: clearedKey });
+    this.syncPinTimer();
+    const ok = await this.prepareHtmlSurface(clearedInfo, true);
+    if (!ok && !this.disposed) {
+      const cur = this.state.surface;
+      if (cur && cur.kind === "artifact" && cur.info.previewEl === iframe && !cur.available) {
+        this.toast("info", this.t("artifacts.probeLost"));
+      }
+    }
+  }
+  handleArtifactFrameEvent(iframe, kind) {
+    if (this.disposed) return;
+    const surface = this.state.surface;
+    const matches = Boolean(surface && surface.kind === "artifact" && surface.info.kind === "html" && (surface.info.html?.iframe === iframe || surface.info.previewEl === iframe));
+    if (kind === "geometry") {
+      if (matches) this.schedulePinsRefresh(24);
+      return;
+    }
+    if (!matches) return;
+    if (kind === "view") {
+      void this.handleHtmlViewChanged(iframe);
+      return;
+    }
+    if (kind === "load") void this.handleHtmlFrameLoad(iframe);
   }
   // ------------------------------------------------------------------ store helpers
   get state() {
@@ -4769,14 +5599,30 @@ var PinpointController = class {
   // ------------------------------------------------------------------ sessions
   setActiveSession(sessionId) {
     if (this.state.activeSessionId === sessionId) return;
-    if (this.state.editor || this.state.mode === "annotate") {
-      void this.clearPreview();
+    const oldSurface = this.state.surface;
+    this.surfaceEpoch++;
+    this.pinSeq++;
+    this.hoverSeq++;
+    this.editorSeq++;
+    this.clearPinsRefreshTimer();
+    if (this.geometryPumpRaf) {
+      try {
+        cancelAnimationFrame(this.geometryPumpRaf);
+      } catch {
+      }
+      this.geometryPumpRaf = 0;
+    }
+    if (oldSurface && (this.state.editor || this.state.mode === "annotate")) {
+      void this.clearPreviewOn(oldSurface);
     }
     this.browser.detach();
     this.toolbarHostEl = null;
     this.browserProbeReady = false;
     this.htmlProbeReady = false;
+    this.htmlProbeFailedFrame = null;
+    this.htmlPageMeta = /* @__PURE__ */ new WeakMap();
     this.siteBridgeInstalled = false;
+    this.observeSurface(null);
     this.patch({
       activeSessionId: sessionId,
       mode: "off",
@@ -5157,6 +6003,38 @@ var PinpointController = class {
     if (!this.browserSupportedFlag) return discoverWebIframe();
     return null;
   }
+  applyGeometryToPins(dx, dy, nextSurface) {
+    const current = this.state.pins;
+    if (!nextSurface || Object.keys(current).length === 0) return;
+    const clip = nextSurface.visibleRect ?? nextSurface.rect;
+    let changed = false;
+    const pins = {};
+    for (const [id, pin] of Object.entries(current)) {
+      let rect = pin.rect;
+      let rects = pin.rects;
+      if (dx !== 0 || dy !== 0) {
+        if (rect) {
+          rect = { ...rect, x: rect.x + dx, y: rect.y + dy };
+          changed = true;
+        }
+        if (rects) {
+          rects = rects.map((r) => ({ ...r, x: r.x + dx, y: r.y + dy }));
+          changed = true;
+        }
+      }
+      let visible2 = pin.visible;
+      if (pin.anchorState === "ok" && rect) {
+        visible2 = Boolean(intersectRect(rect, clip)) || Boolean(rects?.some((r) => Boolean(intersectRect(r, clip))));
+      } else {
+        visible2 = false;
+      }
+      if (visible2 !== pin.visible) changed = true;
+      const nextPin = { rect, anchorState: pin.anchorState, visible: visible2 };
+      if (rects) nextPin.rects = rects;
+      pins[id] = nextPin;
+    }
+    if (changed) this.patch({ pins });
+  }
   /** Synchronous surface discovery, throttled by scheduleSurfaceRefresh. */
   refreshSurface() {
     if (this.disposed) return;
@@ -5167,7 +6045,8 @@ var PinpointController = class {
     this.browserSupportedFlag = supported;
     if (supported !== this.state.browserSupported) this.patch({ browserSupported: supported });
     const prevSurfaceRef = this.state.surface;
-    const webviewEl = discoverWebview(sessionId);
+    let webviewEl = discoverWebview(sessionId);
+    if (webviewEl && !this.sidebarAllows(webviewEl)) webviewEl = null;
     const toolbarHost = this.findToolbarHost(sessionId);
     const discovery = this.artifacts.discover(sessionId);
     let unsupported = discovery.unsupported ?? null;
@@ -5184,65 +6063,96 @@ var PinpointController = class {
       this.browser.attach(webviewEl);
       const prev = this.state.surface;
       const prevPage = prev?.kind === "browser" && prev.page ? prev.page : null;
-      nextSurface = { kind: "browser", rect: webviewRect(webviewEl), available: this.browserProbeReady, probeReady: this.browserProbeReady, page: prevPage };
-      nextKey = nextSurface.page ? browserSurfaceKey(sessionId ?? "", nextSurface.page.url, nextSurface.page.documentId) : null;
-    } else if (discovery.info) {
+      const visibleRect = this.clippedVisibleRect(webviewEl);
+      if (visibleRect) {
+        nextSurface = { kind: "browser", rect: webviewRect(webviewEl), visibleRect, available: this.browserProbeReady, probeReady: this.browserProbeReady, page: prevPage };
+        nextKey = nextSurface.page ? browserSurfaceKey(sessionId ?? "", nextSurface.page.url, nextSurface.page.documentId) : null;
+      }
+    } else if (discovery.info && this.sidebarAllows(discovery.info.container)) {
       const info = discovery.info;
-      if (prevSurfaceRef?.kind !== "artifact" || prevSurfaceRef.info.kind !== "html" || prevSurfaceRef.info.previewEl !== info.previewEl) {
-        this.htmlProbeReady = false;
+      if (info.kind === "html") {
+        const iframe = info.html?.iframe ?? (info.previewEl instanceof HTMLIFrameElement ? info.previewEl : null);
+        if (iframe) {
+          const cached = this.htmlPageMeta.get(iframe);
+          if (cached) this.applyHtmlMeta(info, cached);
+        }
+        if (prevSurfaceRef?.kind !== "artifact" || prevSurfaceRef.info.kind !== "html" || prevSurfaceRef.info.previewEl !== info.previewEl) {
+          this.htmlProbeReady = false;
+          this.htmlProbeFailedFrame = null;
+        }
       }
       const rect = this.artifacts.rectOf(info);
-      let available = true;
-      let reason;
-      if (!info.resourceAddress && !info.filePath) {
-        available = false;
-        reason = "artifacts.noSource";
-      }
-      if (info.kind === "html") {
-        const mode = this.artifacts.htmlMode(info);
-        info.htmlMode = mode;
-        if (mode === "static") {
+      const visibleRect = this.clippedVisibleRect(info.previewEl);
+      if (visibleRect) {
+        let available = true;
+        let reason;
+        if (!info.resourceAddress && !info.filePath) {
           available = false;
-          reason = "artifacts.htmlStatic";
-        } else if (mode === "opaque") {
-          available = false;
-          reason = "artifacts.htmlOpaque";
-        } else if (!this.htmlProbeReady) available = true;
+          reason = "artifacts.noSource";
+        }
+        if (info.kind === "html") {
+          const mode = this.artifacts.htmlMode(info);
+          info.htmlMode = mode;
+          if (mode === "static") {
+            available = false;
+            reason = "artifacts.htmlStatic";
+          } else if (mode === "opaque") {
+            available = false;
+            reason = "artifacts.htmlOpaque";
+          } else if (this.htmlProbeFailedFrame === info.previewEl && typeof performance !== "undefined" && performance.now() < this.htmlProbeRetryAt) {
+            available = false;
+            reason = "artifacts.probeLost";
+          }
+        }
+        nextSurface = {
+          kind: "artifact",
+          info,
+          rect,
+          visibleRect,
+          available,
+          ...reason ? { unavailableReason: reason } : {}
+        };
+        nextKey = artifactSurfaceKey(sessionId ?? "", info.resourceAddress, info.filePath, info.tabId || info.title, info.viewKey);
+        unsupported = null;
       }
-      nextSurface = {
-        kind: "artifact",
-        info,
-        rect,
-        available,
-        ...reason ? { unavailableReason: reason } : {}
-      };
-      nextKey = artifactSurfaceKey(sessionId ?? "", info.resourceAddress, info.filePath, info.tabId || info.title);
-      unsupported = null;
     }
     if (nextSurface?.kind === "browser" && nextSurface.page === null) {
       const prev = this.state.surface;
       if (prev?.kind === "browser" && prev.page) nextSurface.page = prev.page;
     }
     const prevSurface = this.state.surface;
-    const changed = !sameSurface(prevSurface, nextSurface) || !rectsEqual(prevSurface?.rect ?? null, nextSurface?.rect ?? null);
-    if (changed) {
-      const wasMode = this.state.mode === "annotate";
-      const prevKey = this.state.surfaceKey;
+    const identityChanged = !sameSurfaceIdentity(prevSurface, nextSurface);
+    const metaChanged = !sameSurface(prevSurface, nextSurface) || !rectsEqual(prevSurface?.rect ?? null, nextSurface?.rect ?? null);
+    if (identityChanged) {
+      if (prevSurface) this.beginSurfaceInvalidation(prevSurface, true);
       this.patch({ surface: nextSurface, surfaceKey: nextKey, unsupportedPreview: unsupported });
-      if (wasMode && prevKey && nextKey && prevKey !== nextKey) {
-        void this.exitMode();
-      }
-      if (wasMode && !nextSurface) void this.exitMode();
       this.observeSurface(nextSurface);
       if (nextSurface?.kind === "browser" && this.state.mode === "annotate") this.browserProbeReady = Boolean(nextSurface.probeReady);
-    } else if (this.state.unsupportedPreview === null !== (unsupported === null)) {
-      this.patch({ unsupportedPreview: unsupported });
+      this.updateToolbar(toolbarHost);
+      this.syncPinTimer();
+      if (nextSurface) this.refreshPinsSoon();
+    } else if (metaChanged) {
+      const dx = prevSurface && nextSurface ? nextSurface.rect.x - prevSurface.rect.x : 0;
+      const dy = prevSurface && nextSurface ? nextSurface.rect.y - prevSurface.rect.y : 0;
+      this.patch({ surface: nextSurface, surfaceKey: nextKey, unsupportedPreview: unsupported });
+      this.applyGeometryToPins(dx, dy, nextSurface);
+      this.observeSurface(nextSurface);
+      this.schedulePinsRefresh(60);
+      this.updateToolbar(toolbarHost);
+      this.syncPinTimer();
+    } else {
+      if (this.state.unsupportedPreview === null !== (unsupported === null)) {
+        this.patch({ unsupportedPreview: unsupported });
+      }
+      this.updateToolbar(toolbarHost);
     }
-    this.updateToolbar(toolbarHost);
     if (seq === this.surfaceSeq) {
-      if (nextSurface?.kind === "browser" && webviewEl) void this.syncBrowserPage(webviewEl);
+      if (nextSurface?.kind === "browser" && webviewEl && (!this.browserProbeReady || !nextSurface.page)) void this.syncBrowserPage(webviewEl);
       if (nextSurface?.kind === "artifact" && nextSurface.info.kind === "html" && nextSurface.info.htmlMode !== "static" && nextSurface.info.htmlMode !== "opaque") {
-        if (!this.htmlProbeReady) void this.ensureHtmlProbe(nextSurface.info);
+        const iframe = nextSurface.info.html?.iframe ?? (nextSurface.info.previewEl instanceof HTMLIFrameElement ? nextSurface.info.previewEl : null);
+        const metaLoaded = Boolean(nextSurface.info.viewKey) || Boolean(iframe && this.htmlPageMeta.has(iframe));
+        const retryReady = this.htmlProbeFailedFrame !== nextSurface.info.previewEl || typeof performance === "undefined" || performance.now() >= this.htmlProbeRetryAt;
+        if ((!this.htmlProbeReady || !metaLoaded) && retryReady) void this.prepareHtmlSurface(nextSurface.info);
       }
       this.refreshSiteState();
       this.syncPinTimer();
@@ -5250,17 +6160,25 @@ var PinpointController = class {
   }
   observeSurface(surface) {
     const el = surface == null ? null : surface.kind === "browser" ? this.browser.el : surface.info.previewEl;
-    if (this.observedSurfaceEl === el) return;
+    const container = surface?.kind === "artifact" ? surface.info.container : null;
+    if (this.observedSurfaceEl === el && this.observedSurfaceContainer === container) return;
     try {
       this.surfaceResizeObserver?.disconnect();
     } catch {
     }
     this.observedSurfaceEl = el;
+    this.observedSurfaceContainer = container;
     if (el && typeof ResizeObserver !== "undefined") {
       this.surfaceResizeObserver = new ResizeObserver(() => this.scheduleSurfaceRefresh());
       try {
         this.surfaceResizeObserver.observe(el);
       } catch {
+      }
+      if (container && container !== el) {
+        try {
+          this.surfaceResizeObserver.observe(container);
+        } catch {
+        }
       }
     }
   }
@@ -5300,29 +6218,27 @@ var PinpointController = class {
       const prevKey = this.state.surfaceKey;
       const nextSurface = { ...prev, page: info, available: true, probeReady: true, unavailableReason: void 0 };
       const changedIdentity = Boolean(prevKey && prevKey !== key);
-      this.patch({ surface: nextSurface, surfaceKey: key, injectFailed: false });
-      if (changedIdentity && this.state.mode === "annotate") void this.exitMode();
+      if (changedIdentity) {
+        this.beginSurfaceInvalidation(prev, true);
+        this.patch({ surface: nextSurface, surfaceKey: key, injectFailed: false, unsupportedPreview: null });
+        this.observeSurface(nextSurface);
+        this.updateToolbar(this.toolbarHostEl);
+      } else {
+        this.patch({ surface: nextSurface, surfaceKey: key, injectFailed: false });
+      }
       this.refreshSiteState();
       if (this.state.site?.authorized) void this.installSiteBridgeAndRead();
       this.refreshPinsSoon();
     } catch {
       if (seq !== this.pageSeq) return;
+      this.browserProbeReady = false;
       if (this.state.surface?.kind === "browser") {
         this.patch({ surface: { ...this.state.surface, available: false, probeReady: false, unavailableReason: "pins.injectFailed" }, injectFailed: true });
       }
     }
   }
   async ensureHtmlProbe(info) {
-    const ok = await this.artifacts.ensureHtmlProbe(info);
-    if (ok === this.htmlProbeReady) return;
-    this.htmlProbeReady = ok;
-    const surface = this.state.surface;
-    if (surface?.kind === "artifact" && surface.info.kind === "html" && surface.info.container === info.container) {
-      this.patch({
-        surface: ok ? { ...surface, available: true, unavailableReason: void 0 } : { ...surface, available: false, unavailableReason: "pins.injectFailed" }
-      });
-      if (this.state.mode === "annotate") this.refreshPinsSoon();
-    }
+    await this.prepareHtmlSurface(info);
   }
   handleBrowserReady() {
     this.browserProbeReady = false;
@@ -5412,9 +6328,9 @@ var PinpointController = class {
         return false;
       }
       if (info.kind === "html") {
-        const ok = await this.artifacts.ensureHtmlProbe(info);
+        const ok = await this.prepareHtmlSurface(info);
         if (!ok) {
-          this.toast("error", this.t("artifacts.htmlOpaque"));
+          this.toast("error", this.t("artifacts.probeLost"));
           return false;
         }
         this.htmlProbeReady = true;
@@ -5422,6 +6338,10 @@ var PinpointController = class {
     }
     const finalSurface = this.state.surface;
     if (!finalSurface) return false;
+    if (finalSurface.kind === "artifact" && finalSurface.info.kind === "html" && !finalSurface.info.viewKey) {
+      this.toast("error", this.t("artifacts.viewUnknown"));
+      return false;
+    }
     this.patch({
       mode: "annotate",
       subMode: surfaceDefaultSubMode(finalSurface),
@@ -5439,9 +6359,12 @@ var PinpointController = class {
   }
   async exitMode() {
     if (this.state.mode !== "annotate") return;
-    await this.clearPreview();
+    const oldSurface = this.state.surface;
+    this.hoverSeq++;
+    this.editorSeq++;
     this.patch({ mode: "off", paused: false, hover: null, drag: null, editor: null, replyDraft: null, subMode: "element" });
-    if (this.browser.connected) {
+    await this.clearPreviewOn(oldSurface);
+    if (oldSurface?.kind === "browser" && this.browser.connected) {
       try {
         await this.browser.exec("setPickingActive", false);
       } catch {
@@ -5449,6 +6372,7 @@ var PinpointController = class {
     }
     this.syncPinTimer();
     this.updateToolbar(this.toolbarHostEl);
+    this.refreshPinsSoon();
   }
   async toggleMode() {
     if (this.state.mode === "annotate") await this.exitMode();
@@ -5459,8 +6383,10 @@ var PinpointController = class {
     this.patch({ paused, ...paused ? { hover: null, drag: null } : {} });
   }
   togglePinsHidden() {
-    this.patch({ pinsHidden: !this.state.pinsHidden });
+    const nextHidden = !this.state.pinsHidden;
+    this.patch({ pinsHidden: nextHidden });
     this.syncPinTimer();
+    if (!nextHidden) this.refreshPinsSoon();
   }
   setModeBarPos(pos, size) {
     if (pos === null) {
@@ -5484,11 +6410,10 @@ var PinpointController = class {
     if (s.surface.kind === "browser") {
       return s.surface.page ? browserSurfaceKey(sessionId, s.surface.page.url, s.surface.page.documentId) : null;
     }
-    return artifactSurfaceKey(sessionId, s.surface.info.resourceAddress, s.surface.info.filePath, s.surface.info.tabId || s.surface.info.title);
+    return artifactSurfaceKey(sessionId, s.surface.info.resourceAddress, s.surface.info.filePath, s.surface.info.tabId || s.surface.info.title, s.surface.info.viewKey);
   }
   // ------------------------------------------------------------------ probe helpers
-  async callProbe(method, ...args) {
-    const surface = this.state.surface;
+  async callProbeOn(surface, method, ...args) {
     if (!surface) throw new Error("no-surface");
     if (surface.kind === "browser") return await this.browser.exec(method, ...args);
     if (surface.info.kind === "html") {
@@ -5496,29 +6421,57 @@ var PinpointController = class {
         return await this.artifacts.execHtml(surface.info, method, ...args);
       } catch (error) {
         const message = error instanceof Error ? error.message : "";
-        if (/probe-missing|no-html-frame/.test(message)) {
-          const ok = await this.artifacts.ensureHtmlProbe(surface.info);
-          if (ok) return await this.artifacts.execHtml(surface.info, method, ...args);
+        if (/probe-missing|no-html-frame|bridge-timeout|bridge-post-failed|bridge-reloaded|bridge-disposed/.test(message)) {
+          const ok = await this.artifacts.ensureHtmlProbe(surface.info, true);
+          if (ok) {
+            const iframe = surface.info.html?.iframe ?? (surface.info.previewEl instanceof HTMLIFrameElement ? surface.info.previewEl : null);
+            if (iframe) void this.handleHtmlViewChanged(iframe);
+            return await this.artifacts.execHtml(surface.info, method, ...args);
+          }
         }
         throw error;
       }
     }
     throw new Error("surface-not-probe");
   }
+  async callProbe(method, ...args) {
+    return await this.callProbeOn(this.state.surface, method, ...args);
+  }
+  async clearPreviewOn(surface) {
+    if (!surface) return;
+    try {
+      await this.callProbeOn(surface, "clearPreview");
+    } catch {
+    }
+  }
+  async probeInfoFor(surface) {
+    if (!surface) return null;
+    try {
+      const raw = await this.callProbeOn(surface, "getPageInfo");
+      if (!raw || !raw.url) return null;
+      const out = {
+        url: raw.url,
+        title: raw.title || "",
+        documentId: raw.documentId || "",
+        theme: raw.theme === "dark" ? "dark" : "light",
+        dpr: raw.dpr || 1,
+        viewport: {
+          width: raw.viewport?.width || 0,
+          height: raw.viewport?.height || 0,
+          scrollX: raw.viewport?.scrollX || 0,
+          scrollY: raw.viewport?.scrollY || 0
+        }
+      };
+      if (typeof raw.route === "string" && raw.route) out.route = raw.route;
+      if (typeof raw.viewKey === "string" && raw.viewKey) out.viewKey = raw.viewKey.slice(0, 200);
+      if (typeof raw.viewLabel === "string" && raw.viewLabel) out.viewLabel = raw.viewLabel.slice(0, 200);
+      return out;
+    } catch {
+      return null;
+    }
+  }
   probeInfo() {
-    return this.callProbe("getPageInfo").then((raw) => raw && raw.url ? {
-      url: raw.url,
-      title: raw.title || "",
-      documentId: raw.documentId || "",
-      theme: raw.theme === "dark" ? "dark" : "light",
-      dpr: raw.dpr || 1,
-      viewport: {
-        width: raw.viewport?.width || 0,
-        height: raw.viewport?.height || 0,
-        scrollX: raw.viewport?.scrollX || 0,
-        scrollY: raw.viewport?.scrollY || 0
-      }
-    } : null).catch(() => null);
+    return this.probeInfoFor(this.state.surface);
   }
   toHost(rect) {
     const surface = this.state.surface;
@@ -5527,7 +6480,7 @@ var PinpointController = class {
   }
   pageMetadata(surface, page) {
     const out = {};
-    const url = page?.url || (surface.kind === "artifact" ? surface.info.resourceAddress || surface.info.filePath || "" : "");
+    const url = surface.kind === "browser" ? page?.url || "" : page?.route || surface.info.pageUrl || surface.info.filePath || surface.info.resourceAddress || "";
     if (url) out.pageUrl = url;
     const title = page?.title || (surface.kind === "artifact" ? surface.info.title : "");
     if (title) out.pageTitle = title;
@@ -5541,6 +6494,10 @@ var PinpointController = class {
       if (info.filePath) artifact.filePath = info.filePath;
       if (info.resourceAddress) artifact.resourceAddress = info.resourceAddress;
       artifact.mimeType = "text/html";
+      const viewKey = page?.viewKey || info.viewKey;
+      if (viewKey) artifact.viewKey = viewKey;
+      const viewLabel = page?.viewLabel || info.viewLabel;
+      if (viewLabel) artifact.viewLabel = viewLabel;
       out.artifact = artifact;
     }
     return out;
@@ -5572,6 +6529,7 @@ var PinpointController = class {
     }
     const local = this.surfaceLocal(hostX, hostY);
     const seq = ++this.hoverSeq;
+    const epoch = this.surfaceEpoch;
     const declaration = this.siteDeclaration();
     const selectors = declaration && this.state.site?.activeModeId ? modeSelectors(declaration, this.state.site.activeModeId) : null;
     void (async () => {
@@ -5579,15 +6537,15 @@ var PinpointController = class {
         let target = null;
         let siteModeId;
         if (selectors && selectors.length > 0 && surface.kind === "browser") {
-          const res = await this.callProbe("hitTestMode", selectors, local.x, local.y);
-          if (seq !== this.hoverSeq) return;
+          const res = await this.callProbeOn(surface, "hitTestMode", selectors, local.x, local.y);
+          if (seq !== this.hoverSeq || epoch !== this.surfaceEpoch) return;
           if (res?.matched && res.target) {
             target = res.target;
             siteModeId = this.state.site?.activeModeId ?? void 0;
           }
         } else {
-          const res = await this.callProbe("hitTest", local.x, local.y);
-          if (seq !== this.hoverSeq) return;
+          const res = await this.callProbeOn(surface, "hitTest", local.x, local.y);
+          if (seq !== this.hoverSeq || epoch !== this.surfaceEpoch) return;
           if (res?.crossOrigin) {
             this.patch({ hover: res.target ? { target: res.target, rect: this.toHost(res.target.rect), label: this.t("pins.crossOrigin"), crossOrigin: true } : null });
             return;
@@ -5601,7 +6559,7 @@ var PinpointController = class {
         const label = target.ariaName || target.text || target.selector || target.tag;
         this.patch({ hover: { target, rect: this.toHost(target.rect), label }, ...siteModeId ? {} : {} });
       } catch {
-        if (seq === this.hoverSeq) this.patch({ hover: null });
+        if (seq === this.hoverSeq && epoch === this.surfaceEpoch) this.patch({ hover: null });
       }
     })();
   }
@@ -5661,17 +6619,19 @@ var PinpointController = class {
     const surface = this.state.surface;
     this.patch({ drag: null });
     if (!surface || this.state.editor) return;
+    const epoch = this.surfaceEpoch;
     const startLocal = { x: drag.start.x - surface.rect.x, y: drag.start.y - surface.rect.y };
     const endLocal = { x: hostX - surface.rect.x, y: hostY - surface.rect.y };
     try {
       if (drag.dragging) {
         if (drag.mode === "text") {
           try {
-            await this.callProbe("selectTextBetweenPoints", startLocal, endLocal);
+            await this.callProbeOn(surface, "selectTextBetweenPoints", startLocal, endLocal);
           } catch {
           }
-          const sel = await this.callProbe("getSelection");
-          if (!sel || !sel.selectedText) return;
+          if (epoch !== this.surfaceEpoch) return;
+          const sel = await this.callProbeOn(surface, "getSelection");
+          if (epoch !== this.surfaceEpoch || !sel || !sel.selectedText) return;
           await this.openTextEditorFromSelection(sel);
         } else if (drag.mode === "pen") {
           if (surface.kind !== "artifact" || surface.info.kind !== "image") return;
@@ -5681,7 +6641,8 @@ var PinpointController = class {
         } else {
           const rect = rectFromPoints(startLocal, endLocal);
           if (rect.width < 2 || rect.height < 2) return;
-          const res = await this.callProbe("elementsInRect", rect);
+          const res = await this.callProbeOn(surface, "elementsInRect", rect);
+          if (epoch !== this.surfaceEpoch) return;
           await this.openRegionEditor(rect, res?.elements ?? []);
         }
         return;
@@ -5694,11 +6655,13 @@ var PinpointController = class {
     }
   }
   async pickElementAt(local, surface) {
+    const epoch = this.surfaceEpoch;
     const declaration = this.siteDeclaration();
     const modeId = this.state.site?.activeModeId ?? null;
     const selectors = declaration && modeId ? modeSelectors(declaration, modeId) : null;
     if (selectors && selectors.length > 0 && surface.kind === "browser") {
-      const res2 = await this.callProbe("hitTestMode", selectors, local.x, local.y);
+      const res2 = await this.callProbeOn(surface, "hitTestMode", selectors, local.x, local.y);
+      if (epoch !== this.surfaceEpoch) return;
       if (!res2?.matched || !res2.target) {
         this.toast("info", this.t("mode.siteModeEmpty"));
         return;
@@ -5711,7 +6674,8 @@ var PinpointController = class {
       });
       return;
     }
-    const res = await this.callProbe("hitTest", local.x, local.y);
+    const res = await this.callProbeOn(surface, "hitTest", local.x, local.y);
+    if (epoch !== this.surfaceEpoch) return;
     if (!res || !res.found || !res.target) return;
     if (res.crossOrigin) {
       this.toast("info", this.t("pins.crossOrigin"));
@@ -5722,7 +6686,9 @@ var PinpointController = class {
   async openElementEditor(target, siteExtension) {
     const surface = this.state.surface;
     if (!surface) return;
-    const page = await this.probeInfo();
+    const epoch = this.surfaceEpoch;
+    const page = await this.probeInfoFor(surface);
+    if (epoch !== this.surfaceEpoch || this.state.surface !== surface) return;
     const draft = {
       targetKind: "element",
       surfaceKind: surface.kind === "browser" ? "browser-element" : "html-element",
@@ -5733,13 +6699,19 @@ var PinpointController = class {
       ...this.pageMetadata(surface, page)
     };
     if (page && !draft.documentId) draft.documentId = surface.kind === "browser" ? "doc" : "html";
+    if (surface.kind === "artifact" && surface.info.kind === "html" && !draft.artifact?.viewKey) {
+      this.toast("error", this.t("artifacts.viewUnknown"));
+      return;
+    }
     if (siteExtension) draft.siteExtension = siteExtension;
     await this.openEditor(draft);
   }
   async openRegionEditor(rectLocal, elements) {
     const surface = this.state.surface;
     if (!surface) return;
-    const page = await this.probeInfo();
+    const epoch = this.surfaceEpoch;
+    const page = await this.probeInfoFor(surface);
+    if (epoch !== this.surfaceEpoch || this.state.surface !== surface) return;
     const included = elements.slice(0, LIMITS.includedElements);
     const target = included[0] ?? syntheticTarget(rectLocal, "region");
     const draft = {
@@ -5754,6 +6726,10 @@ var PinpointController = class {
       ...this.pageMetadata(surface, page)
     };
     if (draft.surfaceKind.startsWith("html-") && !draft.documentId) draft.documentId = "html";
+    if (surface.kind === "artifact" && surface.info.kind === "html" && !draft.artifact?.viewKey) {
+      this.toast("error", this.t("artifacts.viewUnknown"));
+      return;
+    }
     await this.openEditor(draft);
   }
   async openTextEditorFromSelection(sel) {
@@ -5763,11 +6739,14 @@ var PinpointController = class {
       this.toast("error", this.t("reply.tooLong", { max: LIMITS.selectedText }));
       return;
     }
-    const page = await this.probeInfo();
+    const epoch = this.surfaceEpoch;
+    const page = await this.probeInfoFor(surface);
+    if (epoch !== this.surfaceEpoch || this.state.surface !== surface) return;
     let target = null;
     if (sel.containerSelector) {
       try {
-        const res = await this.callProbe("describe", sel.containerSelector);
+        const res = await this.callProbeOn(surface, "describe", sel.containerSelector, null, true);
+        if (epoch !== this.surfaceEpoch) return;
         if (res?.found && res.target) target = res.target;
       } catch {
       }
@@ -5792,6 +6771,10 @@ var PinpointController = class {
       ...this.pageMetadata(surface, page)
     };
     if (draft.surfaceKind.startsWith("html-") && !draft.documentId) draft.documentId = "html";
+    if (surface.kind === "artifact" && surface.info.kind === "html" && !draft.artifact?.viewKey) {
+      this.toast("error", this.t("artifacts.viewUnknown"));
+      return;
+    }
     await this.openEditor(draft);
   }
   async openPdfSelection(info) {
@@ -5862,11 +6845,11 @@ var PinpointController = class {
       this.toast("error", this.t("artifacts.imageMissing"));
       return;
     }
-    const sx = geo.naturalWidth / surface.rect.width;
-    const sy = geo.naturalHeight / surface.rect.height;
+    const sx = geo.naturalWidth / geo.contentBox.width;
+    const sy = geo.naturalHeight / geo.contentBox.height;
     const points = strokeHost.map((p) => ({
-      x: Math.max(0, Math.min(geo.naturalWidth, Math.round((p.x - surface.rect.x) * sx))),
-      y: Math.max(0, Math.min(geo.naturalHeight, Math.round((p.y - surface.rect.y) * sy)))
+      x: Math.max(0, Math.min(geo.naturalWidth, Math.round((p.x - geo.contentBox.x) * sx))),
+      y: Math.max(0, Math.min(geo.naturalHeight, Math.round((p.y - geo.contentBox.y) * sy)))
     }));
     if (points.length < 2) return;
     let x1 = Infinity;
@@ -5889,7 +6872,7 @@ var PinpointController = class {
     };
     if (surface.info.filePath) artifact.filePath = surface.info.filePath;
     if (surface.info.resourceAddress) artifact.resourceAddress = surface.info.resourceAddress;
-    const display = imageDisplayRect(imageRect, { x: surface.rect.x, y: surface.rect.y, width: surface.rect.width, height: surface.rect.height }, geo.naturalWidth, geo.naturalHeight);
+    const display = imageDisplayRect(imageRect, geo.contentBox, geo.naturalWidth, geo.naturalHeight);
     await this.openEditor({
       targetKind: "region",
       surfaceKind: "image-region",
@@ -5909,7 +6892,8 @@ var PinpointController = class {
     }
     let imageRect;
     try {
-      imageRect = screenRectToImageRect(displayRectLocal, { x: 0, y: 0, width: surface.rect.width, height: surface.rect.height }, geo.naturalWidth, geo.naturalHeight);
+      const displayHost = { ...displayRectLocal, x: displayRectLocal.x + surface.rect.x, y: displayRectLocal.y + surface.rect.y };
+      imageRect = screenRectToImageRect(displayHost, geo.contentBox, geo.naturalWidth, geo.naturalHeight);
     } catch {
       this.toast("info", this.t("toast.noSelection"));
       return;
@@ -5922,7 +6906,7 @@ var PinpointController = class {
     };
     if (surface.info.filePath) artifact.filePath = surface.info.filePath;
     if (surface.info.resourceAddress) artifact.resourceAddress = surface.info.resourceAddress;
-    const display = imageDisplayRect(imageRect, { x: surface.rect.x, y: surface.rect.y, width: surface.rect.width, height: surface.rect.height }, geo.naturalWidth, geo.naturalHeight);
+    const display = imageDisplayRect(imageRect, geo.contentBox, geo.naturalWidth, geo.naturalHeight);
     await this.openEditor({
       targetKind: "region",
       surfaceKind: "image-region",
@@ -5934,9 +6918,12 @@ var PinpointController = class {
   }
   // ------------------------------------------------------------------ editor / adjust
   async openEditor(draft, options = {}) {
-    if (this.state.editor) await this.clearPreview();
-    this.editorSeq++;
+    const epoch = this.surfaceEpoch;
+    const seq = ++this.editorSeq;
+    if (this.state.editor) await this.clearPreviewOn(this.state.surface);
+    if (this.disposed || epoch !== this.surfaceEpoch || seq !== this.editorSeq) return;
     const adjustResult = draft.target ? await this.readAdjustBase(draft) : null;
+    if (this.disposed || epoch !== this.surfaceEpoch || seq !== this.editorSeq) return;
     let adjust = null;
     if (adjustResult) {
       adjust = createAdjustState(draft.target.selector, adjustResult.before, adjustResult.provenance);
@@ -6031,16 +7018,14 @@ var PinpointController = class {
     if (editor?.adjust) this.setEditorAdjust(resetAllAdjust(editor.adjust));
   }
   async clearPreview() {
-    try {
-      await this.callProbe("clearPreview");
-    } catch {
-    }
+    await this.clearPreviewOn(this.state.surface);
   }
   async closeEditor() {
     const editor = this.state.editor;
     if (!editor) return;
     if (editor.saving) return;
-    await this.clearPreview();
+    await this.clearPreviewOn(this.state.surface);
+    if (this.state.editor !== editor) return;
     this.patch({ editor: null, replyDraft: null, hover: null, drag: null });
   }
   async captureDraftScreenshot(draft) {
@@ -6076,9 +7061,13 @@ var PinpointController = class {
       this.patchEditor({ error: this.t("editor.tooLong", { max: LIMITS.comment }) });
       return false;
     }
+    const epoch = this.surfaceEpoch;
     this.patchEditor({ saving: true, error: null });
     const shot = await this.captureDraftScreenshot(editor.draft);
-    await this.clearPreview();
+    const stillEditing = () => Boolean(this.state.editor?.saving && this.state.editor.draft === editor.draft);
+    if (this.disposed || epoch !== this.surfaceEpoch || !stillEditing()) return false;
+    await this.clearPreviewOn(this.state.surface);
+    if (this.disposed || epoch !== this.surfaceEpoch || !stillEditing()) return false;
     const session = this.state.sessions[sessionId] ?? createEmptySession(sessionId);
     const items = session.batch?.items ?? [];
     const existingIndex = editor.itemId ? items.findIndex((i) => i.id === editor.itemId) : -1;
@@ -6105,6 +7094,7 @@ var PinpointController = class {
       if (editor.adjust && hasAdjustChanges(editor.adjust)) void this.applyAdjustPreview();
       return false;
     }
+    if (this.disposed || epoch !== this.surfaceEpoch || this.state.activeSessionId !== sessionId) return false;
     const nextItems = existingIndex >= 0 ? items.map((it, idx) => idx === existingIndex ? item : it) : [...items, item];
     this.commitItems(sessionId, nextItems);
     const ok = await this.syncNow(sessionId);
@@ -6138,9 +7128,11 @@ var PinpointController = class {
       this.pinTimer = setInterval(() => {
         void this.refreshPins();
       }, 500);
-    } else if (!wants && this.pinTimer) {
-      clearInterval(this.pinTimer);
-      this.pinTimer = null;
+    } else if (!wants) {
+      if (this.pinTimer) {
+        clearInterval(this.pinTimer);
+        this.pinTimer = null;
+      }
       if (Object.keys(s.pins).length > 0) this.patch({ pins: {} });
     }
   }
@@ -6149,34 +7141,61 @@ var PinpointController = class {
   }
   async refreshPins() {
     const seq = ++this.pinSeq;
+    const epoch = this.surfaceEpoch;
     const s = this.state;
+    if (s.pinsHidden) {
+      if (Object.keys(s.pins).length > 0) this.patch({ pins: {} });
+      return;
+    }
     const sessionId = s.activeSessionId;
     const surface = s.surface;
     const session = sessionId ? s.sessions[sessionId] : void 0;
-    if (!sessionId || !surface || !session) return;
+    if (!sessionId || !surface || !session) {
+      if (Object.keys(s.pins).length > 0) this.patch({ pins: {} });
+      return;
+    }
     const allItems = pendingItems(session);
     if (allItems.length === 0) {
       if (Object.keys(s.pins).length > 0) this.patch({ pins: {} });
       return;
     }
     const onSurface = itemsOnSurface(allItems, sessionId, surface);
+    const onSurfaceIds = new Set(onSurface.map((item) => item.id));
     const pins = {};
+    const info = surface.kind === "artifact" ? surface.info : null;
+    let excelSelection = null;
+    let excelSelectionRect = null;
+    if (info?.kind === "excel") {
+      const res = this.artifacts.readExcel(info);
+      if (res.ok) excelSelection = res.data;
+      excelSelectionRect = this.artifacts.excelSelectionRect(info);
+    }
+    let excelFallbackIndex = 0;
     for (const item of allItems) {
-      if (!onSurface.includes(item)) {
-        if (item.surfaceKind.startsWith("browser-") && surface.kind === "browser" && surface.page) {
-          const state = browserAnchorState(item, sessionId, surface.page.url, surface.page.documentId);
-          if (state !== "ok") pins[item.id] = { rect: null, anchorState: state, visible: false };
-        }
+      if (!onSurfaceIds.has(item.id)) {
+        let anchorState = null;
         if (item.artifact && surface.kind === "artifact") {
-          const state = artifactAnchorState(item, sessionId, surface.info.resourceAddress, surface.info.filePath);
-          if (state !== "ok") pins[item.id] = { rect: null, anchorState: "page-changed", visible: false };
+          const fileMatch = artifactFileMatches(item, sessionId, surface.info.resourceAddress, surface.info.filePath);
+          if (fileMatch) {
+            if (surface.info.kind === "html" && item.artifact.kind === "html") {
+              if (surface.info.viewKey) anchorState = "other-view";
+            } else if (surface.info.kind === "excel" && item.artifact.kind === "excel") {
+              if (surface.info.sheetName) anchorState = "other-sheet";
+            } else {
+              anchorState = "page-changed";
+            }
+          }
+        } else if (item.surfaceKind.startsWith("browser-") && surface.kind === "browser" && surface.page) {
+          const state = browserAnchorState(item, sessionId, surface.page.url, surface.page.documentId);
+          if (state !== "ok") anchorState = state;
         }
+        if (anchorState) pins[item.id] = { rect: null, anchorState, visible: false };
         continue;
       }
       try {
         if (surface.kind === "browser" && surface.page) {
-          const page = await this.callProbe("getPageInfo");
-          if (seq !== this.pinSeq) return;
+          const page = await this.callProbeOn(surface, "getPageInfo");
+          if (seq !== this.pinSeq || epoch !== this.surfaceEpoch) return;
           const docChanged = Boolean(item.documentId && surface.page.documentId && item.documentId !== surface.page.documentId);
           if (item.surfaceKind === "browser-region" && item.areaRect && item.viewport) {
             if (docChanged) {
@@ -6185,53 +7204,121 @@ var PinpointController = class {
               const dx = (item.viewport.scrollX || 0) - (page?.scrollX || 0);
               const dy = (item.viewport.scrollY || 0) - (page?.scrollY || 0);
               const local = { x: item.areaRect.x + dx, y: item.areaRect.y + dy, width: item.areaRect.width, height: item.areaRect.height };
-              const host = pageToHost(local, surface.rect);
-              pins[item.id] = { rect: host, anchorState: "ok", visible: true };
+              pins[item.id] = { rect: pageToHost(local, surface.rect), anchorState: "ok", visible: false };
+            }
+          } else if (item.kind === "text") {
+            const selected = item.selectedText || item.textAnchor?.selectedText || "";
+            let hostRects = [];
+            if (selected) {
+              try {
+                const tr = await this.callProbeOn(surface, "textRects", item.textAnchor?.containerSelector || item.target?.selector || "", selected, item.textAnchor?.prefix || "", item.textAnchor?.suffix || "");
+                if (seq !== this.pinSeq || epoch !== this.surfaceEpoch) return;
+                hostRects = (tr?.rects ?? []).slice(0, 40).map((rect) => pageToHost(rect, surface.rect));
+              } catch {
+                hostRects = [];
+              }
+            }
+            const box = unionRects(hostRects);
+            if (box) {
+              pins[item.id] = { rect: box, rects: hostRects, anchorState: "ok", visible: false };
+            } else if (item.target?.selector) {
+              const res = await this.callProbeOn(surface, "describe", item.target.selector, item.target.rect, true);
+              if (seq !== this.pinSeq || epoch !== this.surfaceEpoch) return;
+              pins[item.id] = res?.found && res.target ? { rect: pageToHost(res.target.rect, surface.rect), anchorState: "ok", visible: false } : { rect: null, anchorState: docChanged ? "page-changed" : "detached", visible: false };
+            } else {
+              pins[item.id] = { rect: null, anchorState: "detached", visible: false };
             }
           } else if (item.target?.selector) {
-            const res = await this.callProbe("describe", item.target.selector, item.target.rect);
-            if (seq !== this.pinSeq) return;
-            if (res?.found && res.target) pins[item.id] = { rect: pageToHost(res.target.rect, surface.rect), anchorState: "ok", visible: true };
+            const res = await this.callProbeOn(surface, "describe", item.target.selector, item.target.rect, true);
+            if (seq !== this.pinSeq || epoch !== this.surfaceEpoch) return;
+            if (res?.found && res.target) pins[item.id] = { rect: pageToHost(res.target.rect, surface.rect), anchorState: "ok", visible: false };
             else pins[item.id] = { rect: null, anchorState: docChanged ? "page-changed" : "detached", visible: false };
           } else {
             pins[item.id] = { rect: null, anchorState: docChanged ? "page-changed" : "detached", visible: false };
           }
         } else if (surface.kind === "artifact") {
-          const info = surface.info;
-          if (info.kind === "html") {
-            if (item.kind === "region" && item.areaRect) {
-              const page = await this.callProbe("getPageInfo").catch(() => null);
+          const surfaceInfo = surface.info;
+          if (surfaceInfo.kind === "html") {
+            if (item.kind === "text") {
+              const selected = item.selectedText || item.textAnchor?.selectedText || "";
+              let hostRects = [];
+              if (selected) {
+                try {
+                  const tr = await this.callProbeOn(surface, "textRects", item.textAnchor?.containerSelector || item.target?.selector || "", selected, item.textAnchor?.prefix || "", item.textAnchor?.suffix || "");
+                  if (seq !== this.pinSeq || epoch !== this.surfaceEpoch) return;
+                  hostRects = (tr?.rects ?? []).slice(0, 40).map((rect) => pageToHost(rect, surface.rect));
+                } catch {
+                  hostRects = [];
+                }
+              }
+              const box = unionRects(hostRects);
+              if (box) {
+                pins[item.id] = { rect: box, rects: hostRects, anchorState: "ok", visible: false };
+              } else if (item.target?.selector) {
+                const res = await this.callProbeOn(surface, "describe", item.target.selector, item.target.rect, true);
+                if (seq !== this.pinSeq || epoch !== this.surfaceEpoch) return;
+                pins[item.id] = res?.found && res.target ? { rect: pageToHost(res.target.rect, surface.rect), anchorState: "ok", visible: false } : { rect: null, anchorState: "detached", visible: false };
+              } else {
+                pins[item.id] = { rect: null, anchorState: "detached", visible: false };
+              }
+            } else if (item.kind === "region" && item.areaRect) {
+              const page = await this.callProbeOn(surface, "getPageInfo").catch(() => null);
+              if (seq !== this.pinSeq || epoch !== this.surfaceEpoch) return;
               const dx = (item.viewport?.scrollX || 0) - (page?.viewport?.scrollX || 0);
               const dy = (item.viewport?.scrollY || 0) - (page?.viewport?.scrollY || 0);
-              pins[item.id] = { rect: pageToHost({ ...item.areaRect, x: item.areaRect.x + dx, y: item.areaRect.y + dy }, surface.rect), anchorState: "ok", visible: true };
+              pins[item.id] = { rect: pageToHost({ ...item.areaRect, x: item.areaRect.x + dx, y: item.areaRect.y + dy }, surface.rect), anchorState: "ok", visible: false };
             } else if (item.target?.selector) {
-              const res = await this.callProbe("describe", item.target.selector, item.target.rect);
-              if (seq !== this.pinSeq) return;
-              pins[item.id] = res?.found && res.target ? { rect: pageToHost(res.target.rect, surface.rect), anchorState: "ok", visible: true } : { rect: null, anchorState: "detached", visible: false };
+              const res = await this.callProbeOn(surface, "describe", item.target.selector, item.target.rect, true);
+              if (seq !== this.pinSeq || epoch !== this.surfaceEpoch) return;
+              pins[item.id] = res?.found && res.target ? { rect: pageToHost(res.target.rect, surface.rect), anchorState: "ok", visible: false } : { rect: null, anchorState: "detached", visible: false };
             } else pins[item.id] = { rect: null, anchorState: "detached", visible: false };
-          } else if (info.kind === "image") {
+          } else if (surfaceInfo.kind === "image") {
             if (item.artifact?.imageRect) {
-              const geo = this.artifacts.imageGeometry(info);
-              const display = geo ? imageDisplayRect(item.artifact.imageRect, { x: 0, y: 0, width: surface.rect.width, height: surface.rect.height }, geo.naturalWidth, geo.naturalHeight) : null;
-              if (display) pins[item.id] = { rect: pageToHost(display, surface.rect), anchorState: "ok", visible: true };
+              const geo = this.artifacts.imageGeometry(surfaceInfo);
+              const display = geo ? imageDisplayRect(item.artifact.imageRect, geo.contentBox, geo.naturalWidth, geo.naturalHeight) : null;
+              if (display) pins[item.id] = { rect: display, anchorState: "ok", visible: false };
               else pins[item.id] = { rect: null, anchorState: "detached", visible: false };
             } else pins[item.id] = { rect: null, anchorState: "detached", visible: false };
-          } else if (info.kind === "pdf" || info.kind === "office") {
-            const rect = await this.pdfPinRect(info, item);
-            pins[item.id] = rect ? { rect, anchorState: "ok", visible: true } : { rect: null, anchorState: "detached", visible: false };
+          } else if (surfaceInfo.kind === "pdf" || surfaceInfo.kind === "office") {
+            const pageNumber = item.artifact?.pageNumber || item.textAnchor?.pageNumber || 1;
+            const pages = Array.from(surfaceInfo.container.querySelectorAll(".page"));
+            const page = pages.find((p) => Number(p.getAttribute("data-page-number") || "0") === pageNumber) ?? pages[pageNumber - 1];
+            if (!page) {
+              pins[item.id] = { rect: null, anchorState: "detached", visible: false };
+            } else {
+              const selected = item.selectedText || item.textAnchor?.selectedText || "";
+              const liveRects = selected ? this.artifacts.pdfTextRects(surfaceInfo, pageNumber, selected) : [];
+              const box = unionRects(liveRects);
+              if (box) {
+                pins[item.id] = { rect: box, rects: liveRects, anchorState: "ok", visible: false };
+              } else {
+                const pr = page.getBoundingClientRect();
+                pins[item.id] = { rect: { x: pr.left + pr.width - 26, y: pr.top + 8, width: 1, height: 1 }, anchorState: "ok", visible: false };
+              }
+            }
+          } else if (surfaceInfo.kind === "excel") {
+            const clip2 = surface.visibleRect ?? surface.rect;
+            const exact = Boolean(excelSelection && excelSelectionRect && item.artifact?.sheetName === excelSelection.sheetName && item.artifact?.range === excelSelection.range);
+            const rect = exact && excelSelectionRect ? excelSelectionRect : { x: clip2.x + 12, y: clip2.y + 12 + excelFallbackIndex++ * 28, width: 1, height: 1 };
+            pins[item.id] = { rect, anchorState: "ok", visible: false };
           } else {
-            pins[item.id] = { rect: { x: surface.rect.x + 8, y: surface.rect.y + 8, width: 1, height: 1 }, anchorState: "ok", visible: true };
+            pins[item.id] = { rect: { x: surface.rect.x + 8, y: surface.rect.y + 8, width: 1, height: 1 }, anchorState: "ok", visible: false };
           }
         }
       } catch {
         pins[item.id] = { rect: null, anchorState: "detached", visible: false };
       }
     }
-    if (seq !== this.pinSeq) return;
+    if (seq !== this.pinSeq || epoch !== this.surfaceEpoch) return;
+    const clip = surface.visibleRect ?? surface.rect;
     for (const key of Object.keys(pins)) {
       const pin = pins[key];
-      if (pin.rect && pin.anchorState === "ok") {
-        pin.visible = Boolean(intersectRect(pin.rect, surface.rect));
+      if (pin.anchorState === "ok" && pin.rect) {
+        const markerVisible = Boolean(intersectRect(pin.rect, clip));
+        const rectsVisible = Boolean(pin.rects?.some((rect) => Boolean(intersectRect(rect, clip))));
+        pin.visible = markerVisible || rectsVisible;
+      } else {
+        pin.visible = false;
       }
     }
     const current = this.state.pins;
@@ -6244,17 +7331,15 @@ var PinpointController = class {
           changed = true;
           break;
         }
+        const ar = a.rects ?? [];
+        const br = b.rects ?? [];
+        if (ar.length !== br.length || ar.some((rect, i) => !rectsEqual(rect, br[i]))) {
+          changed = true;
+          break;
+        }
       }
     }
     if (changed) this.patch({ pins });
-  }
-  async pdfPinRect(info, item) {
-    const pageNumber = item.artifact?.pageNumber || item.textAnchor?.pageNumber || 1;
-    const pages = Array.from(info.container.querySelectorAll(".page"));
-    const page = pages.find((p) => Number(p.getAttribute("data-page-number") || "0") === pageNumber) ?? pages[pageNumber - 1];
-    if (!page) return null;
-    const pr = page.getBoundingClientRect();
-    return { x: pr.left + pr.width - 26, y: pr.top + 8, width: 1, height: 1 };
   }
   getAnchorState(itemId) {
     return this.state.pins[itemId]?.anchorState ?? "ok";
@@ -6450,7 +7535,6 @@ var PinpointController = class {
     return false;
   }
   async resolveArtifactAnchor(item, allowOpen) {
-    const sessionId = this.state.activeSessionId;
     let surface = this.state.surface;
     let active = Boolean(surface?.kind === "artifact" && this.artifactMatches(item, surface.info));
     if (!active && allowOpen && item.artifact?.resourceAddress && this.sidebarRight) {
@@ -6463,42 +7547,84 @@ var PinpointController = class {
     }
     if (!active || !surface || surface.kind !== "artifact") return { ok: false, messageKey: "toast.locateFailed" };
     const info = surface.info;
-    if (info.kind === "html" && item.target?.selector) {
-      const ok = await this.artifacts.revealHtmlSelector(info, item.target.selector);
-      if (!ok) return { ok: false, messageKey: "toast.locateFailed" };
-      try {
-        const res = await this.callProbe("describe", item.target.selector, item.target.rect);
-        const rect = res?.found && res.target ? pageToHost(res.target.rect, surface.rect) : void 0;
-        return rect ? { ok: true, rect } : { ok: true };
-      } catch {
-        return { ok: true };
+    if (info.kind === "html") {
+      if (item.artifact?.kind === "html" && (!item.artifact.viewKey || item.artifact.viewKey !== info.viewKey)) {
+        return { ok: false, messageKey: "artifacts.otherPage" };
       }
+      const selectedText = "selectedText" in item && item.selectedText ? item.selectedText : "";
+      if (item.kind === "text" || selectedText) {
+        const containerSelector = ("textAnchor" in item ? item.textAnchor?.containerSelector : void 0) || item.target?.selector || "";
+        if (containerSelector) {
+          try {
+            await this.artifacts.revealHtmlSelector(info, containerSelector);
+          } catch {
+          }
+        }
+        try {
+          const tr = await this.callProbeOn(surface, "textRects", containerSelector, selectedText, ("textAnchor" in item ? item.textAnchor?.prefix : void 0) || "", ("textAnchor" in item ? item.textAnchor?.suffix : void 0) || "");
+          const hostRects = (tr?.rects ?? []).slice(0, 40).map((rect) => pageToHost(rect, surface.rect));
+          const box = unionRects(hostRects);
+          if (box) return { ok: true, rect: box };
+        } catch {
+        }
+      }
+      if (item.kind === "region" && item.areaRect) {
+        const page = await this.callProbeOn(surface, "getPageInfo").catch(() => null);
+        const dx = ("viewport" in item ? item.viewport?.scrollX ?? 0 : 0) - (page?.viewport?.scrollX || 0);
+        const dy = ("viewport" in item ? item.viewport?.scrollY ?? 0 : 0) - (page?.viewport?.scrollY || 0);
+        return { ok: true, rect: pageToHost({ ...item.areaRect, x: item.areaRect.x + dx, y: item.areaRect.y + dy }, surface.rect) };
+      }
+      if (item.target?.selector) {
+        const ok = await this.artifacts.revealHtmlSelector(info, item.target.selector);
+        if (!ok) return { ok: false, messageKey: "toast.locateFailed" };
+        try {
+          const res = await this.callProbeOn(surface, "describe", item.target.selector, item.target.rect, true);
+          const rect = res?.found && res.target ? pageToHost(res.target.rect, surface.rect) : void 0;
+          return rect ? { ok: true, rect } : { ok: true };
+        } catch {
+          return { ok: true };
+        }
+      }
+      return { ok: false, messageKey: "toast.locateFailed" };
     }
     if (info.kind === "image" && item.artifact?.imageRect) {
       const geo = this.artifacts.imageGeometry(info);
-      const display = geo ? imageDisplayRect(item.artifact.imageRect, { x: 0, y: 0, width: surface.rect.width, height: surface.rect.height }, geo.naturalWidth, geo.naturalHeight) : null;
+      const display = geo ? imageDisplayRect(item.artifact.imageRect, geo.contentBox, geo.naturalWidth, geo.naturalHeight) : null;
       if (!display) return { ok: false, messageKey: "artifacts.imageLocateFailed" };
-      return { ok: true, rect: pageToHost(display, surface.rect) };
+      return { ok: true, rect: display };
     }
     if (info.kind === "excel") {
-      const range = item.artifact?.range || "";
-      return { ok: true, messageKey: "artifacts.excelLocateFailed", rect: { x: surface.rect.x + 10, y: surface.rect.y + 10, width: 1, height: 1 } };
+      if (item.artifact?.sheetName && info.sheetName && item.artifact.sheetName !== info.sheetName) {
+        return { ok: false, messageKey: "artifacts.excelOtherSheet" };
+      }
+      const res = this.artifacts.readExcel(info);
+      if (res.ok && item.artifact?.sheetName === res.data.sheetName && item.artifact?.range === res.data.range) {
+        const rect = this.artifacts.excelSelectionRect(info);
+        if (rect) return { ok: true, rect };
+      }
+      const clip2 = surface.visibleRect ?? surface.rect;
+      return { ok: true, messageKey: "artifacts.excelLocateFailed", rect: { x: clip2.x + 10, y: clip2.y + 10, width: 1, height: 1 } };
     }
     if (info.kind === "pdf" || info.kind === "office") {
-      const pageNumber = item.artifact?.pageNumber || 1;
+      const pageNumber = item.artifact?.pageNumber || ("textAnchor" in item ? item.textAnchor?.pageNumber : void 0) || 1;
       const pages = Array.from(info.container.querySelectorAll(".page"));
       const page = pages.find((p) => Number(p.getAttribute("data-page-number") || "0") === pageNumber) ?? pages[pageNumber - 1];
-      if (page) {
-        try {
-          page.scrollIntoView({ block: "center", behavior: "auto" });
-        } catch {
-        }
-        const pr = page.getBoundingClientRect();
-        return { ok: true, rect: { x: pr.left + 12, y: pr.top + 12, width: 1, height: 1 } };
+      if (!page) return { ok: false, messageKey: "artifacts.pdfLocateFailed" };
+      try {
+        page.scrollIntoView({ block: "center", behavior: "auto" });
+      } catch {
       }
-      return { ok: false, messageKey: "artifacts.pdfLocateFailed" };
+      const selectedText = "selectedText" in item && item.selectedText ? item.selectedText : "";
+      if (selectedText) {
+        const live = this.artifacts.pdfTextRects(info, pageNumber, selectedText);
+        const box = unionRects(live);
+        if (box) return { ok: true, rect: box };
+      }
+      const pr = page.getBoundingClientRect();
+      return { ok: true, rect: { x: pr.left + 12, y: pr.top + 12, width: 1, height: 1 } };
     }
-    return { ok: true, rect: { x: surface.rect.x + 10, y: surface.rect.y + 10, width: 1, height: 1 } };
+    const clip = surface.visibleRect ?? surface.rect;
+    return { ok: true, rect: { x: clip.x + 10, y: clip.y + 10, width: 1, height: 1 } };
   }
   async resolveAnchorRectForEdit(item) {
     const sessionId = this.state.activeSessionId;
@@ -6661,6 +7787,13 @@ var PinpointController = class {
     document.addEventListener("mouseup", this.handleMouseUp, true);
     document.addEventListener("pointerup", this.handleMouseUp, true);
     document.addEventListener("selectionchange", this.handleSelectionChange);
+    document.addEventListener("scroll", this.handleDocumentScroll, true);
+    const transitionEvents = ["transitionrun", "transitionstart", "transitionend", "transitioncancel", "animationstart", "animationend", "animationcancel"];
+    for (const type of transitionEvents) document.addEventListener(type, this.handleTransitionEvent, true);
+    this.domCleanup.push(() => document.removeEventListener("scroll", this.handleDocumentScroll, true));
+    this.domCleanup.push(() => {
+      for (const type of transitionEvents) document.removeEventListener(type, this.handleTransitionEvent, true);
+    });
     this.domCleanup.push(() => document.removeEventListener("keydown", this.handleKeyDown, true));
     this.domCleanup.push(() => document.removeEventListener("keyup", this.handleKeyUp, true));
     this.domCleanup.push(() => window.removeEventListener("blur", this.handleBlur));
@@ -6683,7 +7816,7 @@ var PinpointController = class {
           childList: true,
           subtree: true,
           attributes: true,
-          attributeFilter: ["hidden", "style", "class", "src", "data-sidebar-right-open", "data-sidebar-right-tab", "data-textpreview-state", "data-textpreview-url", "data-sidebar-right-session"]
+          attributeFilter: ["hidden", "style", "class", "src", "aria-hidden", "inert", "data-sidebar-right-open", "data-sidebar-right-opening", "data-sidebar-right-panel", "data-sidebar-right-tab", "data-sidebar-right-session", "data-dockkit-pane-active", "data-dockkit-float-active", "data-textpreview-state", "data-textpreview-url"]
         });
       } catch {
       }
@@ -6746,6 +7879,14 @@ var PinpointController = class {
     if (this.pinTimer) {
       clearInterval(this.pinTimer);
       this.pinTimer = null;
+    }
+    this.clearPinsRefreshTimer();
+    if (this.geometryPumpRaf) {
+      try {
+        cancelAnimationFrame(this.geometryPumpRaf);
+      } catch {
+      }
+      this.geometryPumpRaf = 0;
     }
     if (this.selectionTimer) {
       clearTimeout(this.selectionTimer);
@@ -7019,7 +8160,7 @@ function ModeBar({ controller, state, t }) {
     window.addEventListener("pointercancel", onUp);
   };
   const kind = surface?.kind === "artifact" ? surface.info.kind : "browser";
-  const surfaceRect = surface?.rect;
+  const surfaceRect = surface?.visibleRect ?? surface?.rect;
   let defaultStyle = {};
   if (surfaceRect && typeof window !== "undefined") {
     const half = Math.min(190, Math.max(100, surfaceRect.width / 2));
@@ -7350,7 +8491,7 @@ function EditorCard({ controller, editor, surface, t }) {
       const rect = el.getBoundingClientRect();
       const size = { width: Math.max(rect.width, 340), height: Math.max(rect.height, 190) };
       const viewport = { width: window.innerWidth, height: window.innerHeight };
-      const sr = surface?.rect;
+      const sr = surface?.visibleRect ?? surface?.rect;
       const pane = sr ? {
         x: Math.max(0, sr.x),
         y: Math.max(0, sr.y),
@@ -7378,7 +8519,7 @@ function EditorCard({ controller, editor, surface, t }) {
       ro?.disconnect();
       window.removeEventListener("resize", update);
     };
-  }, [editor.anchorRect, editor.adjustOpen, editor.error, editor.saving, editor.comment.length, surface?.kind, surface?.rect.x, surface?.rect.y, surface?.rect.width, surface?.rect.height]);
+  }, [editor.anchorRect, editor.adjustOpen, editor.error, editor.saving, editor.comment.length, surface?.kind, surface?.rect.x, surface?.rect.y, surface?.rect.width, surface?.rect.height, surface?.visibleRect?.x, surface?.visibleRect?.y, surface?.visibleRect?.width, surface?.visibleRect?.height]);
   const onKeyDown = (event) => {
     if (event.key === "Escape") {
       event.preventDefault();
@@ -7485,7 +8626,7 @@ function Stage({ controller, state, t }) {
     return () => el.removeEventListener("wheel", onWheel);
   }, [capture, paused, editorOpen, artifactKind, controller]);
   if (!surface) return null;
-  const sr = surface.rect;
+  const sr = surface.visibleRect ?? surface.rect;
   const session = state.activeSessionId ? state.sessions[state.activeSessionId] : void 0;
   const items = pendingItems(session);
   const markers = state.pinsHidden ? [] : items.filter((item) => {
@@ -7519,7 +8660,7 @@ function Stage({ controller, state, t }) {
     height: state.hover.rect.height
   } : null;
   const hoverLabelLeft = hoverBox ? Math.max(2, Math.min(sr.width - 140, hoverBox.x)) : 0;
-  const hoverLabelTop = hoverBox ? Math.max(-4, hoverBox.y - 24) : 0;
+  const hoverLabelTop = hoverBox ? Math.max(0, hoverBox.y - 24) : 0;
   const activeEditor = state.editor;
   const textRects = activeEditor?.draft.textAnchor?.rects;
   const docTextAnchor = surface.kind === "artifact" && (surface.info.kind === "pdf" || surface.info.kind === "office") && textRects && textRects.length > 0 ? unionRects2(textRects) : null;
@@ -7611,7 +8752,7 @@ function Stage({ controller, state, t }) {
       const summary = itemTargetSummary(item, t);
       const label = t("pins.markerLabel", { n: item.seq, summary });
       const highlight = state.highlightPinId === item.id || state.editor?.itemId === item.id;
-      const strikeRects = surface.kind === "artifact" && (surface.info.kind === "pdf" || surface.info.kind === "office") && item.kind === "text" ? item.textAnchor?.rects ?? [] : [];
+      const strikeRects = pin.rects ?? [];
       return import_react6.default.createElement(
         import_react6.default.Fragment,
         { key: item.id },
@@ -7701,7 +8842,8 @@ function useVisiblePreviewRect(previewEl, layoutRect) {
 }
 function ArtifactEntry({ controller, state, t }) {
   const artifactSurface = state.surface?.kind === "artifact" ? state.surface : null;
-  const visibleFrame = useVisiblePreviewRect(artifactSurface?.info.previewEl ?? null, artifactSurface?.rect ?? null);
+  const measuredFrame = useVisiblePreviewRect(artifactSurface?.info.previewEl ?? null, artifactSurface?.rect ?? null);
+  const visibleFrame = artifactSurface?.visibleRect ?? measuredFrame;
   if (state.mode !== "off") return null;
   const unsupported = state.unsupportedPreview;
   if (unsupported && !state.surface) {
@@ -7748,8 +8890,8 @@ function OverlayBody({ controller, state }) {
     { className: "pin-portal-root", "data-pinpoint-ui": "" },
     import_react6.default.createElement(Stage, { controller, state, t }),
     import_react6.default.createElement(ArtifactEntry, { controller, state, t }),
-    state.mode === "annotate" ? import_react6.default.createElement(ModeBar, { controller, state, t }) : null,
-    state.editor ? import_react6.default.createElement(EditorCard, { key: state.editor.itemId || "new-editor", controller, editor: state.editor, surface: state.surface, t }) : null,
+    state.mode === "annotate" && state.surface ? import_react6.default.createElement(ModeBar, { controller, state, t }) : null,
+    state.editor && (state.editor.draft.surfaceKind === "reply-text" || state.surface) ? import_react6.default.createElement(EditorCard, { key: state.editor.itemId || "new-editor", controller, editor: state.editor, surface: state.surface, t }) : null,
     state.surfaceNotice ? import_react6.default.createElement("div", { className: "pin-surface-notice", role: "status" }, state.surfaceNotice) : null,
     state.toast ? import_react6.default.createElement("div", {
       className: "pin-toast is-" + state.toast.kind,
@@ -7840,7 +8982,10 @@ function useComposerAnchor(anchorRef, active) {
 }
 function anchorChip(item, state, t) {
   const pin = state.pins[item.id];
-  if (pin && pin.anchorState !== "ok") return t(pin.anchorState === "page-changed" ? "attachment.pageChanged" : "attachment.detached");
+  if (pin && pin.anchorState !== "ok") {
+    const key = pin.anchorState === "page-changed" ? "attachment.pageChanged" : pin.anchorState === "other-view" ? "attachment.otherPage" : pin.anchorState === "other-sheet" ? "attachment.otherSheet" : "attachment.detached";
+    return t(key);
+  }
   if (item.surfaceKind.startsWith("browser-") && state.surface?.kind === "browser" && state.surface.page) {
     const st = browserAnchorState(item, state.activeSessionId, state.surface.page.url, state.surface.page.documentId);
     if (st !== "ok") return t(st === "page-changed" ? "attachment.pageChanged" : "attachment.detached");

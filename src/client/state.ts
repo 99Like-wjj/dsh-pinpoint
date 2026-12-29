@@ -30,11 +30,16 @@ export interface PageInfo {
   theme: "light" | "dark";
   viewport: { width: number; height: number; scrollX: number; scrollY: number };
   dpr: number;
+  route?: string;
+  viewKey?: string;
+  viewLabel?: string;
 }
 
 export interface BrowserSurface {
   kind: "browser";
   rect: Rect;
+  /** Visible intersection of rect with the viewport and every clipping ancestor. */
+  visibleRect?: Rect;
   available: boolean;
   probeReady: boolean;
   page: PageInfo | null;
@@ -48,6 +53,8 @@ export interface ArtifactSurface {
   kind: "artifact";
   info: ArtifactSurfaceInfo;
   rect: Rect;
+  /** Visible intersection of rect with the viewport and every clipping ancestor. */
+  visibleRect?: Rect;
   available: boolean;
   unavailableReason?: string;
 }
@@ -127,9 +134,13 @@ export interface DragState {
   stroke?: { x: number; y: number }[];
 }
 
+export type RuntimeAnchorState = AnchorState | "other-view" | "other-sheet";
+
 export interface PinRuntime {
-  rect: Rect | null;     // host coords
-  anchorState: AnchorState;
+  rect: Rect | null;     // host coords (marker anchor / full target box)
+  /** Optional strike/highlight rects in host coords (live text selection rects). */
+  rects?: Rect[];
+  anchorState: RuntimeAnchorState;
   visible: boolean;
 }
 

@@ -184,6 +184,8 @@ function appendArtifact(lines: string[], item: AnnotationItem): void {
   if (artifact.filePath) lines.push(`  File path: "${escapeEvidence(artifact.filePath, 2048)}"`);
   if (artifact.resourceAddress) lines.push(`  Resource address: "${escapeEvidence(artifact.resourceAddress, 2048)}"`);
   if (artifact.mimeType) lines.push(`  MIME type: ${safeToken(artifact.mimeType)}`);
+  if (artifact.viewLabel) lines.push(`  View: "${escapeEvidence(artifact.viewLabel, 200)}"`);
+  if (artifact.viewKey) lines.push(`  View key: "${escapeEvidence(artifact.viewKey, 200)}"`);
   if (artifact.pageNumber !== undefined) {
     lines.push(`  Page: ${fmtNum(artifact.pageNumber)}${artifact.pageCount !== undefined ? ` / ${fmtNum(artifact.pageCount)}` : ""}`);
   } else if (artifact.pageCount !== undefined) {

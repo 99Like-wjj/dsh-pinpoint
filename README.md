@@ -2,11 +2,11 @@
 
 **Pinpoint 页面批注** · Codex 风格的内置浏览器批注 —— 为 DeepSeek Harness（DSH）Desktop 的侧栏内置浏览器、成果物预览和旧回复文字提供批注体验：指向元素、框选区域或选择文字，写清修改意图，必要时用 Adjust 临时预览样式，批注随下一条消息交给 Agent，并可在回复中按编号回跳。
 
-> 状态：`v0.1.2` 功能实现与自动化测试已落地。macOS 实机自测与 Windows 首轮实机报告（部分可用）见 [VERIFICATION.md](./docs/VERIFICATION.md)；Windows 首轮发现的 PIN-WIN-01/02 已在 macOS 与 Windows 隔离实例修复复测通过，Windows 全量验收的其余未验证项尚待补齐，不宣称全量 DoD 已完成。
+> 状态：`v0.1.3` 已落地，修复成果物批注按 HTML 页面视图/Excel 工作表绑定、侧栏收起与过渡后批注层残留、PDF 实时标记、异步旧结果回写、图片内容框映射等缺陷（详见 [VERIFICATION.md](./docs/VERIFICATION.md) 4.10）。自动化 85 项与 `verify` 通过；macOS 隔离 Desktop 已在 `0.4.1-alpha.1` 上完成多页 HTML/PDF/Excel/图片与收起生命周期自测，但本轮未在 `0.4.0-rc.1` 或 Windows 上重跑，Windows 全量 A1–A24 未验证项与全量 DoD 仍未完成。
 
 ## 功能范围
 
-本期 `v0.1.2` 一次实现 FR-01 至 FR-21，不按功能分批：
+本期 `v0.1.3` 一次实现 FR-01 至 FR-21，不按功能分批：
 
 - 右侧栏浏览器的气泡批注图标入口、元素点选、区域拖选与文字选区；
 - 锚定评论编辑器、蓝色圆形编号标记、紧凑模式条、临时暂停与隐藏/显示标记；
@@ -15,6 +15,8 @@
 - 截图策略（始终包含 / 仅框选区域）、模型无视觉时降级；
 - 回复点名芯片与回跳、旧回复文字批注；
 - HTML、PDF、Word、PPT、Excel 与图片预览批注；
+- HTML 内部页面按稳定 viewKey 绑定、Excel 按工作表绑定：切页/切表/收起预览时旧选框与编号立即隐藏，不串页、不残留到聊天区；
+- 全屏切换与侧栏过渡期间批注层跟随可见区域，收起后立即清理，重新展开恢复当前视图标记；
 - 受控、默认关闭、逐站授权的站点扩展 API；
 - macOS 与 Windows 共用的一份跨平台插件包、同一协议与同一业务代码。
 
@@ -33,7 +35,7 @@ DSH Web 构建明确不支持；Linux 不在本期范围。
 - 目标：DSH `0.4.0-rc.1` Desktop 的 macOS 与 Windows，单一产品、单一代码库、同一功能集与协议。
 - 当前主机：macOS。Windows 端已由另一台电脑上的 DSH Agent 完成首轮隔离实机测试（2026-12-28，部分可用，报告经 UU 远程同步）；首轮缺陷 PIN-WIN-01/02 修复后已在 macOS 与 Windows 隔离实例自动化复测通过（2026-12-29），但 Windows 全量 A1–A24 的其余未验证项仍在 [VERIFICATION.md](./docs/VERIFICATION.md) 保留标记；在补齐 Windows 验收前不能对外宣布双平台验证完成。
 - DSH Web、跨源 iframe、closed shadow root、Linux 不支持。
-- 项目版本统一三段式：文档与发布标签 `v0.1.2`，`package.json` 为 `0.1.2`。
+- 项目版本统一三段式：文档与发布标签 `v0.1.3`，`package.json` 为 `0.1.3`。
 
 ## 使用速览
 
@@ -59,9 +61,9 @@ DSH Web 构建明确不支持；Linux 不在本期范围。
 
 ## 文档
 
-- [需求设计（PRD）](./docs/REQUIREMENTS.md) — v0.1.2 全量范围、FR-01～FR-21、A1–A24 与 DoD
+- [需求设计（PRD）](./docs/REQUIREMENTS.md) — v0.1.3 全量范围、FR-01～FR-21、A1–A24 与 DoD
 - [技术设计](./docs/DESIGN.md) — 架构、DSH 扩展点、统一数据模型、Host/Client 流程、成果物与平台适配
 - [用户指南](./docs/USER-GUIDE.md) — 安装、交互、站点扩展 API、快捷键与排错
 - [验证记录](./docs/VERIFICATION.md) — macOS 自测证据、Windows 首轮报告同步、PIN-WIN-01/02 修复复测与未验证项
 - [开发规范](./AGENTS.md) — 版本号、双平台、范围、安全、编码与验收规则
-- [调研附录](./docs/RESEARCH.md) — 历史调研，已被 v0.1.2 文档取代
+- [调研附录](./docs/RESEARCH.md) — 历史调研，已被 v0.1.3 文档取代

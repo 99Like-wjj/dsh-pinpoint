@@ -18,6 +18,18 @@ export interface ArtifactInfo {
   mimeType?: string;
   htmlMode?: "interactive" | "static" | "opaque";
   html?: HtmlPreviewInfo;
+  /** Stable HTML in-page view identity from the preview probe (not persisted here). */
+  viewKey?: string;
+  /** Human-readable page label from the preview (untrusted evidence). */
+  viewLabel?: string;
+  /** Stable route/URL displayed for the annotated page (blob base normalized). */
+  pageUrl?: string;
+  /** Probe document generation id for the current preview document. */
+  documentId?: string;
+  /** Current preview viewport/scroll snapshot for coordinate mapping. */
+  viewport?: { width: number; height: number; scrollX: number; scrollY: number };
+  /** Current active worksheet name for Excel previews. */
+  sheetName?: string;
 }
 
 export interface UnsupportedPreview {

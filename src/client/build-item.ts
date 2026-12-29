@@ -24,7 +24,7 @@ export function buildSurfaceKey(sessionId: string, draft: DraftTarget): string {
     return replySurfaceKey(sessionId, draft.replyText.messageId, draft.replyText.blockIndex);
   }
   if (draft.artifact) {
-    return artifactSurfaceKey(sessionId, draft.artifact.resourceAddress, draft.artifact.filePath, draft.artifact.kind);
+    return artifactSurfaceKey(sessionId, draft.artifact.resourceAddress, draft.artifact.filePath, draft.artifact.kind, draft.artifact.viewKey);
   }
   return browserSurfaceKey(sessionId, draft.pageUrl || "", draft.documentId || "");
 }

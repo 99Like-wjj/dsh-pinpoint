@@ -59,7 +59,7 @@
 .pin-portal-root { position: fixed; inset: 0; z-index: 1100; pointer-events: none; }
 
 /* ---------- stage, target highlights and markers ---------- */
-.pin-stage { position: fixed; z-index: 1; pointer-events: none; overflow: visible; }
+.pin-stage { position: fixed; z-index: 1; pointer-events: none; overflow: hidden; }
 .pin-stage.is-capture { pointer-events: auto; }
 .pin-hover-box {
   position: absolute;

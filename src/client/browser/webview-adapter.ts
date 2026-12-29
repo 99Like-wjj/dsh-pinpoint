@@ -30,6 +30,7 @@ export function elementVisible(el: Element | null, minSize = 24): boolean {
       if (cur.hidden) return false;
       if (cur.hasAttribute("inert")) return false;
     }
+    if (cur.getAttribute("aria-hidden") === "true") return false;
     const style = getComputedStyle(cur);
     if (style.display === "none" || style.visibility === "hidden" || style.visibility === "collapse") return false;
     if (Number(style.opacity) === 0) return false;

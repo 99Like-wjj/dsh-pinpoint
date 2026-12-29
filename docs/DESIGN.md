@@ -1,10 +1,10 @@
-# dsh-pinpoint 技术设计（v0.1.2）
+# dsh-pinpoint 技术设计（v0.1.3）
 
-- 状态：Review（按 v0.1.2 全量范围与 macOS / Windows 双平台要求修订）
-- 版本：v0.1.2
+- 状态：Review（按 v0.1.3 全量范围与 macOS / Windows 双平台要求修订）
+- 版本：v0.1.3
 - 日期：2026-12-28
 - 依据：DSH 0.4.0-rc.1 本机安装包源码/文档、Codex 2026-12-24 桌面版取证、[需求设计](./REQUIREMENTS.md)、[调研附录](./RESEARCH.md)、[开发规范](../AGENTS.md)
-- 范围：同一版本 `v0.1.2` 一次实现 FR-01 至 FR-21；不按功能分批发布。
+- 范围：同一版本 `v0.1.3` 一次实现 FR-01 至 FR-21；不按功能分批发布。
 
 ## 1. 约束与设计原则
 
@@ -12,7 +12,7 @@
 2. **不改核心**：只使用公开 slot 与服务；对 DSH 内部 DOM（浏览器 toolbar、webview 元素、右侧栏、聊天回复文本）的依赖全部集中在适配层，带能力探测和回退。
 3. **宿主渲染，页面只探测**：评论框、编号标记、模式条、选框、Adjust 与回复芯片增强尽量渲染在宿主 `shell.overlay` 中；注入网页的脚本只做元素查询、几何测量、样式探测和选区读取，不创建业务 UI DOM。这样可以避开页面 CSS/CSP 与原生 `<dialog>` 遮挡（`dsh-browser-mark-z` 已验证）。
 4. **会话日志是唯一事实源**：发出去的批注必须能从 DSH 会话日志的消息（文本/`source` 元数据）重建；不新增未知 Session 事件类型；发送前的待发状态才放插件存储。
-5. **全量范围，统一协议**：本期 `v0.1.2` 一次交付浏览器批注、Adjust、文字选区、成果物、回复文字与站点扩展；页面、成果物和回复文字共用队列、编号与 MessageBuilder。实现顺序按依赖拆分，但不拆版本、不延期需求。
+5. **全量范围，统一协议**：本期 `v0.1.3` 一次交付浏览器批注、Adjust、文字选区、成果物、回复文字与站点扩展；页面、成果物和回复文字共用队列、编号与 MessageBuilder。实现顺序按依赖拆分，但不拆版本、不延期需求。
 6. **单产品、单代码库、双平台**：默认交付一份纯 JavaScript/TypeScript 插件包；macOS 与 Windows 的差异集中在 `src/platform/` 和少量适配器中，不复制业务逻辑，不拆成两套产品。
 7. **安全失败**：任何增强都从降级开始设计；缺接口/无 WebView/无存储/无视觉模型/无转换引擎都有可理解的退化，不丢用户输入。
 
@@ -59,7 +59,7 @@
 ```text
 dsh-pinpoint/
   AGENTS.md                   # 项目级开发规范（版本、双平台、范围、安全、测试）
-  package.json                # name: dsh-pinpoint; version 0.1.2; type: module; dsh.bundle.patch; dsh.client
+  package.json                # name: dsh-pinpoint; version 0.1.3; type: module; dsh.bundle.patch; dsh.client
   cordis.patch.yml            # - insert: [{ id: dsh-pinpoint, name: dsh-pinpoint }]
   index.js                    # Host 构建产物（由 src/host 打包）
   client.js                   # Client 构建产物：window.__ModuleLoader__.load({ id: "dsh-pinpoint", factory(require) {...} })
@@ -133,7 +133,7 @@ dsh-pinpoint/
 ```json
 {
   "name": "dsh-pinpoint",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "private": true,
   "type": "module",
   "exports": {
@@ -156,7 +156,7 @@ dsh-pinpoint/
 ```
 
 - `engines.dsh` 需要按 dsh-doc 的 `references/dsh-version.md` 写兼容范围（预期 `^0.4.0-rc.1`；W1 中核对写法与当前 DSH 版本解析）。
-- 版本号固定为三段式：`package.json` 写 `0.1.2`，文档与发布标签写 `v0.1.2`；禁止两段式项目版本。后续按 [AGENTS.md](../AGENTS.md) 的 SemVer 规则递增。
+- 版本号固定为三段式：`package.json` 写 `0.1.3`，文档与发布标签写 `v0.1.3`；禁止两段式项目版本。后续按 [AGENTS.md](../AGENTS.md) 的 SemVer 规则递增。
 - 插件包不包含平台特定二进制；默认一份包同时服务 macOS 与 Windows。如果后续确需平台安装产物，仍使用同一包名、版本与核心代码，只改变平台打包/分发，不复制业务逻辑。
 - 命名定稿（2026-12-28）：项目/包名 `dsh-pinpoint`，显示名“Pinpoint 页面批注”，副标题“Codex 风格的内置浏览器批注”；README、`meta.title`、`meta.description`、插件详情与后续 npm 描述保持一致。
 - Host 侧的宿主服务用 `ctx.get(...)` 或声明 `export const inject = [...]`；`webServer`、`storageDomain`、`attachments`、`systemPrompt` 都是可选依赖时用安全检查降级。
@@ -287,9 +287,10 @@ export interface PendingBatch {
 }
 ```
 
-- `surfaceKey`：浏览器使用 `sessionId:tabId:urlWithoutHash:documentId`；成果物使用 `sessionId:tabId:resourceAddress`；回复文字使用 `sessionId:messageId:blockIndex`。用于同会话多页签/多页面/成果物隔离与重新附着判断。
-- 目标定位：浏览器/HTML 以 selector + rect + text 三元组兜底；重渲染后按 selector 查找，多个匹配时取离上次 rect 最近者；找不到时保留批注并标 `anchorState: "detached"`，不静默改绑。PDF/Office 用页码 + 选中文字 + 前后文，Excel 用工作表 + 区域地址，图片用规范化图片矩形与原始尺寸，回复文字用消息 id + blockIndex + 选中文字 + 前后文。
-- 数据完整性：浏览器/HTML 条目必须带 `target`、`pageUrl` 与 `documentId`；成果物条目必须带 `artifact`；回复文字条目必须带 `replyText`；缺少定位所需字段时拒绝保存，不能以空对象进入队列。
+- `surfaceKey`：用于稳定重新附着，不包含易变的 DOM 节点或随机 tab 实例。浏览器使用 `sessionId:browser:urlWithoutHash:documentId`；HTML 成果物使用 `sessionId:artifact:(resourceAddress|filePath)#viewKey`（`viewKey` 为页面视图标识）；其余成果物使用 `sessionId:artifact:(resourceAddress|filePath)`；回复文字使用 `sessionId:reply:messageId:blockIndex`。Host 运行时的当前 surface handle 另行携带 `tabId`、`container/previewEl` 节点引用与递增的 `domGeneration`，用于 DOM 重挂载/多页签/分屏定位，不写进持久化条目。
+- 目标定位：浏览器/HTML 元素以 selector + rect + text 三元组兜底；重渲染后按 selector 查找可见元素，多个匹配时取离上次 rect 最近者；找不到时保留批注并标 `anchorState: "detached"`，不静默改绑。HTML 部分额外绑定 `artifact.viewKey`（稳定视图指纹，见 6.7）；`viewKey` 不匹配时隐藏标记并在待发列表标为“在另一页面”，旧条目缺少 `viewKey` 时不投影到任何页面，按 `page-changed` 处理。HTML 文字使用 `textAnchor.containerSelector` + selectedText + 前后文在 iframe 内实时重算文本 Range 矩形。PDF/Office 用页码 + 选中文字 + 前后文并按当前文本层实时重算矩形；Excel 用工作表 + 区域地址，仅当前工作表显示标记；图片用规范化图片矩形与原始尺寸，回复文字用消息 id + blockIndex + 选中文字 + 前后文。
+- `artifact.viewKey` / `artifact.viewLabel` 为可选字段（旧数据缺失时兼容）；`viewKey`、`viewLabel` 各上限 200 字符，作为不可信证据由 sanitize 清洗。待发列表按成果物 + 页面/工作表/页码分组，其他页面/工作表条目标为“在另一页面/其他工作表”，定位/编辑不误投到当前页。
+- 数据完整性：浏览器/HTML 条目必须带 `target`、`pageUrl` 与 `documentId`；HTML 条目保存时如果预览探针可用应带 `artifact.viewKey`；成果物条目必须带 `artifact`；回复文字条目必须带 `replyText`；缺少定位所需字段时拒绝保存，不能以空对象进入队列。
 - 文本长度上限：comment 4000；selectedText 4000；target.text 2000；path 1000；htmlSnippet 800；selector 600；includedElements 最多 12 项。超限截断并加省略标记；超长选区不截断到无法回跳，改为提示用户缩小选区。
 - 编号 `seq` 在发送和界面展示时按 `items` 顺序重算；消息里的 `Annotation N` / `批注 N：` 与 UI 一致。
 - 站点扩展条目额外带 `siteExtension` 元数据；Host 仅在该来源站点仍有有效授权时接受保存与发送，授权撤销后保留本地条目但发送时忽略并提示。
@@ -364,15 +365,17 @@ pre-step reject / 非普通用户消息 --> pending 保留
 - 以纯 ES2020 字符串注入（`webview.executeJavaScript`）；在页面全局安装不可枚举的 `window.__dshPinpointProbe`，版本号与 DSH 插件握手；重复注入幂等。
 - 方法（全部同步返回可 JSON 序列化的值）：
   - `getVersion()`
-  - `getPageInfo()` → url、title、documentId、viewport（innerWidth/innerHeight/devicePixelRatio）、scrollX/Y、主题（先用 `matchMedia("(prefers-color-scheme: dark)")` 与页面 html class 推断，并标注为估计值）
+  - `getPageInfo()` → url、title、documentId、viewport（innerWidth/innerHeight/devicePixelRatio）、scrollX/Y、主题（先用 `matchMedia("(prefers-color-scheme: dark)")` 与页面 html class 推断，并标注为估计值）、`route`、`viewKey`、`viewLabel`（内部页面视图身份，供 HTML 成果物绑定）
   - `hitTest(x, y)` → `TargetElement`（加上内部节点引用用于 rect 复测，引用不跨调用保存 → 用 selector 重新查）
-  - `describe(selector)` → 最新的 rect、文本、是否 detached
+  - `describe(selector, hintRect, visibleOnly)` → 最新的 rect、文本、是否 detached；`visibleOnly=true` 时只从当前可见元素中选择（用于标记定位，隐藏页面里的同 selector 不算命中）
+  - `textRects(containerSelector, selectedText, prefix, suffix)` → 在当前文档内按保存的文字锚点重新找到可见文本 Range，返回当前视口坐标下的矩形列表；HTML 文字标记与回跳使用
   - `elementsInRect(rect)` → 最多 12 个可见元素的 `TargetElement`（包含但去重；跳过 script/style/我们的 probe 节点）
   - `getScroll()` / `scrollBy(dx, dy)`（批注模式下由 host 捕获滚轮后转发，或让事件穿透页面原生滚动，W1 实测选择）
   - `setPickingActive(bool)`（可选：标记 probe 是否处于拾取态，切换光标类；不注入可见 UI）
   - `getSelection()` / `getSelectionRects()`：读取当前文字选区、跨节点文本、最近块级容器与矩形列表；跨源 iframe 仍不可用。
   - `getComputedStyles(selector, properties)` / `getStyleProvenance(selector, property)`：为 Adjust 读取 before 值与可取得的来源（样式表不可读时只给 before/after）。
   - `applyPreview(selector, changes)` / `undoPreview()` / `redoPreview()` / `resetPreview()`：仅临时预览样式，退出编辑器或丢弃时恢复原始状态，不写页面源码。
+  - 视图/几何通知：probe 内部注册 MutationObserver（页面根/导航/视图属性与子树）、history/hash/popstate 监听，节流比较 `viewKey`，变化时向父窗口 postMessage `{__dshPinpointFrameEvent:1, kind:"view"}`；页面滚动/尺寸变化发 `kind:"geometry"`。宿主只把事件当刷新提示，不信任事件载荷，收到 `view` 后重新调用 `getPageInfo()` 校验。
 - 命中与目标选择：`document.elementFromPoint(x, y)`；对 open shadow root 逐层 `shadowRoot.elementFromPoint`；跳过 probe 自身节点；对 inline 文本节点优先最近的语义块级祖先（p/li/button/a/td/th/label 等）但保留真实命中节点信息；`svg` 取整个 svg 节点；不可见/零尺寸节点向上找可见祖先。
 - 元素描述：
   - selector 生成策略：唯一 `#id` → 唯一 `[data-testid]` / `[data-test]` / `[aria-label]` / `[name]`（按页面唯一性校验）→ 语义 tag + 稳定 class（过滤 hash 风格/过长 class）→ 完整 CSS path（`nth-of-type`）；最终验证 `querySelector(selector)` 命中该元素，不唯一则回退更具体的 path。
@@ -384,12 +387,14 @@ pre-step reject / 非普通用户消息 --> pending 保留
 
 ### 6.4 宿主 overlay 与几何/指针处理
 
-- **坐标**：宿主 overlay 用 `position: fixed` 覆盖整个应用视口，内部用一个与 webview/预览 rect 1:1 的图层（`left/top/width/height` 来自 `getBoundingClientRect()`）放置高亮/选框/标记。页面 rect 是视口 CSS px，需加上 webview 的 rect 偏移；DPR 通过 `capturePage` 处理截图，不影响 CSS 坐标映射。macOS 与 Windows 均按 CSS px 记录，W1 在 100%/125%/150% 缩放与多显示器下实测。
+- **坐标**：宿主 overlay 用 `position: fixed` 覆盖整个应用视口。当前 surface 同时保存两类几何：`surface.rect` 是 webview/预览元素自身的交互框（用于页面坐标到宿主坐标的换算，PDF/Office 可取整块可滚动 host）；`surface.visibleRect` 是它与视口及所有滚动/裁剪祖先（`overflow: auto|scroll|hidden|clip`）和 `overflow: clip` 侧栏面板的交集。捕获层、选框、高亮和编号标记以 `visibleRect` 为绘制/裁剪范围，避免 halo 越出成果物面板、盖住聊天区或把离屏页面算作可见；指针捕获也只落在这个可见区域。DPR 通过 `capturePage` 处理截图，不影响 CSS 坐标映射。macOS 与 Windows 均按 CSS px 记录，W1 在 100%/125%/150% 缩放与多显示器下实测。
+- **宿主可见性与过渡**：成果物/浏览器的当前 surface 必须同时满足 `sidebarRight.isExpanded()`（可用时）、侧栏面板不含 `aria-hidden="true"`/`inert`/`hidden`、预览元素自身 computed style 可见、且 `visibleRect` 与视口有非零交集。DSH 0.4.0-rc.1 收起侧栏是保留 DOM 的滑动过渡（`[data-sidebar-right-open]` 移除后 dock host `transform: translateX(...)` 且 `visibility: hidden` 延迟到过渡结束才生效），因此只在 DOM mutation 时刷新会留下旧坐标。实现需监听 `data-sidebar-right-open`、`aria-hidden`、`data-sidebar-right-panel`、`data-sidebar-right-opening`、`inert` 和 `data-dockkit-pane-active`，并在侧栏/预览相关元素触发 `transitionrun/transitionend/animationstart/animationend`（或 document 有活动动画）期间启动有界 rAF 几何采样，过渡结束后再刷新一次；不能只依赖 ResizeObserver（它不响应 transform 动画）。收起/隐藏时 surface 立即置空，不能等过渡结束。
+- **surface 生命周期与代次**：发现结果必须绑定真实 DOM 节点（`container`/`previewEl` 引用）和递增的运行时 `domGeneration`，不能只比较文件路径/标题。节点被 React 重建（同文件同路径）、切换 tab、切换拆分 pane、`sidebarRight.active()` 变化、HTML iframe 重载/internal view 变化时都视为新的 surface：同步清空 `pins`、`hover`、`drag`、`editor`、`replyDraft`，递增 `surfaceEpoch`/`pinSeq`/`hoverSeq`/`editorSeq`，丢弃所有旧代次的在途 probe/打开编辑器/保存/定位结果；用捕获到的旧 surface 引用清理其 Adjust 临时预览，再清理并退出旧批注模式。禁止在 active tab 已确定时回退去扫描任意可见 tab body，避免分屏/多页签下选中错误预览。
 - **拾取捕获**：批注模式中，这个图层（`pointer-events: auto`）捕获指针移动/按下/抬起/滚轮/按键；非批注模式时图层 `pointer-events: none`，仅标记本身可点（页面交互不受影响）。
 - **悬停**：捕获层 `pointermove`（rAF 节流）→ 换算成页面坐标 → `executeJavaScript` 调 `probe.hitTest(x, y)` → 绘制高亮框/标签（异步请求需带序号，丢弃过期响应）。
 - **点击 vs 拖动**：`pointerdown` 记录起点与时间；移动超过 6 px（或按住超过 350ms 且移动）进入区域拖拽，绘制选框并实时显示尺寸；`pointerup` 时若未进入拖拽 → 元素选中；否则 → 区域选中（`probe.elementsInRect`）。
 - **滚轮**：捕获层收到 wheel 时调用 `probe.scrollBy(deltaX, deltaY)`（或直接对 webview 发送滚动输入，W1 验证）并重算 hover/marker 位置；不吞掉滚动。
-- **标记定位**：对每个已保存批注按 selector 调 `probe.describe(selector)` 取当前 rect；区域按原 rect 加 scroll 偏移；离屏则隐藏。同步策略：可见且有待发时每 500ms 节流同步一次；页面获得点击/滚动后立即同步一次；页面隐藏/会话切走时停止。
+- **标记定位**：只解析 `itemsOnSurface()` 认为属于当前 surface（且对 HTML 属于当前 `viewKey`、对 Excel 属于当前工作表）的条目；元素必须命中当前视图中的可见元素（`describe(selector, hintRect, true)` 或等价可见性校验），否则标 `detached`；区域按原 rect 加滚动偏移并受 `viewKey` 保护；HTML 文字按保存的 container/selectedText/前后文在 iframe 内实时回到 Range 矩形；PDF/Office 文字按页码 + 选中文字实时回到文本层矩形；离屏（相对 `visibleRect` 与视口）则隐藏。同步策略：probe 在 iframe 内通过 `MutationObserver`/history/hash/popstate 监听视图变化，并通过 postMessage 发轻量 `view` / `geometry` 通知；宿主收到 geometry 通知后用 rAF/节流刷新 pins，收到 view 通知后重新读取页面信息并在 `viewKey` 变化时清空旧标记、退出旧编辑器。500ms 轮询只作兜底心跳，不再作为唯一的对齐来源。
 - **编辑器/模式条**：编辑器锚定卡片优先留在当前预览 pane 的可视范围内：先用目标 rect + 宿主偏移计算，右侧/下方放不下时翻到左侧/上方，必要时夹取；目标离屏时先滚动到目标。PDF/Office 文本批注重新编辑时，按页码和选中文字在当前 textLayer 中重新测量 Range 矩形，并以瞬时滚动定位，避免滚动/缩放后高亮错位；Excel 使用 `.luckysheet-cell-selected` 的当前选区矩形作为锚点。模式条默认固定在当前预览区域底部中央（相对视口底部），拖动后使用控制器夹取在视口内，Home 复位。所有 fixed 浮层 portal 到 document.body。
 - **原生 `<dialog>.showModal()` / 毛玻璃遮罩**：因为评论框/标记/模式条在宿主层，不会被页面 top layer 或遮罩覆盖；捕获层只负责坐标命中，不依赖页面内点击。
 
@@ -397,8 +402,9 @@ pre-step reject / 非普通用户消息 --> pending 保留
 
 - `did-navigate` / `did-navigate-in-page`（URL 变化）或 `dom-ready` 后重新注入 probe；刷新 documentId。
 - 当前 URL 与原 `pageUrl` 不匹配 → 标记隐藏、附件条目保留；效果是页面变了但待发仍在。
-- selector 查询失败 / 匹配多个 → 标记 `anchorState: "detached"`，UI 在附件行与编辑器中显示提示；发送时仍带旧 selector 与 rect 并注明“定位可能已变化”。
-- 离开页面再返回：URL 相同且 selector 命中 → 重新显示标记；否则显示失效状态；不覆盖用户评论。
+- HTML 成果物：除文件身份外，以 probe 计算的稳定 `viewKey`（route + 当前可见页面根/激活导航/标题指纹，不包含随机 blob base）绑定内部页面；`viewKey` 或 `documentId` 变化只影响标记与编辑器，不清空待发队列。HTML 完整重载/iframe 内部导航导致探针丢失时，宿主通过 iframe `load` 事件与 RPC 失败发现并尝试按原资源重新注入探针，失败则把预览标记为不可用并给出明确提示。旧条目缺少 `viewKey` 时不显示在任意页面上，只保留在待发列表并标失效/页面已变化。
+- selector 查询失败 / 匹配多个但不在当前视图或不可见 → 标记 `anchorState: "detached"`，UI 在附件行与编辑器中显示提示；发送时仍带旧 selector 与 rect 并注明“定位可能已变化”。
+- 离开页面再返回：HTML 回到同一 `viewKey` 且 selector/文字可见命中 → 重新显示标记；仅文件相同但页面不同 → 标记隐藏并在列表标“在另一页面”，不覆盖用户评论。
 
 ### 6.6 截图采集
 
@@ -410,11 +416,11 @@ pre-step reject / 非普通用户消息 --> pending 保留
 ### 6.7 成果物适配（统一队列与 MessageBuilder）
 
 - **统一入口**：`ArtifactAdapter` 接口提供 `discoverActive()`、`captureSelection()`、`restoreAnchor(item)`、`captureScreenshot()`；HTML、PDF、Office、Excel、图片各自实现自己的定位与几何转换，但都产出同一种 `AnnotationItem`，进入同一 PendingStore、编号、附件卡、pre-step 与聊天卡。
-- **成果物批注入口定位**：`ArtifactEntry` 的 fixed 按钮锚定在“预览元素 ∩ 视口 ∩ 各滚动/裁剪祖先可见区”的右下角，而不是 PDF 全文容器底部；监听捕获阶段 `scroll`、`resize` 与 `ResizeObserver` 实时重算。因此多页 PDF 滚动到任意页、单页 PDF 与 Word/PPT 回退预览时，入口都完整位于可视预览区域和视口内。
-- **HTML 预览**：DSH 0.4.0-rc.1 的交互式 HTML 预览是 `sandbox="allow-scripts"` 的不透明来源 blob iframe，父窗口不可直接读取 `contentDocument`。适配器在保持 sandbox 不变的前提下读取该 blob 的 bootstrap HTML，在 `document.close()` 之后注入 PageProbe 和带随机令牌、方法白名单的 `postMessage` 桥，再以新 blob URL 交回 iframe；父窗口只接受 `event.source === iframe.contentWindow` 的校验消息。静态安全预览（`sandbox=""`）无脚本能力，入口禁用并说明。文件路径使用 DSH 资源地址与规范化路径，跨平台一致。
-- **PDF / Office**：读取 DSH PDF.js 文本层提供的页码、文字、前后文与页内矩形；Word/PPT 复用 DSH `office-kit` 的平台匹配 LibreOffice 引擎转换出的 PDF，不重复实现转换器，不依赖系统 Office。引擎缺失或转换失败时显示明确提示；W1 需在 macOS 与 Windows 的官方 0.4.0-rc.1 安装包中验证 `office-kit` 和引擎可加载。**Office 原生预览回退桥**：DSH 0.4.0-rc.1 的原生 Office FrameForwarding 把文档渲染在原生层，会遮蔽宿主 DOM 批注；`src/client/components/OfficeFallback.tsx` 在 Pinpoint 启用时占用 `sidebar.right.tab.document.office.native` 的更高优先级（`priority: -1`），挂载时调用 slot owner 的 `onNativeUnavailable()` 一次，让 DSH 走官方回退（Word/PPT → PDF 文本层，Excel → FortuneSheet 浏览器表格）。停用/卸载插件后覆盖注册随生命周期移除，原生预览恢复；实机已验证：在 DSH 内置 Office 只读预览已启用时，停用 Pinpoint 并刷新预览标签后 PPTX 从 PDF 回退恢复为原生 `<video>` 预览，卸载并重启后仍为原生预览。切换后原生查看器特有功能（如分页缩放/演示播放）在启用期间不可用，需要在已知限制中说明。
-- **Excel**：在 DSH Excel 预览（Pinpoint 启用时为 FortuneSheet 回退）中读取当前工作表与选区地址（如 `Sheet1!B2:D7`），支持整行/整列；不复制单元格内容到模型上下文，除非用户评论本身包含。选区地址规范化并在重开工作簿时按地址重定位；当前选区 overlay 的矩形用于选中框和编辑器定位。
-- **图片灯箱**：把灯箱显示矩形映射到图片自然尺寸，保存规范化后的图片矩形与可选标注笔画；可发送原图引用或标注后 PNG，原文件保持不变。
+- **成果物批注入口定位**：`ArtifactEntry` 的 fixed 按钮锚定在 `visibleRect`（预览元素 ∩ 视口 ∩ 各滚动/裁剪祖先可见区）的右下角，而不是 PDF 全文容器底部；监听捕获阶段 `scroll`、`resize`、`ResizeObserver` 与侧栏过渡事件实时重算。因此多页 PDF 滚动到任意页、单页 PDF 与 Word/PPT 回退预览时，入口都完整位于可视预览区域和视口内。
+- **HTML 预览**：DSH 0.4.0-rc.1 的交互式 HTML 预览是 `sandbox="allow-scripts"` 的不透明来源 blob iframe，父窗口不可直接读取 `contentDocument`。适配器在保持 sandbox 不变的前提下读取该 blob 的 bootstrap HTML，在 `document.close()` 之后注入 PageProbe 和带随机令牌、方法白名单的 `postMessage` 桥，再以新 blob URL 交回 iframe；父窗口只接受 `event.source === iframe.contentWindow` 的校验消息。静态安全预览（`sandbox=""`）无脚本能力，入口禁用并说明。文件路径使用 DSH 资源地址与规范化路径，跨平台一致。PageProbe 的 `getPageInfo()` 返回稳定 `viewKey`/`viewLabel`/`route`：优先读取可见页面根上的显式 `data-pinpoint-view`/`data-view-key`/`data-page-key`，否则由规范化 route（blob 协议下保留 hash/search，不保留随机 blob ID）+ 当前可见页面根（`[data-page]/[data-view]/[data-screen]/[data-route]/[role=tabpanel]/main > section` 等）的 id/class/标题文本 + 激活导航项文本做稳定哈希；MutationObserver、history.pushState/replaceState 包装、hashchange/popstate 触发节流检查，变化时向父窗口发 `view` 通知；`scroll`/`resize` 发 `geometry` 通知。iframe 意外 `load` 或 probe RPC 失联时宿主重置探针状态并尝试重新注入；仍失败则把预览标为不可用并提示。
+- **PDF / Office**：读取 DSH PDF.js 文本层提供的页码、文字、前后文与页内矩形；Word/PPT 复用 DSH `office-kit` 的平台匹配 LibreOffice 引擎转换出的 PDF，不重复实现转换器，不依赖系统 Office。引擎缺失或转换失败时显示明确提示；W1 需在 macOS 与 Windows 的官方 0.4.0-rc.1 安装包中验证 `office-kit` 和引擎可加载。**PDF/Office 标记**：每条文字批注按 `artifact.pageNumber` + 选中文字 + 前后文定位；编号标记锚定在当前文本层实时 Range 矩形并集的左上角（文本找不到时退回页码右上角），删除线/选区高亮每次滚动、缩放、重排或重新打开编辑器时都用 `readPdfTextRects` 重算；页面不在可见区或找不到文本时按规则隐藏/标 `detached`。**Office 原生预览回退桥**：DSH 0.4.0-rc.1 的原生 Office FrameForwarding 把文档渲染在原生层，会遮蔽宿主 DOM 批注；`src/client/components/OfficeFallback.tsx` 在 Pinpoint 启用时占用 `sidebar.right.tab.document.office.native` 的更高优先级（`priority: -1`），挂载时调用 slot owner 的 `onNativeUnavailable()` 一次，让 DSH 走官方回退（Word/PPT → PDF 文本层，Excel → FortuneSheet 浏览器表格）。停用/卸载插件后覆盖注册随生命周期移除，原生预览恢复；实机已验证：在 DSH 内置 Office 只读预览已启用时，停用 Pinpoint 并刷新预览标签后 PPTX 从 PDF 回退恢复为原生 `<video>` 预览，卸载并重启后仍为原生预览。切换后原生查看器特有功能（如分页缩放/演示播放）在启用期间不可用，需要在已知限制中说明。
+- **Excel**：在 DSH Excel 预览（Pinpoint 启用时为 FortuneSheet 回退）中读取当前工作表与选区地址（如 `Sheet1!B2:D7`），支持整行/整列；不复制单元格内容到模型上下文，除非用户评论本身包含。当前 workspace 的 active sheet（`.luckysheet-sheets-item-active`）参与 surface 绑定：只显示与当前工作表同名的条目标记，其他工作表条目在待发列表标“在其他工作表”，定位/编辑返回明确提示而不是投到当前表。当前选区地址与某条目 `sheetName!range` 规范化相等时，标记与编辑器锚点使用 `.luckysheet-cell-selected` 的真实选区矩形；其他区域按可见网格左上角的安全偏移显示且不重叠。`resolveArtifactAnchor`/`resolveAnchorRectForEdit` 对跨工作表条目返回失败与提示。
+- **图片灯箱**：把灯箱显示矩形映射到图片自然尺寸，保存规范化后的图片矩形与可选标注笔画；映射按 `<img>` 实际内容框（考虑 object-fit/transform 后的显示框）计算，避免 letterbox 偏移；可发送原图引用或标注后 PNG，原文件保持不变。
 - **安全与边界**：成果物路径、页码、文字与样式同样按不可信证据处理；对页面/文件只做只读探测；截图只截目标所在预览区域，不包含宿主 UI；HTML iframe 与 PDF.js 的桥接必须带来源校验与大小上限。
 
 ### 6.8 Adjust 预览与回滚
@@ -509,7 +515,7 @@ async function onPreStep(payload, next) {
 
 ## 8. 模型上下文与提示词
 
-### 8.1 文本格式（v0.1.2）
+### 8.1 文本格式（v0.1.3）
 
 ```text
 ## Page annotations（dsh-pinpoint）
@@ -609,7 +615,7 @@ User note: 这句应改成“按年付费可节省 20%，随时可取消”。
 3. 观察模型请求：确认用户原文、批注上下文、Adjust before → after、成果物定位字段与图片块；用无视觉模型/切换模型验证降级；检查 token 预算。
 4. 检查会话日志重放：刷新页面/重启 DSH 后聊天卡与待发送恢复；切换会话/标签/成果物隔离；回复芯片可回跳且目标不存在时给出提示。
 5. 崩溃/错误检查：两端 DevTools console 均无未捕获异常；卸载后无残留监听、定时器、DOM 增强和临时文件。
-6. 兼容性矩阵：macOS 与 Windows 均为必须；DSH Web 仅验证禁用与不注入；任一必需平台未验证或未通过不得发布 `v0.1.2`。
+6. 兼容性矩阵：macOS 与 Windows 均为必须；DSH Web 仅验证禁用与不注入；任一必需平台未验证或未通过不得发布 `v0.1.3`。
 
 ### 11.3 可访问性与文案校验
 
@@ -618,21 +624,21 @@ User note: 这句应改成“按年付费可节省 20%，随时可取消”。
 
 ## 12. 里程碑与工作包
 
-以下工作包都在同一个 `v0.1.2` 发布前完成。它们是实现顺序与依赖分组，不是按功能分批交付；中间状态不对外发布。估算按单条主线的人工投入，Windows 验收环境准备与视觉走查另计；可并行项是 W5 与 W6 的独立适配器、W8 的自动化与文档。
+以下工作包都在同一个 `v0.1.3` 发布前完成。它们是实现顺序与依赖分组，不是按功能分批交付；中间状态不对外发布。估算按单条主线的人工投入，Windows 验收环境准备与视觉走查另计；可并行项是 W5 与 W6 的独立适配器、W8 的自动化与文档。
 
 | 工作包 | 内容 | 粗估（人日） | 产出 / 退出标准 |
 |---|---|---|---|
-| W0 需求与方案 | PRD v0.1.2、技术设计、README、`AGENTS.md`、双平台核对与排期 | 本轮完成 | 文档一致；FR-01～FR-21 全在本期；版本、范围、平台规则明确 |
+| W0 需求与方案 | PRD v0.1.3、技术设计、README、`AGENTS.md`、双平台核对与排期 | 本轮完成 | 文档一致；FR-01～FR-21 全在本期；版本、范围、平台规则明确 |
 | W1 双平台能力探针 | 在 macOS 与 Windows 的隔离 profile 验证 webview 发现、工具栏回退、executeJavaScript、capturePage、storageDomain、attachments、pre-step、documentPreviews、聊天文本交互、站点桥与 Office 引擎；核对公开助手回复渲染 hook | 2–3 | macOS/Windows 均有 GO/NO-GO 与选择器/API 记录；每个 NO-GO 有替代方案；修复平台环境门槛 |
-| W2 工程基线与共享协议 | package/manifest 0.1.2、构建/测试跨平台脚本、protocol/limits/sanitize/reply/artifacts/site-extension、平台适配骨架 | 2–3 | 纯 Node 构建、校验与单测通过；无平台专有脚本；协议测试覆盖边界与恶意输入 |
+| W2 工程基线与共享协议 | package/manifest 0.1.3、构建/测试跨平台脚本、protocol/limits/sanitize/reply/artifacts/site-extension、平台适配骨架 | 2–3 | 纯 Node 构建、校验与单测通过；无平台专有脚本；协议测试覆盖边界与恶意输入 |
 | W3 Host 核心与发送管线 | PendingStore、ShotStore、认证路由、MessageBuilder、Guidance、ReplyParser、pre-step 提交确认、站点授权 | 4–5 | 保存→发送→模型上下文→成功清理/失败保留闭环；多会话隔离与不重复附带通过测试 |
 | W4 浏览器批注主循环 | 控制器、webview/工具栏适配、PageProbe、元素/区域/文字选区、编辑器、编号标记、模式条、附件卡、截图、聊天卡、持久化、设置、i18n、a11y、插件元数据 | 6–8 | macOS 上 A1–A12、A16、A23、A24 通过；Windows 在 W8 复验；可本地安装 |
 | W5 Codex 对齐能力 | Adjust 实时样式与回滚/来源、文字选区收口、Space/隐藏/移动/丢弃确认、回复点名芯片与回跳 | 3–4 | A13–A15 通过；回滚完整、芯片解析安全；不依赖模型遵循格式才能使用 |
 | W6 成果物批注 | 统一成果物模型与队列、HTML 预览、PDF/Office 文本层、Excel 区域、图片灯箱 | 8–10 | A17–A20 通过；复用同一 MessageBuilder/编号/截图策略；Office 引擎在两端可用或有明确降级 |
 | W7 回复文字与站点扩展 | 旧回复选区批注、回复文字回跳、站点声明桥、逐站授权/撤销、默认关闭与安全校验 | 4–5 | A21 通过；未授权标准模式不受影响；声明不可执行、不可覆盖系统指令 |
-| W8 双平台适配、验收与发布 | 平台路径/原子写入/快捷键/IME/DPI 适配；macOS 与 Windows 全量 A1–A24；自动化、卸载清理、图标、详情、用户指南、最终发布 | 6–8 | DoD 全部勾选；两端证据齐全；产出可本地安装的 `v0.1.2` 插件与文档 |
+| W8 双平台适配、验收与发布 | 平台路径/原子写入/快捷键/IME/DPI 适配；macOS 与 Windows 全量 A1–A24；自动化、卸载清理、图标、详情、用户指南、最终发布 | 6–8 | DoD 全部勾选；两端证据齐全；产出可本地安装的 `v0.1.3` 插件与文档 |
 
-合计粗估约 35–46 人日（可并行项会缩短日历工期）。在确认可用人力与 Windows 验收环境前，不把该估算写成具体承诺日期。**工作包不改变需求优先级：W1–W8 全部完成才发布 `v0.1.2`。**
+合计粗估约 35–46 人日（可并行项会缩短日历工期）。在确认可用人力与 Windows 验收环境前，不把该估算写成具体承诺日期。**工作包不改变需求优先级：W1–W8 全部完成才发布 `v0.1.3`。**
 
 **下一步**：先执行 W1。在 macOS 与 Windows 各建一个隔离测试 profile，记录实际 DSH 0.4.0-rc.1 的 webview/slot/存储/文档预览/回复渲染/Office 引擎行为与 GO/NO-GO，再按 W2→W3→W4 的依赖开始编码；W5–W8 在各自依赖满足后并行推进，任何一项未完成都保持发布阻断状态。
 

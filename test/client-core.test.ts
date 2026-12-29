@@ -2,12 +2,13 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import path from "node:path";
+import vm from "node:vm";
 
 import { PROBE_SOURCE, PROBE_VERSION } from "../src/client/browser/probe-source";
 import { PROBE_VERSION as SHARED_PROBE_VERSION } from "../src/shared/protocol";
 import { dictionaries, NS } from "../src/client/i18n";
 import {
-  clampFloatingPosition, cropScreenshotRect, expandRect, imageDisplayRect, isDragDistance, placeAnchoredCard, placeArtifactEntry, rectFromPoints, intersectRect,
+  clampFloatingPosition, cropScreenshotRect, expandRect, imageContentRect, imageDisplayRect, isDragDistance, parseObjectPosition, placeAnchoredCard, placeArtifactEntry, rectFromPoints, intersectRect,
 } from "../src/client/geometry";
 import {
   buildTweaks, cancelAdjust, changedAdjustProperties, createAdjustState, hasAdjustChanges, previewChanges, redoAdjust, resetAdjustProperty,
@@ -19,7 +20,7 @@ import {
 } from "../src/client/store";
 import { segmentReplyChips, mayContainReplyChip } from "../src/client/reply/chip-pure";
 import { modeSelectors, findSiteObject, matchSite, previewScreenshotPolicy, filterSites } from "../src/client/site/site-helpers";
-import { artifactSurfaceKey, artifactAnchorState, browserAnchorState, browserSurfaceKey, draftTypeChip, groupItems, itemTargetSummary, itemTypeChip, itemsOnSurface, originOfUrl, urlWithoutHash, replySurfaceKey } from "../src/client/surface";
+import { artifactFileMatches, artifactSurfaceKey, artifactAnchorState, browserAnchorState, browserSurfaceKey, draftTypeChip, groupItems, itemTargetSummary, itemTypeChip, itemsOnSurface, originOfUrl, urlWithoutHash, replySurfaceKey } from "../src/client/surface";
 import { buildAnnotationItem, buildSurfaceKey } from "../src/client/build-item";
 import { parseFilePathFromAddress, fileExtensionOf, basenameOf } from "../src/client/artifacts/dom";
 import { PinpointController } from "../src/client/controller";
@@ -75,6 +76,18 @@ test("geometry: image display rect maps natural pixels back to CSS px", () => {
   const mapped = imageDisplayRect({ x: 50, y: 100, width: 100, height: 50 }, { x: 20, y: 30, width: 400, height: 200 }, 800, 400);
   assert.deepEqual(mapped, { x: 45, y: 80, width: 50, height: 25 });
   assert.equal(imageDisplayRect({ x: 0, y: 0, width: 1, height: 1 }, { x: 0, y: 0, width: 0, height: 0 }, 10, 10), null);
+});
+
+test("geometry: image content box honors object-fit/object-position", () => {
+  const box = { x: 100, y: 50, width: 400, height: 200 };
+  assert.deepEqual(imageContentRect(box, 800, 400, "fill"), box);
+  assert.deepEqual(imageContentRect({ x: 100, y: 50, width: 300, height: 300 }, 800, 400, "contain"), { x: 100, y: 125, width: 300, height: 150 });
+  assert.deepEqual(imageContentRect({ x: 0, y: 0, width: 100, height: 100 }, 800, 400, "cover"), { x: -50, y: 0, width: 200, height: 100 });
+  assert.deepEqual(imageContentRect({ x: 0, y: 0, width: 500, height: 500 }, 100, 50, "none", 0, 1), { x: 0, y: 450, width: 100, height: 50 });
+  assert.deepEqual(imageContentRect({ x: 0, y: 0, width: 500, height: 500 }, 100, 50, "scale-down", 0.5, 0.5), { x: 200, y: 225, width: 100, height: 50 });
+  assert.deepEqual(parseObjectPosition("25% 75%", { width: 100, height: 100 }), { x: 0.25, y: 0.75 });
+  assert.deepEqual(parseObjectPosition("10px 20px", { width: 100, height: 100 }), { x: 0.1, y: 0.2 });
+  assert.deepEqual(parseObjectPosition("left bottom", { width: 100, height: 100 }), { x: 0, y: 1 });
 });
 
 test("geometry: artifact entry stays inside the clipped preview frame and viewport", () => {
@@ -341,7 +354,7 @@ test("surface: artifact anchors, itemsOnSurface and grouping", () => {
   const reply = replyItem("r1", "reply issue");
   const surface = {
     kind: "artifact" as const, rect: { x: 0, y: 0, width: 500, height: 500 }, available: true,
-    info: { kind: "excel" as const, container: {} as HTMLElement, previewEl: {} as HTMLElement, title: "Book.xlsx", resourceAddress: artifactItem.artifact?.resourceAddress, filePath: artifactItem.artifact?.filePath },
+    info: { kind: "excel" as const, container: {} as HTMLElement, previewEl: {} as HTMLElement, title: "Book.xlsx", resourceAddress: artifactItem.artifact?.resourceAddress, filePath: artifactItem.artifact?.filePath, sheetName: "Sheet1" },
   };
   const onSurface = itemsOnSurface([artifactItem, reply], "s1", surface);
   assert.deepEqual(onSurface.map((i) => i.id), ["x1"]);
@@ -351,6 +364,75 @@ test("surface: artifact anchors, itemsOnSurface and grouping", () => {
   assert.ok(groups.some((g) => g.kind === "reply"));
   assert.equal(itemTargetSummary(artifactItem, T), "Sheet1!B2:D7");
   assert.equal(replySurfaceKey("s1", "m", 2), "s1:reply:m:2");
+});
+
+function htmlAnnotation(overrides: Record<string, unknown> = {}): AnnotationItem {
+  const base = buildAnnotationItem({
+    draft: {
+      targetKind: "element", surfaceKind: "html-element",
+      artifact: { kind: "html", filePath: "/repo/proto.html", resourceAddress: "dsh-resource://file/session/s1/repo/proto.html", viewKey: "v1-cases", viewLabel: "Cases" },
+      pageUrl: "#/cases", pageTitle: "Proto", documentId: "doc-1",
+      target: { selector: "#cases-cta", path: "body > #cases-cta", tag: "button", role: "button", ariaName: "New", text: "New", rect: { x: 10, y: 10, width: 80, height: 30 }, nodePosition: { x: 50, y: 25 } },
+      label: "cta", anchorRect: null,
+    },
+    sessionId: "s1", index: 0, now: 10, id: "h1", comment: "Fix cases",
+  });
+  return { ...base, ...overrides } as AnnotationItem;
+}
+function htmlSurface(viewKey: string | undefined) {
+  return {
+    kind: "artifact" as const, rect: { x: 700, y: 80, width: 500, height: 600 }, visibleRect: { x: 700, y: 80, width: 500, height: 600 }, available: true,
+    info: {
+      kind: "html" as const, container: {} as HTMLElement, previewEl: {} as HTMLElement, title: "proto.html",
+      resourceAddress: "dsh-resource://file/session/s1/repo/proto.html", filePath: "/repo/proto.html", ...(viewKey ? { viewKey } : {}),
+    },
+  };
+}
+
+test("surface: HTML artifacts bind to the in-page viewKey and never project legacy or wrong-page items", () => {
+  const item = htmlAnnotation();
+  assert.ok(item.surfaceKey.includes("#" + encodeURIComponent("v1-cases")));
+  assert.equal(artifactSurfaceKey("s1", item.artifact?.resourceAddress, item.artifact?.filePath, "html", "v1-cases"), item.surfaceKey);
+  assert.equal(artifactAnchorState(item, "s1", item.artifact?.resourceAddress, item.artifact?.filePath, "v1-cases"), "ok");
+  assert.equal(artifactAnchorState(item, "s1", item.artifact?.resourceAddress, item.artifact?.filePath, "v1-settings"), "page-changed");
+  assert.equal(artifactFileMatches(item, "s1", item.artifact?.resourceAddress, item.artifact?.filePath), true);
+  assert.deepEqual(itemsOnSurface([item], "s1", htmlSurface("v1-cases")).map((i) => i.id), ["h1"]);
+  assert.deepEqual(itemsOnSurface([item], "s1", htmlSurface("v1-settings")), []);
+  assert.deepEqual(itemsOnSurface([item], "s1", htmlSurface(undefined)), []);
+
+  const legacyArtifact = { kind: "html" as const, filePath: "/repo/proto.html", resourceAddress: "dsh-resource://file/session/s1/repo/proto.html" };
+  const legacy = htmlAnnotation({ id: "legacy", artifact: legacyArtifact, surfaceKey: artifactSurfaceKey("s1", legacyArtifact.resourceAddress, legacyArtifact.filePath, "html") });
+  assert.deepEqual(itemsOnSurface([legacy], "s1", htmlSurface("v1-cases")), []);
+  assert.equal(artifactAnchorState(legacy, "s1", legacyArtifact.resourceAddress, legacyArtifact.filePath, "v1-cases"), "page-changed");
+  const noIdentity = htmlAnnotation({ id: "no-id", artifact: { kind: "html", viewKey: "v1-cases" } });
+  assert.equal(artifactAnchorState(noIdentity, "s1", legacyArtifact.resourceAddress, legacyArtifact.filePath, "v1-cases"), "page-changed");
+
+  const settings = htmlAnnotation({ id: "h2", artifact: { ...item.artifact, viewKey: "v1-settings", viewLabel: "Settings" } });
+  const groups = groupItems([item, settings, legacy], "s1", T);
+  assert.equal(groups.length, 3);
+  assert.ok(groups.some((g) => g.label === "proto.html · Cases"));
+  assert.ok(groups.some((g) => g.label === "proto.html · Settings"));
+  assert.ok(new Set(groups.map((g) => g.key)).size === 3);
+});
+
+test("surface: Excel artifacts only show annotations from the active worksheet", () => {
+  const excelItem = buildAnnotationItem({
+    draft: {
+      targetKind: "cell-range", surfaceKind: "excel-range",
+      artifact: { kind: "excel", filePath: "/repo/Book.xlsx", resourceAddress: "dsh-resource://file/session/s1/repo/Book.xlsx", sheetName: "Sheet1", range: "B2:D7" },
+      label: "cells", anchorRect: null,
+    },
+    sessionId: "s1", index: 0, now: 10, id: "x1", comment: "range",
+  });
+  const makeSurface = (sheetName: string | undefined) => ({
+    kind: "artifact" as const, rect: { x: 700, y: 80, width: 500, height: 600 }, visibleRect: { x: 700, y: 80, width: 500, height: 600 }, available: true,
+    info: { kind: "excel" as const, container: {} as HTMLElement, previewEl: {} as HTMLElement, title: "Book.xlsx", resourceAddress: excelItem.artifact?.resourceAddress, filePath: excelItem.artifact?.filePath, ...(sheetName ? { sheetName } : {}) },
+  });
+  assert.deepEqual(itemsOnSurface([excelItem], "s1", makeSurface("Sheet1")).map((i) => i.id), ["x1"]);
+  assert.deepEqual(itemsOnSurface([excelItem], "s1", makeSurface("Sheet2")), []);
+  assert.deepEqual(itemsOnSurface([excelItem], "s1", makeSurface(undefined)), []);
+  const groups = groupItems([excelItem], "s1", T);
+  assert.equal(groups[0]?.label, "Book.xlsx · Sheet1");
 });
 
 test("build-item: browser/text/region/image items satisfy the shared sanitizer", () => {
@@ -427,12 +509,119 @@ test("probe source: version matches shared protocol, parses as JavaScript and ex
   for (const method of [
     "getVersion", "getPageInfo", "hitTest", "hitTestMode", "describe", "elementsInRect", "scrollBy", "getSelection", "selectTextBetweenPoints",
     "getComputedStyles", "applyPreview", "undoPreview", "redoPreview", "resetPreview", "clearPreview", "getPreviewState", "installSiteBridge",
-    "removeSiteBridge", "getSiteDeclaration", "setPickingActive", "teardown", "reveal",
+    "removeSiteBridge", "getSiteDeclaration", "setPickingActive", "teardown", "reveal", "textRects",
   ]) {
     assert.ok(PROBE_SOURCE.includes(method + ":"), "probe exposes " + method);
   }
   assert.ok(PROBE_SOURCE.includes("__dshPinpointProbe"));
+  assert.ok(PROBE_SOURCE.includes("__dshPinpointFrameEvent"));
+  assert.ok(PROBE_SOURCE.includes("viewKey"));
+  assert.ok(PROBE_SOURCE.includes("installViewWatch"));
   assert.ok(PROBE_SOURCE.includes("Object.defineProperty(window, G"));
+});
+
+test("probe source: viewKey is stable per internal page, changes across pages, and emits a view event", () => {
+  const state = { page: "A" };
+  class FakeEl {
+    tagName: string;
+    id: string;
+    classList: string[];
+    attrs: Record<string, string>;
+    rect: { left: number; top: number; width: number; height: number };
+    textContent: string;
+    hidden: boolean;
+    parentElement: FakeEl | null;
+    heading: FakeEl | null;
+    className = "";
+    nodeType = 1;
+    constructor(tag: string, opts: Record<string, unknown> = {}) {
+      this.tagName = tag.toUpperCase();
+      this.id = String(opts.id ?? "");
+      this.classList = (opts.classes as string[] | undefined) ?? [];
+      this.attrs = (opts.attrs as Record<string, string> | undefined) ?? {};
+      this.rect = (opts.rect as { left: number; top: number; width: number; height: number } | undefined) ?? { left: 10, top: 20, width: 700, height: 500 };
+      this.textContent = String(opts.text ?? "");
+      this.hidden = Boolean(opts.hidden);
+      this.parentElement = (opts.parent as FakeEl | null | undefined) ?? null;
+      this.heading = (opts.heading as FakeEl | null | undefined) ?? null;
+    }
+    get isConnected(): boolean { return true; }
+    getAttribute(name: string): string | null { if (name === "id") return this.id || null; return this.attrs[name] ?? null; }
+    hasAttribute(name: string): boolean { if (name === "id") return Boolean(this.id); return name in this.attrs; }
+    getBoundingClientRect() { return { left: this.rect.left, top: this.rect.top, width: this.rect.width, height: this.rect.height, right: this.rect.left + this.rect.width, bottom: this.rect.top + this.rect.height }; }
+    querySelector(sel: string): FakeEl | null { if (sel.includes("h1") && this.heading) return this.heading; return null; }
+    querySelectorAll(): FakeEl[] { return []; }
+  }
+  const body = new FakeEl("body");
+  const html = new FakeEl("html");
+  const makePage = (id: string, label: string) => {
+    const heading = new FakeEl("h1", { text: label, rect: { left: 40, top: 40, width: 200, height: 30 }, parent: body });
+    const root = new FakeEl("section", { id, attrs: { "data-page": id }, text: label, heading, parent: body });
+    heading.parentElement = root;
+    const nav = new FakeEl("button", { text: label, attrs: { "aria-current": "page" }, rect: { left: 10, top: 10, width: 80, height: 24 }, parent: body });
+    return { root, heading, nav };
+  };
+  const pages: Record<string, { root: FakeEl; heading: FakeEl; nav: FakeEl }> = { A: makePage("a", "Cases"), B: makePage("b", "Settings") };
+  const current = () => pages[state.page]!;
+  const visibleEl = new FakeEl("button", { id: "visible", rect: { left: -500, top: 300, width: 80, height: 30 }, parent: body });
+  const hiddenEl = new FakeEl("button", { id: "hidden", rect: { left: 50, top: 50, width: 80, height: 30 }, hidden: true, parent: body });
+  const messages: unknown[] = [];
+  const listeners: Array<{ type: string; fn: (event: unknown) => void }> = [];
+  const document = {
+    title: "Proto", readyState: "complete", documentElement: html, body,
+    querySelectorAll(sel: string) {
+      if (sel === "[data-pinpoint-view]" || sel === "[data-view-key]" || sel === "[data-page-key]") return [];
+      if (sel.startsWith("[data-page],[data-view]")) return [current().root];
+      if (sel.startsWith("h1,h2,[role=heading]")) return [current().heading];
+      if (sel === "#visible") return [visibleEl];
+      if (sel === "#hidden") return [hiddenEl];
+      if (sel.includes("active") || sel.includes("aria-current") || sel.includes("aria-selected")) return [current().nav];
+      return [];
+    },
+    querySelector(sel: string) { if (sel === "main") return current().root; return null; },
+  };
+  const window: Record<string, unknown> = {
+    location: { protocol: "blob:", search: "", hash: "", pathname: "/x", href: "blob:app/x" },
+    history: { pushState() { return "ok"; }, replaceState() { return "ok"; } },
+    innerWidth: 1200, innerHeight: 800, devicePixelRatio: 2,
+    crypto: { randomUUID: () => "doc-1" },
+    matchMedia: () => ({ matches: false }),
+    parent: { postMessage: (message: unknown) => { messages.push(message); } },
+    addEventListener: (type: string, fn: (event: unknown) => void) => { listeners.push({ type, fn }); },
+    removeEventListener: () => undefined,
+    CSS: { escape: (value: string) => value },
+  };
+  class FakeMutationObserver { observe() { /* noop */ } disconnect() { /* noop */ } }
+  const sandbox: Record<string, unknown> = {
+    window, document,
+    location: window.location,
+    getComputedStyle: (el: FakeEl) => ({ display: el.hidden ? "none" : "block", visibility: "visible", opacity: "1" }),
+    MutationObserver: FakeMutationObserver,
+    NodeFilter: { SHOW_TEXT: 4 },
+    setTimeout: (fn: () => void) => { fn(); return 1; },
+    clearTimeout: () => undefined,
+    Math, JSON, String, Number, Array, Object, Date, RegExp, Error,
+  };
+  sandbox.globalThis = sandbox;
+  vm.runInNewContext(PROBE_SOURCE, sandbox);
+  const api = (window as Record<string, any>)["__dshPinpointProbe"];
+  const first = api.getPageInfo();
+  assert.match(first.viewKey, /^v1-/);
+  assert.equal(first.viewLabel, "Cases");
+  assert.equal(api.getPageInfo().viewKey, first.viewKey);
+  assert.equal(api.getPageInfo().route, "");
+  state.page = "B";
+  const second = api.getPageInfo();
+  assert.notEqual(second.viewKey, first.viewKey);
+  assert.equal(second.viewLabel, "Settings");
+  messages.length = 0;
+  (window.history as { pushState: (...args: unknown[]) => unknown }).pushState({}, "", "#/settings");
+  assert.ok(messages.some((m) => m && (m as Record<string, unknown>).__dshPinpointFrameEvent === 1 && (m as Record<string, unknown>).kind === "view"));
+  state.page = "A";
+  assert.equal(api.getPageInfo().viewKey, first.viewKey);
+  assert.equal(api.describe("#visible", null, true).found, true);
+  assert.equal(api.describe("#hidden", null, true).found, false);
+  assert.equal(api.describe("#hidden", null, false).found, true);
 });
 
 // ------------------------------------------------------------------ chat node definition

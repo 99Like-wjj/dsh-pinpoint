@@ -1,8 +1,10 @@
-# 验证记录（v0.1.2）
+# 验证记录（v0.1.3）
 
 本文件记录 `dsh-pinpoint` 的实际验证结果。未执行的场景保持未验证，不以代码审查、DOM 源码核对或平台推断代替真实交互验收。
 
-> 版本说明（2026-12-29）：当前补丁版本 `v0.1.2` 沿用 `v0.1.1` 的全部功能范围，修复 Windows 首轮确认的 PIN-WIN-01（成果物批注入口越界）与 PIN-WIN-02（图片画笔未进入模型可见上下文），并同步版本号与文档。下文标注 `v0.1.1` 的记录为发布前/首轮实测历史；修复后的 macOS 与 Windows 隔离实例复测均通过，见 4.9。
+> 版本说明（2026-12-29）：当前补丁版本 `v0.1.3` 在 `v0.1.2` 基础上修复成果物批注跨页面/跨工作表混显、侧栏收起/过渡后批注层残留、HTML 探针失联与 View 绑定、PDF 选中文本标记随滚动漂移、异步旧结果回写、Excel 工作表与 PDF/图片定位等缺陷；本次自测见 4.10。下文 4.1–4.9 为 `v0.1.1`/`v0.1.2` 历史实测记录，原样保留。
+>
+> 历史版本说明（2026-12-29）：`v0.1.2` 沿用 `v0.1.1` 的全部功能范围，修复 Windows 首轮确认的 PIN-WIN-01（成果物批注入口越界）与 PIN-WIN-02（图片画笔未进入模型可见上下文），并同步版本号与文档。修复后的 macOS 与 Windows 隔离实例复测见 4.9。
 
 ## 1. 环境
 
@@ -10,10 +12,10 @@
 |---|---|
 | 验证主机 | macOS 27.3（Build 26C62），arm64 |
 | Node / pnpm | Node v24.19.0 / pnpm 11.28.11 |
-| DSH | `0.4.0-rc.1`（本机 Desktop 安装包） |
-| 插件版本 | `v0.1.2`（`package.json` `0.1.2`；`v0.1.1` 的补丁版本，修复 PIN-WIN-01/02） |
+| DSH | 本轮 v0.1.3 自测使用本机 Desktop 安装包 `0.4.1-alpha.1`（bundled runtime `0.4.1-alpha.1`）；4.1–4.9 历史记录环境为 `0.4.0-rc.1` |
+| 插件版本 | `v0.1.3`（`package.json` `0.1.3`；修复批注视图绑定与 surface 生命周期等，见 4.10） |
 | 隔离 Web profile | `.pinpoint-test-home`（`pinpoint-mac`，通过 Plugins → Add plugin 安装） |
-| 隔离 Desktop profile | `.pinpoint-desktop-home`（早期 Desktop 验证）；`.pinpoint-goal-home` + `.pinpoint-goal-userdata`（Codex 风格 UI 与成果物补充验证）；`.pinpoint-verify-home` + `.pinpoint-verify-userdata`（停用、卸载与 Office 原生恢复验证）；`.pinpoint-send-home` + `.pinpoint-send-userdata`（浏览器/回复文字批注本地模拟模型发送）；`.pinpoint-artifact-send-home` + `.pinpoint-artifact-send-userdata`（成果物批注本地模拟模型发送）；`.pinpoint-pdf-home` + `.pinpoint-pdf-userdata`（多页 PDF 验证）；`.pinpoint-static-home` + `.pinpoint-static-userdata`（静态安全 HTML 预览验证）；`.pinpoint-error-home` + `.pinpoint-error-userdata`（模型错误与重试验证）；`.pinpoint-textmodel-home` + `.pinpoint-textmodel-userdata`（纯文本模型降级验证）；`.pinpoint-remain-home` + `.pinpoint-remain-userdata`（PDF/DOCX/HTML 批注发送验证）；`.pinpoint-fix-home` + `.pinpoint-fix-userdata`（PIN-WIN-01/02 修复后的多页 PDF 与图片画笔自动化复测） |
+| 隔离 Desktop profile | `.pinpoint-desktop-home`（早期 Desktop 验证）；`.pinpoint-goal-home` + `.pinpoint-goal-userdata`（Codex 风格 UI 与成果物补充验证）；`.pinpoint-verify-home` + `.pinpoint-verify-userdata`（停用、卸载与 Office 原生恢复验证）；`.pinpoint-send-home` + `.pinpoint-send-userdata`（浏览器/回复文字批注本地模拟模型发送）；`.pinpoint-artifact-send-home` + `.pinpoint-artifact-send-userdata`（成果物批注本地模拟模型发送）；`.pinpoint-pdf-home` + `.pinpoint-pdf-userdata`（多页 PDF 验证）；`.pinpoint-static-home` + `.pinpoint-static-userdata`（静态安全 HTML 预览验证）；`.pinpoint-error-home` + `.pinpoint-error-userdata`（模型错误与重试验证）；`.pinpoint-textmodel-home` + `.pinpoint-textmodel-userdata`（纯文本模型降级验证）；`.pinpoint-remain-home` + `.pinpoint-remain-userdata`（PDF/DOCX/HTML 批注发送验证）；`.pinpoint-fix-home` + `.pinpoint-fix-userdata`（PIN-WIN-01/02 修复后的多页 PDF 与图片画笔自动化复测）；`.pinpoint-test-v013/home` + `.pinpoint-test-v013/userdata`（v0.1.3 多页 HTML/PDF/Excel/图片与收起生命周期隔离自测，位于项目外置盘忽略目录，测试后可清理） |
 
 所有隔离实例都使用同一安装包和独立数据目录，未改动用户的 `~/.dsh/profiles/desktop` 或正在使用的 DSH 进程。
 
@@ -29,13 +31,13 @@
 | 检查 | 结果 |
 |---|---|
 | `npm run typecheck`（`tsc --noEmit`） | 通过，0 error |
-| `node scripts/build.mjs` | 通过；构建输出 `client.js` 403.0 KiB（412,656 字节，约 2.7 KiB 超出 400KB 参考目标，作为后续优化项），`index.js` 840.2 KiB（860,371 字节） |
-| `node scripts/test.mjs` | 79 tests / 79 pass / 0 fail（client 31、host 21、html-bridge 3、metadata 7、platform 4、shared 13） |
-| `node scripts/verify.mjs` | 通过（manifest、产物格式、locale、图标与测试） |
+| `node scripts/build.mjs` | 通过；v0.1.3 构建输出 `client.js` 468,710 字节（约 457.7 KiB，超过 400KB 参考目标，作为后续优化项），`index.js` 860,811 字节（约 840.6 KiB） |
+| `node scripts/test.mjs` | 85 tests / 85 pass / 0 fail（client 35、host 22、html-bridge 3、metadata 7、platform 4、shared 14） |
+| `node scripts/verify.mjs` | 通过（typecheck、manifest、产物格式、locale、图标与全部单测） |
 
-`client.js` 为 403.0 KiB，较 400KB 参考目标超出约 2.7 KiB（修复 PIN-WIN-01/02 带来的新增代码）；构建仍仅对嵌入的 CSS 文本做 esbuild 压缩，客户端 JavaScript 保持可读。此前隔离 Desktop 的冒烟测试确认编辑器圆角/内边距/颜色、模式条白字蓝底圆钮、待发胶囊 36px 高度与 13px 圆角、蓝色圆形 marker、待发弹层 18px 圆角与阴影均正常，并保留真实截图。
+`client.js` 较 400KB 参考目标超出约 58 KiB（v0.1.3 新增视图指纹探针、surface 可见性/过渡运行时、实时文字矩形与定位器修复）；构建仍仅对嵌入的 CSS 文本做 esbuild 压缩，客户端 JavaScript 保持可读。此前隔离 Desktop 的冒烟测试确认编辑器圆角/内边距/颜色、模式条白字蓝底圆钮、待发胶囊 36px 高度与 13px 圆角、蓝色圆形 marker、待发弹层 18px 圆角与阴影均正常，并保留真实截图。
 
-测试覆盖：协议校验与截断、编号重排、PendingStore CAS/并发/重开持久化/内存降级/存储提升、ShotStore magic/宽高/路径安全/孤儿清理、MessageBuilder 字段与截图策略/无视觉降级、成果物入口位置计算、图片画笔上下文与条数/点数截断、pre-step 单次附带/CAS/失败保留、认证路由契约、站点授权与声明校验、Adjust 历史/回滚、聊天卡事件注册、API 错误与 CAS、HTML postMessage 桥（令牌、方法白名单、脚本语法）、平台路径/原子写入、Codex 类型 chip 映射、IME 组合态判定、回复节点选择器（assistant 与 assistant-step）、文档与版本一致性、插件可见性及夹具。
+测试覆盖：协议校验与截断、`artifact.viewKey/viewLabel` 清洗与旧数据兼容、HTML 视图绑定/旧条目保守隐藏、Excel 按当前工作表隔离、分组标签包含页面/工作表、图片 object-fit 内容框换算、编号重排、PendingStore CAS/并发/重开持久化/内存降级/存储提升、ShotStore magic/宽高/路径安全/孤儿清理、MessageBuilder 字段（含 HTML View/View key）与截图策略/无视觉降级、成果物入口位置计算、图片画笔上下文与条数/点数截断、pre-step 单次附带/CAS/失败保留、认证路由契约、站点授权与声明校验、Adjust 历史/回滚、聊天卡事件注册、API 错误与 CAS、HTML postMessage 桥（令牌、方法白名单、脚本语法与 textRects）、probe 源码在最小 DOM 环境下的 viewKey 稳定性/切页变化/view 事件/可见性过滤、平台路径/原子写入、Codex 类型 chip 映射、IME 组合态判定、回复节点选择器（assistant 与 assistant-step）、文档与版本一致性、插件可见性及夹具。
 
 ## 4. 真实 macOS 宿主验证（隔离 profile）
 
@@ -139,6 +141,22 @@
   - 图片画笔（CDP 拖拽 4 点）保存为 chip `image`、160×72 px；与第 2 页 PDF 批注一起发送“Windows 复测：请处理这两条批注。”后，已发送卡片显示“页面批注 · 2 条 / 已随消息发送”，两行为 `pdf`（sample-multipage.pdf · 第 2 页）与 `image`（160×72 px），待发胶囊清零，回复芯片为“批注 1：/批注 2：”。
   - 模拟模型请求确认含 `## Artifact annotations（dsh-pinpoint）`、`Page: 2 / 2`、`Artifact: kind=image`、`Image rectangle: x=192, y=115, width=160, height=72`、`Natural dimensions: 640×360`、`Strokes: 1`、`Coordinates are in image natural pixels.` 与 `Stroke 1: 4 points, color=#ef4444, width=3: (192,115) (243,166) (294,130) (352,187)`。修复后的 Windows 复测确认 PIN-WIN-01/02 已闭环，未改业务逻辑（仅测试脚本适配 Windows 端 DSH 侧栏通过真实鼠标展开）。
 
+### 4.10 v0.1.3 批注视图绑定与 surface 生命周期隔离自测（2026-12-29）
+
+- **环境与安装**：macOS 27.3（Build 26C62），arm64；本机 DSH Desktop 安装包 `0.4.1-alpha.1`（bundled runtime `0.4.1-alpha.1`；不是 4.1–4.9 使用的 `0.4.0-rc.1`）；Node v24.19.0 / pnpm 11.28.11。隔离目录为项目外置盘下的 `.pinpoint-test-v013/home` 与 `.pinpoint-test-v013/userdata`（均被 `.gitignore` 的 `.pinpoint-test-*` 忽略，未改动用户 `~/.dsh/profiles/desktop` 或正在运行的 DSH 进程）。用全新隔离 home 启动 Desktop，在 **插件 → 添加插件** 输入本机项目绝对路径，成功安装 **Pinpoint 页面批注 v0.1.3** 并点击“立即启用”；插件页显示“运行中”，`#dsh-pinpoint-styles` 已挂载。工作区指向隔离夹具目录（`multipage3.html` 为两个内部页面的无 URL 切换原型；`multi-sheet.xlsx` 含 Sheet1/Sheet2；并复制 `sample.pdf`、`sample.png` 等夹具）。交互通过隔离 Electron 的 CDP 可信鼠标/文本输入（`Input.dispatchMouseEvent`、`Input.insertText`）与 DOM/几何测量完成。
+- **多页 HTML / 收起生命周期（15/15 通过）**：
+  - 在 Cases 页点选 `#shared-action` 保存批注；磁盘待发 JSON 记录 `surfaceKind=html-element`、`artifact.viewKey="v1-1fna1rt"`、`artifact.viewLabel="Cases"`，`pageUrl` 为稳定的工作区文件路径而不再是会随桥接重建变化的 `blob:` 地址。
+  - 切到 Settings 页后 probe 的 `viewKey` 变为 `v1-1f1r695`、`viewLabel="Settings"`；宿主 `.pin-marker` 数量为 0，待发列表分组仍为 `multipage3.html · Cases` 并显示“在另一页面”状态 chip；切回 Cases 后编号 1 marker 恢复，位置 `(188.5, 212.015625)` 与目标按钮的 host 坐标左上角减 10 px 完全一致。
+  - 在 Settings 页另存数字标记 #3；列表按 `multipage3.html · Cases`（2 条）与 `multipage3.html · Settings`（1 条）分组，切回 Cases 时 Settings 条目标“在另一页面”，当前页仅显示 Cases 的 2 个 marker 与 1 个 region 框。
+  - 全屏状态下拖出 `200 × 125` 区域批注并保存；点击右上角“收起右侧边栏”后，120 ms 内 `.pin-stage`、`.pin-marker`、`.pin-region-mark`、`.pin-modebar`、`.pin-editor` 全部不存在，700 ms 后仍为 0；聊天区截图仅剩待发胶囊，没有旧选择框/编号覆盖。重新点击“打开右侧边栏”后当前 Cases 页的 2 个 marker 与 region 框恢复且与可见 iframe 对齐。
+  - 点击预览“重新读取文件”后 iframe 的 blob URL 与 probe `documentId` 均更新，但 Cases 的 `viewKey` 仍为 `v1-1fna1rt`，2 个 marker 自动重新附着；说明视图绑定跨 iframe 重建保持稳定、不会因随机 blob URL/文档 id 丢失。
+  - 在编辑器打开（预填 Cases 评论）时收起侧栏，编辑器与批注层同时清理；切到右侧栏“文件”tab 时 overlay/模式条/入口同样立即消失。隔离进程日志无运行时错误。
+- **PDF / Excel / 图片定位器（13/13 通过）**：
+  - Excel：FortuneSheet 打开 `multi-sheet.xlsx` 后 Sheet1 的 `A1` 选区 rect 为 `(43,123.5,75×22)`，保存批注的编辑器目标为 `Sheet1!A1`，marker 位于 `(33,113.5)`（选区左上角减 10 px）。切到 Sheet2 后 Sheet1 marker 消失，待发列表显示 `multi-sheet.xlsx · Sheet1` 与“在其他工作表”；切回 Sheet1 后 marker 恢复。
+  - PDF：在 `sample.pdf` 文本层拖选 “Conversion rate increased by” 并保存，编辑器/落盘为 `pdf-text`；编号 marker 与实时 strike 线均出现。将滚动容器滚下 40 px 后，marker/strike 恰好同步移 40 px（`top 249.078→209.078`、`274→234`），证明保存后不再使用过期绝对矩形。
+  - 图片：`sample.png` 中拖出 `120×80` 区域并保存，region 框与 marker 均落在图片元素显示框内；图片内容框换算的 object-fit/object-position 单测同时通过。
+- **自动化与构建证据**：`pnpm typecheck` 0 error；`node scripts/test.mjs` 85/85 通过；`node scripts/verify.mjs` 通过（manifest、bundle 格式、locale、图标、测试）；`client.js` 468,710 字节、`index.js` 860,811 字节。
+- **未验证 / 诚实边界**：本轮实机自测在 **DSH Desktop 0.4.1-alpha.1** 上完成，未在本轮重新安装并复跑 **DSH 0.4.0-rc.1**（4.1–4.9 的历史记录仍为 0.4.0-rc.1）；Windows 端未在本轮复测（历史 A1–A24 未验证项仍保留）；分屏（split pane）焦点切换、同文件多 tab、reduced-motion 过渡、iframe 内部完整跳转后的探针恢复失败提示、object-fit 真实页面（仅单测）以及 100%/125%/150% 缩放/多显示器未在本轮实机逐项覆盖。测试结束后清理隔离 Desktop 进程与 `.pinpoint-test-v013` 测试目录。
 ## 5. 逐项验收状态（A1–A24）
 
 > Windows 列已纳入 2026-12-28 Windows 端首轮实机报告与 2026-12-29 修复后隔离复测（证据均经 UU 拉回；详见 4.9）。首轮结论为“部分可用”；PIN-WIN-01/02 修复后已在 macOS 与 Windows 隔离实例自动化复测通过，但仍未覆盖 Windows 全量 A1–A24 的其余未验证项，不将整机 Windows 标记为完全通过。
@@ -161,13 +179,13 @@
 | A14 文字选区 | 通过（主流程） | 通过（首轮） | 真实拖选文字、编辑器、保存入队（浏览器与 PDF/Office）；跨源 iframe 不支持仅单测/代码核对。Windows 首轮在浏览器、PDF、Office 上完成文字选区保存与发送 |
 | A15 回复点名 | 部分通过（主流程已实测） | 部分通过（首轮） | 本地模拟模型回复“批注 1：…”渲染为可点击芯片；点击可高亮回复文字并提示“已定位回复文字”；指向已发送浏览器批注的芯片可让 `#try-free` 短暂描边。外部真实模型格式兼容与模型未按协议回复时仅保留卡片的路径未实测。Windows 首轮验证了模拟与真实模型回复的回跳 |
 | A16 模式细节 | 部分通过 | 部分通过（首轮） | 隐藏/显示标记、Esc、Space 暂停恢复、退出、模式条拖动与 Home、实际丢弃全部已实测；截图设置实时生效未实机切换。Windows 首轮验证了隐藏/显示、Esc、Space 状态、拖动与 Home；Space 暂停时物理鼠标点击穿透未测 |
-| A17 HTML 预览 | 部分通过 | 通过（首轮） | 交互式沙箱 HTML 预览经保持 sandbox 的桥接成功保存元素批注并通过模拟模型发送（上下文含 kind=html、filePath、selector、MIME）；静态安全预览 `sandbox=""` 已验证批注按钮禁用并提示原因、预览不受破坏；HTML 区域/文字发送未逐项验证。Windows 首轮验证了交互式元素/区域/文字保存、静态安全禁用与批量发送 |
-| A18 PDF / Word / PPT | 部分通过 | 部分通过（首轮 + PIN-WIN-01 修复后复测通过） | PDF、DOCX 与 PPTX 文本保存及字段落盘、PDF 编辑态实时选区对齐、多页 PDF 第 2 页保存与页码 2/2 已验证；PDF、DOCX、PPTX 均已通过本地模拟模型发送并带 Artifact/页码字段；Office 多页/缩放未完成。Windows 首轮单页 PDF/Word/PPT 保存发送通过；修复后 Windows 复测多页 PDF 第 2 页保存/发送（Page: 2 / 2）与单页 PDF/Word 入口完整可见通过 |
-| A19 Excel | 部分通过 | 通过（首轮） | FortuneSheet 实际加载；A1:A2 选区真实保存为 `excel-range` / `Sheet1!A1:A2` 并落盘，编辑器、蓝色选中框与锚定已验证；已通过本地模拟模型发送，确认上下文含 Sheet/Range 与已发送卡片；整行/整列与 Windows 复测未完成。Windows 首轮验证 A1:B2 选区保存与批量发送 |
+| A17 HTML 预览 | 通过（主流程 + v0.1.3 多页/收起） | 通过（首轮） | 交互式沙箱 HTML 预览经保持 sandbox 的桥接成功保存元素/区域/文字批注并通过模拟模型发送；静态安全预览禁用已验证。v0.1.3 在 macOS 隔离实例额外验证了无 URL 切换的两页 HTML 原型：按 viewKey 隔离（切页旧 marker 立即隐藏并在列表标“在另一页面”，返回当前页恢复并对齐）、iframe 重载后 viewKey 稳定重新附着、全屏收起后 overlay 立即消失且不覆盖聊天区（见 4.10）。Windows 首轮验证了交互式元素/区域/文字保存、静态安全禁用与批量发送 |
+| A18 PDF / Word / PPT | 部分通过（新增 PDF 实时标记验证） | 部分通过（首轮 + PIN-WIN-01 修复后复测通过） | PDF、DOCX 与 PPTX 文本保存及字段落盘、PDF 编辑态实时选区对齐、多页 PDF 第 2 页保存与页码 2/2 已验证；PDF、DOCX、PPTX 均已通过本地模拟模型发送并带 Artifact/页码字段。v0.1.3 在 macOS 隔离实例验证保存后的 PDF marker/strike 随滚动实时重算并保持对齐（见 4.10）；Office 多页/缩放未完成。Windows 首轮单页 PDF/Word/PPT 保存发送通过；修复后 Windows 复测多页 PDF 第 2 页保存/发送（Page: 2 / 2）与单页 PDF/Word 入口完整可见通过 |
+| A19 Excel | 部分通过（新增工作表隔离验证） | 通过（首轮） | FortuneSheet 实际加载；A1:A2 选区真实保存为 `excel-range` / `Sheet1!A1:A2` 并落盘，编辑器、蓝色选中框与锚定已验证；已通过本地模拟模型发送，确认上下文含 Sheet/Range 与已发送卡片。v0.1.3 在 macOS 隔离实例验证 Sheet1 A1 标记锚定真实选区矩形，切到 Sheet2 后旧表 marker 消失并标“在其他工作表”，切回 Sheet1 后恢复（见 4.10）；整行/整列与 Windows 复测未完成。Windows 首轮验证 A1:B2 选区保存与批量发送 |
 | A20 图片灯箱 | 部分通过 | 部分通过（首轮 + PIN-WIN-02 修复后复测通过） | 实际区域拖框与画笔打开编辑器、区域与画笔保存并落盘（image-region，imageRect）已验证，已通过本地模拟模型发送并带 imageRect/natural dimensions 及修复后的 Strokes 路径（macOS 4.9 复测）；模式条底部定位与拖动/Home 已测；未验证原图或标注后 PNG、编辑/删除。Windows 首轮区域保存、画笔保存与原图不变通过；修复后 Windows 复测画笔路径进入模型上下文通过 |
 | A21 回复文字与站点扩展 | 部分通过 | 部分通过（首轮） | 站点逐站授权、声明、对象选择、弹层 UI 已实测（持久化为此前记录）；回复文字选择条“引用文本/批注”、保存、发送上下文（Reply anchor）、已发送卡与回跳高亮已实测；站点撤销与外部真实模型未验。Windows 首轮验证了回复文字选择、保存、发送与回跳；站点扩展未测 |
 | A22 双平台一致性 | 部分（仅 macOS 部分） | 部分通过（首轮 + 修复后复测） | 共用同一代码/产物/协议；Windows 首轮验证了 100%/125%/150% 缩放、主题、IME 组合态与含空格/中文路径；PIN-WIN-01/02 修复后 Windows 隔离复测通过，但 A1–A21 仍有未测项，未完成整机回归 |
-| A23 版本与文档一致性 | 通过 | 不适用 | 自动化 metadata 测试：版本 0.1.2/v0.1.2、FR-01～FR-21、A1–A24、本地链接、图标/详情、无两段式项目版本 |
+| A23 版本与文档一致性 | 通过 | 不适用 | 自动化 metadata 测试：版本 0.1.3/v0.1.3、FR-01～FR-21、A1–A24、本地链接、图标/详情、无两段式项目版本 |
 | A24 安装与插件元数据 | 部分通过 | 部分通过（首轮） | macOS Desktop 与 Web 隔离 profile 均通过 UI 本地目录安装、启用、显示元数据/图标/详情、运行中；Desktop 停用与卸载已验证，Web 未执行卸载。Windows 首轮在隔离 profile 通过“添加插件”安装同一 v0.1.1 并运行；未执行卸载与 Office 原生恢复 |
 
 ## 6. 未验证项与诚实结论
@@ -178,4 +196,5 @@
 - 测试过程中发现并修复的真实问题：原胶囊固定定位在输入卡片上方会压住空会话标题，已改为进入 composer 卡片附件流；4 条待发时列表弹层顶部溢出视口（修复前 y=-104），已按可用高度限制并内部滚动；从列表编辑时弹层未关闭，已随编辑器/批注模式关闭；PDF 重新编辑时旧选区矩形随缩放/滚动错位，改为按页码+选中文字实时计算文本层 Range 矩形并瞬时滚动；Excel 编辑器原先只锚定预览左上角，改为读取 `.luckysheet-cell-selected` 选区；模式条在短预览（如图片）上被编辑器遮挡，改为固定在预览 pane 底部；超过 2 条时最新批注不显示在胶囊中，改为显示最新两条；Windows 首轮报告发现多页 PDF/Word 回退入口越界（PIN-WIN-01）与图片画笔上下文缺笔迹（PIN-WIN-02），两处已修复并在 macOS 隔离实例自动化复测，见 4.9。
 - 本轮通过本地模拟模型进一步发现并修复：发送后待发胶囊不随 Host 清空而更新（已发送卡挂载时刷新 pending 并重试）；DSH 助手节点使用 `assistant-step` 导致回复芯片与回复文字增强不生效（选择器同时支持两种 flow kind）；内置引用操作抢占选区导致 Pinpoint 批注动作不可见（改注册到公开 `conversation.chat.selection-actions` 子槽）；发送后截图缓存删除导致已发送卡片缩略图破图（改用占位图标）；已发送浏览器目标的芯片定位只有滚动没有高亮（新增 `highlightRect` 短暂描边）。
 - 早期修复记录仍然有效：存储领域名必须匹配 DSH `UNIT_NAME_RE`（`dsh_pinpoint`）；`storageDomain` 晚于插件 apply 就绪时需提升为 durable；`--dsw-alias-bg-overlay` 不适合做面板底色；门户层级提升避免编辑器被附件卡遮挡。
-- 结论：实现已落地，自动化 79 项与 verify 通过，macOS 的浏览器主循环、核心成果物（PDF/DOCX/PPTX/Excel/HTML/图片保存落盘与本地模拟模型发送）、站点扩展、Codex 风格待发与已发送卡片、截图策略设置与发送筛除、纯文本模型降级、模型错误/重试去重、页面/回复文字批注发送与回复芯片回跳、浅色主题与英文界面、停用/卸载 UI 清理与 Office 原生预览恢复已有实机证据（发送使用本地 OpenAI 兼容模拟模型）；Windows 端首轮报告与 252 个证据文件、修复后复测证据已通过 UU 远程同步回本机，PIN-WIN-01/02 修复后已在 macOS 与 Windows 隔离实例自动化复测通过；但 Windows 全量 A1–A24 仍有未验证项，且仍有真实外部模型等未验证项，不能声明 `v0.1.2` 全量 DoD 已完成。
+- **v0.1.3 自测补充**：见 4.10。macOS 27.3 arm64 隔离 Desktop（DSH Desktop `0.4.1-alpha.1`）安装 v0.1.3 后，多页 HTML 视图绑定/收起清理 15/15 项通过，PDF/Excel/图片定位器 13/13 项通过，切换右侧栏 tab 与打开编辑器时收起均立即清理 overlay；自动化 85 项与 verify 通过。该轮未在 DSH `0.4.0-rc.1` 上重跑，也未在 Windows 上复测；分屏焦点、同文件多 tab、reduced-motion、iframe 内部完整导航后的探针恢复失败提示、object-fit 真实页面、缩放/多显示器仍未实机覆盖。
+- 结论：实现已落地，自动化 85 项与 verify 通过，macOS 的浏览器主循环、核心成果物（PDF/DOCX/PPTX/Excel/HTML/图片保存落盘与本地模拟模型发送）、站点扩展、Codex 风格待发与已发送卡片、截图策略设置与发送筛除、纯文本模型降级、模型错误/重试去重、页面/回复文字批注发送与回复芯片回跳、浅色主题与英文界面、停用/卸载 UI 清理与 Office 原生预览恢复已有实机证据（发送使用本地 OpenAI 兼容模拟模型）；Windows 端首轮报告与 252 个证据文件、修复后复测证据已通过 UU 远程同步回本机，PIN-WIN-01/02 修复后已在 macOS 与 Windows 隔离实例自动化复测通过；但 Windows 全量 A1–A24 仍有未验证项，且仍有真实外部模型等未验证项，不能声明 `v0.1.3` 全量 DoD 已完成。

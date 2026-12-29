@@ -24,16 +24,16 @@ import { ApiError, ConflictError, createApi, type PinpointApi, type HealthRespon
 import { describeError } from "./errors";
 import { ADJUST_PROPERTY_IDS, buildTweaks, cancelAdjust, changedAdjustProperties, createAdjustState, hasAdjustChanges, previewChanges, redoAdjust, resetAdjustProperty, resetAllAdjust, setAdjustProperty, undoAdjust, type AdjustProvenance, type AdjustState } from "./adjust";
 import { clampFloatingPosition, cropScreenshotRect, imageDisplayRect, intersectRect, isDragDistance, pageToHost, rectFromPoints, rectsEqual, type Point } from "./geometry";
-import { emptyPinpointState, type DraftTarget, type EditorState, type ImageTool, type PageInfo, type PinpointState, type SessionSyncState, type SiteUiState, type Surface } from "./state";
+import { emptyPinpointState, type DraftTarget, type EditorState, type ImageTool, type PageInfo, type PinpointState, type PinRuntime, type RuntimeAnchorState, type SessionSyncState, type SiteUiState, type Surface } from "./state";
 import { ExternalStore, buildSaveRequest, createEmptySession, pendingItems, reduceConflict, reduceLoadFailure, reduceLoaded, reduceLocalItems, reduceSaveSuccess, reduceSyncFailure, recordChatSeqs } from "./store";
 import { buildAnnotationItem, buildSurfaceKey } from "./build-item";
 import {
-  artifactAnchorState, artifactSurfaceKey, browserAnchorState, browserSurfaceKey, groupItems, itemGroupKey, itemKindLabel, itemTargetSummary,
+  artifactAnchorState, artifactFileMatches, artifactSurfaceKey, browserAnchorState, browserSurfaceKey, groupItems, itemGroupKey, itemKindLabel, itemTargetSummary,
   itemsOnSurface, originOfUrl, replySurfaceKey, urlWithoutHash,
 } from "./surface";
 import { ArtifactManager } from "./artifacts/manager";
-import type { ArtifactInfo } from "./artifacts/types";
-import { basenameOf } from "./artifacts/dom";
+import type { ArtifactInfo, ExcelSelectionData } from "./artifacts/types";
+import { basenameOf, visibleRectOf } from "./artifacts/dom";
 import { BrowserWebview, discoverWebIframe, discoverWebview, elementVisible, isWebviewSupported, sessionScopeElement, webviewRect, type BrowserEventHandlers } from "./browser/webview-adapter";
 import { ToolbarAdapter, type ToolbarLabels } from "./browser/toolbar-adapter";
 import { captureAndUploadScreenshot } from "./screenshot";
@@ -54,6 +54,14 @@ export interface ControllerDeps {
 
 type EditMap = Record<string, AnnotationItem>;
 type LocatableItem = AnnotationItem | ChatCardItemSummary;
+interface HtmlPageMeta {
+  viewKey?: string;
+  viewLabel?: string;
+  route?: string;
+  pageUrl?: string;
+  documentId?: string;
+  viewport?: { width: number; height: number; scrollX: number; scrollY: number };
+}
 
 export interface ControllerOptions extends ControllerDeps {}
 
@@ -103,19 +111,36 @@ function syntheticTarget(rect: Rect, kind = "region"): TargetElement {
   };
 }
 
-function sameSurface(a: Surface | null, b: Surface | null): boolean {
+function sameSurfaceIdentity(a: Surface | null, b: Surface | null): boolean {
   if (a === b) return true;
   if (!a || !b || a.kind !== b.kind) return false;
-  if (!rectsEqual(a.rect, b.rect)) return false;
   if (a.kind === "browser" && b.kind === "browser") {
-    return a.available === b.available && a.probeReady === b.probeReady && a.page?.url === b.page?.url
-      && a.page?.documentId === b.page?.documentId && a.page?.title === b.page?.title && a.unavailableReason === b.unavailableReason;
+    return a.page?.url === b.page?.url && a.page?.documentId === b.page?.documentId;
   }
   if (a.kind === "artifact" && b.kind === "artifact") {
-    return a.available === b.available && a.unavailableReason === b.unavailableReason && a.info.kind === b.info.kind
-      && a.info.resourceAddress === b.info.resourceAddress && a.info.filePath === b.info.filePath
-      && a.info.tabId === b.info.tabId && a.info.title === b.info.title
-      && a.info.htmlMode === b.info.htmlMode;
+    return a.info.kind === b.info.kind
+      && a.info.resourceAddress === b.info.resourceAddress
+      && a.info.filePath === b.info.filePath
+      && a.info.tabId === b.info.tabId
+      && a.info.container === b.info.container
+      && a.info.previewEl === b.info.previewEl
+      && a.info.viewKey === b.info.viewKey
+      && a.info.sheetName === b.info.sheetName;
+  }
+  return false;
+}
+
+function sameSurface(a: Surface | null, b: Surface | null): boolean {
+  if (!sameSurfaceIdentity(a, b)) return false;
+  if (!a || !b) return a === b;
+  if (!rectsEqual(a.visibleRect ?? null, b.visibleRect ?? null)) return false;
+  if (a.kind === "browser" && b.kind === "browser") {
+    return a.available === b.available && a.probeReady === b.probeReady && a.page?.title === b.page?.title && a.unavailableReason === b.unavailableReason;
+  }
+  if (a.kind === "artifact" && b.kind === "artifact") {
+    return a.available === b.available && a.unavailableReason === b.unavailableReason && a.info.title === b.info.title
+      && a.info.htmlMode === b.info.htmlMode && a.info.viewLabel === b.info.viewLabel
+      && a.info.pageUrl === b.info.pageUrl && a.info.documentId === b.info.documentId;
   }
   return false;
 }
@@ -202,6 +227,14 @@ export class PinpointController {
   private mutationObserver: MutationObserver | null = null;
   private surfaceResizeObserver: ResizeObserver | null = null;
   private observedSurfaceEl: Element | null = null;
+  private observedSurfaceContainer: Element | null = null;
+  private htmlPageMeta = new WeakMap<HTMLIFrameElement, HtmlPageMeta>();
+  private htmlProbeFailedFrame: Element | null = null;
+  private htmlProbeRetryAt = 0;
+  private surfaceEpoch = 0;
+  private geometryPumpRaf = 0;
+  private geometryPumpUntil = 0;
+  private pinsRefreshTimer: ReturnType<typeof setTimeout> | null = null;
   private chipEnhancer: ReplyChipEnhancer | null = null;
   private sentItems = new Map<string, Map<number, LocatableItem>>();
   private toolbarHostEl: Element | null = null;
@@ -223,12 +256,292 @@ export class PinpointController {
     this.now = deps.now ?? (() => Date.now());
     this.makeId = deps.makeId ?? (() => createId("ann"));
     this.artifacts = new ArtifactManager(this.sidebarRight);
+    this.artifacts.setHandlers({
+      onFrameEvent: (iframe, kind) => { this.handleArtifactFrameEvent(iframe, kind); },
+    });
     this.browser = new BrowserWebview({
       onPageChanged: () => this.handleBrowserPageChanged(),
       onReady: () => this.handleBrowserReady(),
       onGeometryChanged: () => this.scheduleSurfaceRefresh(),
       onDetached: () => this.scheduleSurfaceRefresh(),
     });
+  }
+
+  // ------------------------------------------------------------------ surface runtime helpers
+
+  private clippedVisibleRect(el: Element | null): Rect | undefined {
+    if (!el || typeof window === "undefined") return undefined;
+    const rect = visibleRectOf(el, { x: 0, y: 0, width: window.innerWidth, height: window.innerHeight });
+    if (!rect || rect.width < 4 || rect.height < 4) return undefined;
+    return rect;
+  }
+
+  private sidebarAllows(el: Element | null): boolean {
+    if (!el) return false;
+    let expanded: boolean | undefined;
+    try { expanded = this.sidebarRight?.isExpanded?.(); } catch { expanded = undefined; }
+    if (expanded === false) {
+      // Floating panes remain available while the docked sidebar is collapsed.
+      try { if (el.closest("[data-dockkit-float]")) return true; } catch { /* noop */ }
+      return false;
+    }
+    return true;
+  }
+
+  private clearPinsRefreshTimer(): void {
+    if (this.pinsRefreshTimer) {
+      clearTimeout(this.pinsRefreshTimer);
+      this.pinsRefreshTimer = null;
+    }
+  }
+
+  private schedulePinsRefresh(delay = 40): void {
+    if (this.disposed || this.pinsRefreshTimer) return;
+    const epoch = this.surfaceEpoch;
+    this.pinsRefreshTimer = setTimeout(() => {
+      this.pinsRefreshTimer = null;
+      if (epoch !== this.surfaceEpoch) return;
+      void this.refreshPins();
+    }, delay);
+  }
+
+  private hasActiveSurfaceTransition(): boolean {
+    if (typeof document === "undefined" || typeof document.getAnimations !== "function") return false;
+    try {
+      const surface = this.state.surface;
+      const target = surface?.kind === "artifact" ? surface.info.previewEl : this.browser.el;
+      if (!target) return false;
+      const session = target.closest("[data-sidebar-right-session]");
+      for (const anim of document.getAnimations()) {
+        const playState = anim.playState as string;
+        if (playState !== "running" && playState !== "pending") continue;
+        const effect = anim.effect as KeyframeEffect | null;
+        const el = effect?.target as Element | null;
+        if (!el) continue;
+        if (el === session || el.contains(target) || target.contains(el) || el.closest?.("[data-sidebar-right-session]")) return true;
+      }
+    } catch { /* noop */ }
+    return false;
+  }
+
+  /** Keep overlay geometry in lockstep with DSH's sidebar slide/fullscreen transitions. */
+  private scheduleGeometryPump(durationMs = 900): void {
+    if (this.disposed || typeof requestAnimationFrame !== "function" || typeof performance === "undefined") return;
+    const now = performance.now();
+    this.geometryPumpUntil = Math.max(this.geometryPumpUntil, now + durationMs);
+    if (this.geometryPumpRaf) return;
+    const tick = (): void => {
+      this.geometryPumpRaf = 0;
+      if (this.disposed) return;
+      this.refreshSurface();
+      if (performance.now() < this.geometryPumpUntil || this.hasActiveSurfaceTransition()) {
+        this.geometryPumpRaf = requestAnimationFrame(tick);
+      }
+    };
+    this.geometryPumpRaf = requestAnimationFrame(tick);
+  }
+
+  /** Synchronously drop every transient overlay/editor tied to the old surface and clean it up. */
+  private beginSurfaceInvalidation(oldSurface: Surface | null, clearPins = true): void {
+    this.surfaceEpoch++;
+    this.pinSeq++;
+    this.hoverSeq++;
+    this.editorSeq++;
+    this.clearPinsRefreshTimer();
+    const s = this.state;
+    const patch: Partial<PinpointState> = { hover: null, drag: null, highlightPinId: null, highlightRect: null };
+    if (clearPins && Object.keys(s.pins).length > 0) patch.pins = {};
+    if (s.editor && s.editor.draft.surfaceKind !== "reply-text") {
+      patch.editor = null;
+      patch.replyDraft = null;
+    }
+    if (s.mode === "annotate") {
+      patch.mode = "off";
+      patch.paused = false;
+      patch.subMode = "element";
+      patch.surfaceNotice = null;
+    }
+    if (Object.keys(patch).length > 0) this.patch(patch);
+    this.observeSurface(null);
+    if (oldSurface) {
+      void this.clearPreviewOn(oldSurface);
+      if (oldSurface.kind === "browser") {
+        void this.browser.exec("setPickingActive", false).catch(() => undefined);
+      }
+    }
+    this.updateToolbar(this.toolbarHostEl);
+    this.updateChipSeqs();
+  }
+
+  private applyHtmlMeta(info: ArtifactInfo, meta: HtmlPageMeta | undefined): void {
+    if (!meta) return;
+    if (meta.viewKey) info.viewKey = meta.viewKey; else delete info.viewKey;
+    if (meta.viewLabel) info.viewLabel = meta.viewLabel; else delete info.viewLabel;
+    if (meta.pageUrl) info.pageUrl = meta.pageUrl; else delete info.pageUrl;
+    if (meta.documentId) info.documentId = meta.documentId; else delete info.documentId;
+    if (meta.viewport) info.viewport = { ...meta.viewport }; else delete info.viewport;
+  }
+
+  private async readHtmlPageMeta(info: ArtifactInfo): Promise<HtmlPageMeta | null> {
+    try {
+      const raw = await this.artifacts.execHtml<{
+        url?: string; documentId?: string; route?: string; viewKey?: string; viewLabel?: string;
+        viewport?: { width?: number; height?: number; scrollX?: number; scrollY?: number };
+      }>(info, "getPageInfo");
+      if (!raw || typeof raw !== "object") return null;
+      const meta: HtmlPageMeta = {};
+      if (typeof raw.viewKey === "string" && raw.viewKey) meta.viewKey = raw.viewKey.slice(0, 200);
+      if (typeof raw.viewLabel === "string" && raw.viewLabel) meta.viewLabel = raw.viewLabel.slice(0, 200);
+      if (typeof raw.route === "string") meta.route = raw.route.slice(0, 300);
+      if (meta.route) meta.pageUrl = meta.route;
+      if (typeof raw.documentId === "string" && raw.documentId) meta.documentId = raw.documentId.slice(0, 120);
+      if (raw.viewport) {
+        const width = Number(raw.viewport.width); const height = Number(raw.viewport.height);
+        const scrollX = Number(raw.viewport.scrollX) || 0; const scrollY = Number(raw.viewport.scrollY) || 0;
+        if (Number.isFinite(width) && Number.isFinite(height) && width > 0 && height > 0) {
+          meta.viewport = { width, height, scrollX, scrollY };
+        }
+      }
+      const iframe = info.html?.iframe ?? (info.previewEl instanceof HTMLIFrameElement ? info.previewEl : null);
+      if (iframe) this.htmlPageMeta.set(iframe, meta);
+      return meta;
+    } catch { return null; }
+  }
+
+  /** Ensure the HTML probe is alive, read its page meta, and re-key the active surface by view. */
+  private async prepareHtmlSurface(info: ArtifactInfo, force = false): Promise<boolean> {
+    const previewEl = info.html?.iframe ?? info.previewEl;
+    const epoch = this.surfaceEpoch;
+    this.htmlProbeFailedFrame = null;
+    const ok = await this.artifacts.ensureHtmlProbe(info, force);
+    const currentAfter = this.state.surface;
+    const stillCurrent = Boolean(currentAfter && currentAfter.kind === "artifact" && currentAfter.info.kind === "html" && currentAfter.info.previewEl === previewEl);
+    if (!ok) {
+      this.htmlProbeReady = false;
+      this.htmlProbeFailedFrame = previewEl;
+      this.htmlProbeRetryAt = (typeof performance !== "undefined" ? performance.now() : Date.now()) + 1200;
+      if (stillCurrent && currentAfter && currentAfter.kind === "artifact") {
+        this.patch({ surface: { ...currentAfter, available: false, unavailableReason: "artifacts.probeLost" } });
+        this.syncPinTimer();
+      }
+      if (typeof setTimeout === "function") {
+        setTimeout(() => {
+          if (!this.disposed && this.htmlProbeFailedFrame === previewEl) this.scheduleSurfaceRefresh();
+        }, 1250);
+      }
+      return false;
+    }
+    if (!stillCurrent) return false;
+    if (epoch !== this.surfaceEpoch) return false;
+    this.htmlProbeReady = true;
+    this.htmlProbeFailedFrame = null;
+    const meta = await this.readHtmlPageMeta(info);
+    if (this.disposed || epoch !== this.surfaceEpoch) return false;
+    const latest = this.state.surface;
+    if (!latest || latest.kind !== "artifact" || latest.info.kind !== "html" || latest.info.previewEl !== previewEl) return false;
+    if (!meta) {
+      this.patch({ surface: { ...latest, available: false, unavailableReason: "artifacts.probeLost" } });
+      this.syncPinTimer();
+      return false;
+    }
+    const nextInfo: ArtifactInfo = { ...latest.info };
+    this.applyHtmlMeta(nextInfo, meta);
+    const nextKey = artifactSurfaceKey(this.state.activeSessionId ?? "", nextInfo.resourceAddress, nextInfo.filePath, nextInfo.tabId || nextInfo.title, nextInfo.viewKey);
+    const viewChanged = Boolean(latest.info.viewKey && latest.info.viewKey !== nextInfo.viewKey)
+      || (!latest.info.viewKey && Boolean(nextInfo.viewKey) && (this.state.mode === "annotate" || Boolean(this.state.editor)));
+    if (viewChanged) {
+      this.beginSurfaceInvalidation(latest, true);
+      const current = this.state.surface;
+      if (!current || current.kind !== "artifact" || current.info.previewEl !== previewEl) return false;
+      const nextSurface: Surface = { ...current, info: nextInfo, available: true, unavailableReason: undefined };
+      this.patch({ surface: nextSurface, surfaceKey: nextKey, unsupportedPreview: null });
+      this.observeSurface(nextSurface);
+      this.updateToolbar(this.toolbarHostEl);
+      this.syncPinTimer();
+      this.refreshPinsSoon();
+      return true;
+    }
+    const nextSurface: Surface = { ...latest, info: nextInfo, available: true, unavailableReason: undefined };
+    this.patch({ surface: nextSurface, surfaceKey: nextKey, unsupportedPreview: null });
+    this.observeSurface(nextSurface);
+    this.updateToolbar(this.toolbarHostEl);
+    this.syncPinTimer();
+    this.refreshPinsSoon();
+    return true;
+  }
+
+  private async handleHtmlViewChanged(iframe: HTMLIFrameElement): Promise<void> {
+    const surface = this.state.surface;
+    if (!surface || surface.kind !== "artifact" || surface.info.kind !== "html" || surface.info.previewEl !== iframe) return;
+    const epoch = this.surfaceEpoch;
+    let meta: HtmlPageMeta | null = null;
+    try {
+      if (!this.htmlProbeReady) {
+        const ok = await this.artifacts.ensureHtmlProbe(surface.info);
+        if (!ok) { await this.handleHtmlFrameLoad(iframe); return; }
+        this.htmlProbeReady = true;
+      }
+      meta = await this.readHtmlPageMeta(surface.info);
+    } catch { meta = null; }
+    if (this.disposed || epoch !== this.surfaceEpoch) return;
+    const latest = this.state.surface;
+    if (!latest || latest.kind !== "artifact" || latest.info.kind !== "html" || latest.info.previewEl !== iframe) return;
+    if (!meta) { await this.handleHtmlFrameLoad(iframe); return; }
+    const nextInfo: ArtifactInfo = { ...latest.info };
+    this.applyHtmlMeta(nextInfo, meta);
+    const nextKey = artifactSurfaceKey(this.state.activeSessionId ?? "", nextInfo.resourceAddress, nextInfo.filePath, nextInfo.tabId || nextInfo.title, nextInfo.viewKey);
+    if (latest.info.viewKey === nextInfo.viewKey) {
+      const nextSurface: Surface = { ...latest, info: nextInfo, available: true, unavailableReason: undefined };
+      this.patch({ surface: nextSurface, surfaceKey: nextKey });
+      this.schedulePinsRefresh(0);
+      return;
+    }
+    this.beginSurfaceInvalidation(latest, true);
+    const cur = this.state.surface;
+    if (!cur || cur.kind !== "artifact" || cur.info.previewEl !== iframe) return;
+    const nextSurface: Surface = { ...cur, info: nextInfo, available: true, unavailableReason: undefined };
+    this.patch({ surface: nextSurface, surfaceKey: nextKey, unsupportedPreview: null });
+    this.observeSurface(nextSurface);
+    this.updateToolbar(this.toolbarHostEl);
+    this.syncPinTimer();
+    this.refreshPinsSoon();
+  }
+
+  private async handleHtmlFrameLoad(iframe: HTMLIFrameElement): Promise<void> {
+    const surface = this.state.surface;
+    if (!surface || surface.kind !== "artifact" || surface.info.kind !== "html" || surface.info.previewEl !== iframe) return;
+    this.beginSurfaceInvalidation(surface, true);
+    this.htmlProbeReady = false;
+    this.htmlPageMeta.delete(iframe);
+    const latest = this.state.surface;
+    if (!latest || latest.kind !== "artifact" || latest.info.previewEl !== iframe) return;
+    const clearedInfo: ArtifactInfo = { ...latest.info };
+    delete clearedInfo.viewKey; delete clearedInfo.viewLabel; delete clearedInfo.pageUrl; delete clearedInfo.documentId; delete clearedInfo.viewport;
+    const cleared: Surface = { ...latest, info: clearedInfo, available: false, unavailableReason: "artifacts.probeLost" };
+    const clearedKey = artifactSurfaceKey(this.state.activeSessionId ?? "", clearedInfo.resourceAddress, clearedInfo.filePath, clearedInfo.tabId || clearedInfo.title);
+    this.patch({ surface: cleared, surfaceKey: clearedKey });
+    this.syncPinTimer();
+    const ok = await this.prepareHtmlSurface(clearedInfo, true);
+    if (!ok && !this.disposed) {
+      const cur = this.state.surface;
+      if (cur && cur.kind === "artifact" && cur.info.previewEl === iframe && !cur.available) {
+        this.toast("info", this.t("artifacts.probeLost"));
+      }
+    }
+  }
+
+  private handleArtifactFrameEvent(iframe: HTMLIFrameElement, kind: "view" | "geometry" | "load"): void {
+    if (this.disposed) return;
+    const surface = this.state.surface;
+    const matches = Boolean(surface && surface.kind === "artifact" && surface.info.kind === "html"
+      && (surface.info.html?.iframe === iframe || surface.info.previewEl === iframe));
+    if (kind === "geometry") {
+      if (matches) this.schedulePinsRefresh(24);
+      return;
+    }
+    if (!matches) return;
+    if (kind === "view") { void this.handleHtmlViewChanged(iframe); return; }
+    if (kind === "load") void this.handleHtmlFrameLoad(iframe);
   }
 
   // ------------------------------------------------------------------ store helpers
@@ -276,14 +589,24 @@ export class PinpointController {
 
   setActiveSession(sessionId: string | null): void {
     if (this.state.activeSessionId === sessionId) return;
-    if (this.state.editor || this.state.mode === "annotate") {
-      void this.clearPreview();
+    const oldSurface = this.state.surface;
+    this.surfaceEpoch++;
+    this.pinSeq++;
+    this.hoverSeq++;
+    this.editorSeq++;
+    this.clearPinsRefreshTimer();
+    if (this.geometryPumpRaf) { try { cancelAnimationFrame(this.geometryPumpRaf); } catch { /* noop */ } this.geometryPumpRaf = 0; }
+    if (oldSurface && (this.state.editor || this.state.mode === "annotate")) {
+      void this.clearPreviewOn(oldSurface);
     }
     this.browser.detach();
     this.toolbarHostEl = null;
     this.browserProbeReady = false;
     this.htmlProbeReady = false;
+    this.htmlProbeFailedFrame = null;
+    this.htmlPageMeta = new WeakMap();
     this.siteBridgeInstalled = false;
+    this.observeSurface(null);
     this.patch({
       activeSessionId: sessionId, mode: "off", paused: false, hover: null, drag: null, editor: null, replyDraft: null,
       site: null, pins: {}, highlightPinId: null, highlightRect: null, surface: null, surfaceKey: null, unsupportedPreview: null, surfaceNotice: null,
@@ -650,6 +973,33 @@ export class PinpointController {
     return null;
   }
 
+  private applyGeometryToPins(dx: number, dy: number, nextSurface: Surface | null): void {
+    const current = this.state.pins;
+    if (!nextSurface || Object.keys(current).length === 0) return;
+    const clip = nextSurface.visibleRect ?? nextSurface.rect;
+    let changed = false;
+    const pins: Record<string, PinRuntime> = {};
+    for (const [id, pin] of Object.entries(current)) {
+      let rect = pin.rect;
+      let rects = pin.rects;
+      if (dx !== 0 || dy !== 0) {
+        if (rect) { rect = { ...rect, x: rect.x + dx, y: rect.y + dy }; changed = true; }
+        if (rects) { rects = rects.map((r) => ({ ...r, x: r.x + dx, y: r.y + dy })); changed = true; }
+      }
+      let visible = pin.visible;
+      if (pin.anchorState === "ok" && rect) {
+        visible = Boolean(intersectRect(rect, clip)) || Boolean(rects?.some((r) => Boolean(intersectRect(r, clip))));
+      } else {
+        visible = false;
+      }
+      if (visible !== pin.visible) changed = true;
+      const nextPin: PinRuntime = { rect, anchorState: pin.anchorState, visible };
+      if (rects) nextPin.rects = rects;
+      pins[id] = nextPin;
+    }
+    if (changed) this.patch({ pins });
+  }
+
   /** Synchronous surface discovery, throttled by scheduleSurfaceRefresh. */
   refreshSurface(): void {
     if (this.disposed) return;
@@ -661,7 +1011,8 @@ export class PinpointController {
     if (supported !== this.state.browserSupported) this.patch({ browserSupported: supported });
 
     const prevSurfaceRef = this.state.surface;
-    const webviewEl = discoverWebview(sessionId);
+    let webviewEl = discoverWebview(sessionId);
+    if (webviewEl && !this.sidebarAllows(webviewEl)) webviewEl = null;
     const toolbarHost = this.findToolbarHost(sessionId);
     const discovery = this.artifacts.discover(sessionId);
     let unsupported = discovery.unsupported ?? null;
@@ -680,30 +1031,46 @@ export class PinpointController {
       this.browser.attach(webviewEl);
       const prev = this.state.surface;
       const prevPage = prev?.kind === "browser" && prev.page ? prev.page : null;
-      nextSurface = { kind: "browser", rect: webviewRect(webviewEl), available: this.browserProbeReady, probeReady: this.browserProbeReady, page: prevPage };
-      nextKey = nextSurface.page ? browserSurfaceKey(sessionId ?? "", nextSurface.page.url, nextSurface.page.documentId) : null;
-    } else if (discovery.info) {
+      const visibleRect = this.clippedVisibleRect(webviewEl);
+      if (visibleRect) {
+        nextSurface = { kind: "browser", rect: webviewRect(webviewEl), visibleRect, available: this.browserProbeReady, probeReady: this.browserProbeReady, page: prevPage };
+        nextKey = nextSurface.page ? browserSurfaceKey(sessionId ?? "", nextSurface.page.url, nextSurface.page.documentId) : null;
+      }
+    } else if (discovery.info && this.sidebarAllows(discovery.info.container)) {
       const info = discovery.info;
-      if (prevSurfaceRef?.kind !== "artifact" || prevSurfaceRef.info.kind !== "html" || prevSurfaceRef.info.previewEl !== info.previewEl) {
-        this.htmlProbeReady = false;
+      if (info.kind === "html") {
+        const iframe = info.html?.iframe ?? (info.previewEl instanceof HTMLIFrameElement ? info.previewEl : null);
+        if (iframe) {
+          const cached = this.htmlPageMeta.get(iframe);
+          if (cached) this.applyHtmlMeta(info, cached);
+        }
+        if (prevSurfaceRef?.kind !== "artifact" || prevSurfaceRef.info.kind !== "html" || prevSurfaceRef.info.previewEl !== info.previewEl) {
+          this.htmlProbeReady = false;
+          this.htmlProbeFailedFrame = null;
+        }
       }
       const rect = this.artifacts.rectOf(info);
-      let available = true;
-      let reason: string | undefined;
-      if (!info.resourceAddress && !info.filePath) { available = false; reason = "artifacts.noSource"; }
-      if (info.kind === "html") {
-        const mode = this.artifacts.htmlMode(info);
-        info.htmlMode = mode;
-        if (mode === "static") { available = false; reason = "artifacts.htmlStatic"; }
-        else if (mode === "opaque") { available = false; reason = "artifacts.htmlOpaque"; }
-        else if (!this.htmlProbeReady) available = true;
+      const visibleRect = this.clippedVisibleRect(info.previewEl);
+      if (visibleRect) {
+        let available = true;
+        let reason: string | undefined;
+        if (!info.resourceAddress && !info.filePath) { available = false; reason = "artifacts.noSource"; }
+        if (info.kind === "html") {
+          const mode = this.artifacts.htmlMode(info);
+          info.htmlMode = mode;
+          if (mode === "static") { available = false; reason = "artifacts.htmlStatic"; }
+          else if (mode === "opaque") { available = false; reason = "artifacts.htmlOpaque"; }
+          else if (this.htmlProbeFailedFrame === info.previewEl && typeof performance !== "undefined" && performance.now() < this.htmlProbeRetryAt) {
+            available = false; reason = "artifacts.probeLost";
+          }
+        }
+        nextSurface = {
+          kind: "artifact", info, rect, visibleRect, available,
+          ...(reason ? { unavailableReason: reason } : {}),
+        };
+        nextKey = artifactSurfaceKey(sessionId ?? "", info.resourceAddress, info.filePath, info.tabId || info.title, info.viewKey);
+        unsupported = null;
       }
-      nextSurface = {
-        kind: "artifact", info, rect, available,
-        ...(reason ? { unavailableReason: reason } : {}),
-      };
-      nextKey = artifactSurfaceKey(sessionId ?? "", info.resourceAddress, info.filePath, info.tabId || info.title);
-      unsupported = null;
     }
 
     // Preserve browser page info when rect-only changes.
@@ -712,27 +1079,40 @@ export class PinpointController {
       if (prev?.kind === "browser" && prev.page) nextSurface.page = prev.page;
     }
     const prevSurface = this.state.surface;
-    const changed = !sameSurface(prevSurface, nextSurface) || !rectsEqual(prevSurface?.rect ?? null, nextSurface?.rect ?? null);
-    if (changed) {
-      const wasMode = this.state.mode === "annotate";
-      const prevKey = this.state.surfaceKey;
+    const identityChanged = !sameSurfaceIdentity(prevSurface, nextSurface);
+    const metaChanged = !sameSurface(prevSurface, nextSurface) || !rectsEqual(prevSurface?.rect ?? null, nextSurface?.rect ?? null);
+    if (identityChanged) {
+      if (prevSurface) this.beginSurfaceInvalidation(prevSurface, true);
       this.patch({ surface: nextSurface, surfaceKey: nextKey, unsupportedPreview: unsupported });
-      if (wasMode && prevKey && nextKey && prevKey !== nextKey) {
-        // Surface identity changed while annotating: leave mode safely.
-        void this.exitMode();
-      }
-      if (wasMode && !nextSurface) void this.exitMode();
       this.observeSurface(nextSurface);
       if (nextSurface?.kind === "browser" && this.state.mode === "annotate") this.browserProbeReady = Boolean(nextSurface.probeReady);
-    } else if ((this.state.unsupportedPreview === null) !== (unsupported === null)) {
-      this.patch({ unsupportedPreview: unsupported });
+      this.updateToolbar(toolbarHost);
+      this.syncPinTimer();
+      if (nextSurface) this.refreshPinsSoon();
+    } else if (metaChanged) {
+      const dx = prevSurface && nextSurface ? nextSurface.rect.x - prevSurface.rect.x : 0;
+      const dy = prevSurface && nextSurface ? nextSurface.rect.y - prevSurface.rect.y : 0;
+      this.patch({ surface: nextSurface, surfaceKey: nextKey, unsupportedPreview: unsupported });
+      this.applyGeometryToPins(dx, dy, nextSurface);
+      this.observeSurface(nextSurface);
+      this.schedulePinsRefresh(60);
+      this.updateToolbar(toolbarHost);
+      this.syncPinTimer();
+    } else {
+      if ((this.state.unsupportedPreview === null) !== (unsupported === null)) {
+        this.patch({ unsupportedPreview: unsupported });
+      }
+      this.updateToolbar(toolbarHost);
     }
-    this.updateToolbar(toolbarHost);
 
     if (seq === this.surfaceSeq) {
-      if (nextSurface?.kind === "browser" && webviewEl) void this.syncBrowserPage(webviewEl);
+      if (nextSurface?.kind === "browser" && webviewEl && (!this.browserProbeReady || !nextSurface.page)) void this.syncBrowserPage(webviewEl);
       if (nextSurface?.kind === "artifact" && nextSurface.info.kind === "html" && nextSurface.info.htmlMode !== "static" && nextSurface.info.htmlMode !== "opaque") {
-        if (!this.htmlProbeReady) void this.ensureHtmlProbe(nextSurface.info);
+        const iframe = nextSurface.info.html?.iframe ?? (nextSurface.info.previewEl instanceof HTMLIFrameElement ? nextSurface.info.previewEl : null);
+        const metaLoaded = Boolean(nextSurface.info.viewKey) || Boolean(iframe && this.htmlPageMeta.has(iframe));
+        const retryReady = this.htmlProbeFailedFrame !== nextSurface.info.previewEl
+          || typeof performance === "undefined" || performance.now() >= this.htmlProbeRetryAt;
+        if ((!this.htmlProbeReady || !metaLoaded) && retryReady) void this.prepareHtmlSurface(nextSurface.info);
       }
       this.refreshSiteState();
       this.syncPinTimer();
@@ -741,12 +1121,15 @@ export class PinpointController {
 
   private observeSurface(surface: Surface | null): void {
     const el = surface == null ? null : (surface.kind === "browser" ? this.browser.el : surface.info.previewEl);
-    if (this.observedSurfaceEl === el) return;
+    const container = surface?.kind === "artifact" ? surface.info.container : null;
+    if (this.observedSurfaceEl === el && this.observedSurfaceContainer === container) return;
     try { this.surfaceResizeObserver?.disconnect(); } catch { /* noop */ }
     this.observedSurfaceEl = el;
+    this.observedSurfaceContainer = container;
     if (el && typeof ResizeObserver !== "undefined") {
       this.surfaceResizeObserver = new ResizeObserver(() => this.scheduleSurfaceRefresh());
       try { this.surfaceResizeObserver.observe(el); } catch { /* noop */ }
+      if (container && container !== el) { try { this.surfaceResizeObserver.observe(container); } catch { /* noop */ } }
     }
   }
 
@@ -781,13 +1164,20 @@ export class PinpointController {
       const prevKey = this.state.surfaceKey;
       const nextSurface: Surface = { ...prev, page: info, available: true, probeReady: true, unavailableReason: undefined };
       const changedIdentity = Boolean(prevKey && prevKey !== key);
-      this.patch({ surface: nextSurface, surfaceKey: key, injectFailed: false });
-      if (changedIdentity && this.state.mode === "annotate") void this.exitMode();
+      if (changedIdentity) {
+        this.beginSurfaceInvalidation(prev, true);
+        this.patch({ surface: nextSurface, surfaceKey: key, injectFailed: false, unsupportedPreview: null });
+        this.observeSurface(nextSurface);
+        this.updateToolbar(this.toolbarHostEl);
+      } else {
+        this.patch({ surface: nextSurface, surfaceKey: key, injectFailed: false });
+      }
       this.refreshSiteState();
       if (this.state.site?.authorized) void this.installSiteBridgeAndRead();
       this.refreshPinsSoon();
     } catch {
       if (seq !== this.pageSeq) return;
+      this.browserProbeReady = false;
       if (this.state.surface?.kind === "browser") {
         this.patch({ surface: { ...this.state.surface, available: false, probeReady: false, unavailableReason: "pins.injectFailed" }, injectFailed: true });
       }
@@ -795,16 +1185,7 @@ export class PinpointController {
   }
 
   private async ensureHtmlProbe(info: ArtifactInfo): Promise<void> {
-    const ok = await this.artifacts.ensureHtmlProbe(info);
-    if (ok === this.htmlProbeReady) return;
-    this.htmlProbeReady = ok;
-    const surface = this.state.surface;
-    if (surface?.kind === "artifact" && surface.info.kind === "html" && surface.info.container === info.container) {
-      this.patch({
-        surface: ok ? { ...surface, available: true, unavailableReason: undefined } : { ...surface, available: false, unavailableReason: "pins.injectFailed" },
-      });
-      if (this.state.mode === "annotate") this.refreshPinsSoon();
-    }
+    await this.prepareHtmlSurface(info);
   }
 
   private handleBrowserReady(): void {
@@ -884,13 +1265,17 @@ export class PinpointController {
       const info = surface.info;
       if (!info.resourceAddress && !info.filePath) { this.toast("error", this.t("artifacts.noSource")); return false; }
       if (info.kind === "html") {
-        const ok = await this.artifacts.ensureHtmlProbe(info);
-        if (!ok) { this.toast("error", this.t("artifacts.htmlOpaque")); return false; }
+        const ok = await this.prepareHtmlSurface(info);
+        if (!ok) { this.toast("error", this.t("artifacts.probeLost")); return false; }
         this.htmlProbeReady = true;
       }
     }
     const finalSurface = this.state.surface;
     if (!finalSurface) return false;
+    if (finalSurface.kind === "artifact" && finalSurface.info.kind === "html" && !finalSurface.info.viewKey) {
+      this.toast("error", this.t("artifacts.viewUnknown"));
+      return false;
+    }
     this.patch({
       mode: "annotate", subMode: surfaceDefaultSubMode(finalSurface), imageTool: "region", paused: false,
       hover: null, drag: null, editor: null, replyDraft: null, surfaceNotice: null,
@@ -902,13 +1287,17 @@ export class PinpointController {
 
   async exitMode(): Promise<void> {
     if (this.state.mode !== "annotate") return;
-    await this.clearPreview();
+    const oldSurface = this.state.surface;
+    this.hoverSeq++;
+    this.editorSeq++;
     this.patch({ mode: "off", paused: false, hover: null, drag: null, editor: null, replyDraft: null, subMode: "element" });
-    if (this.browser.connected) {
+    await this.clearPreviewOn(oldSurface);
+    if (oldSurface?.kind === "browser" && this.browser.connected) {
       try { await this.browser.exec("setPickingActive", false); } catch { /* page changed */ }
     }
     this.syncPinTimer();
     this.updateToolbar(this.toolbarHostEl);
+    this.refreshPinsSoon();
   }
 
   async toggleMode(): Promise<void> {
@@ -922,8 +1311,10 @@ export class PinpointController {
   }
 
   togglePinsHidden(): void {
-    this.patch({ pinsHidden: !this.state.pinsHidden });
+    const nextHidden = !this.state.pinsHidden;
+    this.patch({ pinsHidden: nextHidden });
     this.syncPinTimer();
+    if (!nextHidden) this.refreshPinsSoon();
   }
 
   setModeBarPos(pos: Point | null, size?: { width: number; height: number }): void {
@@ -947,24 +1338,27 @@ export class PinpointController {
     if (s.surface.kind === "browser") {
       return s.surface.page ? browserSurfaceKey(sessionId, s.surface.page.url, s.surface.page.documentId) : null;
     }
-    return artifactSurfaceKey(sessionId, s.surface.info.resourceAddress, s.surface.info.filePath, s.surface.info.tabId || s.surface.info.title);
+    return artifactSurfaceKey(sessionId, s.surface.info.resourceAddress, s.surface.info.filePath, s.surface.info.tabId || s.surface.info.title, s.surface.info.viewKey);
   }
 
   // ------------------------------------------------------------------ probe helpers
 
-  private async callProbe<T = unknown>(method: string, ...args: unknown[]): Promise<T> {
-    const surface = this.state.surface;
+  private async callProbeOn<T = unknown>(surface: Surface | null, method: string, ...args: unknown[]): Promise<T> {
     if (!surface) throw new Error("no-surface");
     if (surface.kind === "browser") return await this.browser.exec<T>(method, ...args);
     if (surface.info.kind === "html") {
       try {
         return await this.artifacts.execHtml<T>(surface.info, method, ...args);
       } catch (error) {
-        // The iframe document may have been replaced (preview reload); re-inject once and retry.
+        // The iframe document may have been replaced/navigated (preview reload); re-inject once and retry.
         const message = error instanceof Error ? error.message : "";
-        if (/probe-missing|no-html-frame/.test(message)) {
-          const ok = await this.artifacts.ensureHtmlProbe(surface.info);
-          if (ok) return await this.artifacts.execHtml<T>(surface.info, method, ...args);
+        if (/probe-missing|no-html-frame|bridge-timeout|bridge-post-failed|bridge-reloaded|bridge-disposed/.test(message)) {
+          const ok = await this.artifacts.ensureHtmlProbe(surface.info, true);
+          if (ok) {
+            const iframe = surface.info.html?.iframe ?? (surface.info.previewEl instanceof HTMLIFrameElement ? surface.info.previewEl : null);
+            if (iframe) void this.handleHtmlViewChanged(iframe);
+            return await this.artifacts.execHtml<T>(surface.info, method, ...args);
+          }
         }
         throw error;
       }
@@ -972,17 +1366,40 @@ export class PinpointController {
     throw new Error("surface-not-probe");
   }
 
-  private probeInfo(): Promise<PageInfo | null> {
-    return this.callProbe<{ url: string; title: string; documentId: string; viewport: { width: number; height: number; scrollX: number; scrollY: number }; dpr: number; theme: string }>("getPageInfo")
-      .then((raw): PageInfo | null => raw && raw.url ? {
+  private async callProbe<T = unknown>(method: string, ...args: unknown[]): Promise<T> {
+    return await this.callProbeOn(this.state.surface, method, ...args);
+  }
+
+  private async clearPreviewOn(surface: Surface | null): Promise<void> {
+    if (!surface) return;
+    try { await this.callProbeOn(surface, "clearPreview"); } catch { /* no surface/probe */ }
+  }
+
+  private async probeInfoFor(surface: Surface | null): Promise<PageInfo | null> {
+    if (!surface) return null;
+    try {
+      const raw = await this.callProbeOn<{
+        url: string; title: string; documentId: string; route?: string; viewKey?: string; viewLabel?: string;
+        viewport: { width: number; height: number; scrollX: number; scrollY: number }; dpr: number; theme: string;
+      }>(surface, "getPageInfo");
+      if (!raw || !raw.url) return null;
+      const out: PageInfo = {
         url: raw.url, title: raw.title || "", documentId: raw.documentId || "",
         theme: raw.theme === "dark" ? "dark" : "light", dpr: raw.dpr || 1,
         viewport: {
           width: raw.viewport?.width || 0, height: raw.viewport?.height || 0,
           scrollX: raw.viewport?.scrollX || 0, scrollY: raw.viewport?.scrollY || 0,
         },
-      } : null)
-      .catch(() => null);
+      };
+      if (typeof raw.route === "string" && raw.route) out.route = raw.route;
+      if (typeof raw.viewKey === "string" && raw.viewKey) out.viewKey = raw.viewKey.slice(0, 200);
+      if (typeof raw.viewLabel === "string" && raw.viewLabel) out.viewLabel = raw.viewLabel.slice(0, 200);
+      return out;
+    } catch { return null; }
+  }
+
+  private probeInfo(): Promise<PageInfo | null> {
+    return this.probeInfoFor(this.state.surface);
   }
 
   private toHost(rect: Rect): Rect {
@@ -993,7 +1410,9 @@ export class PinpointController {
 
   private pageMetadata(surface: Surface, page: PageInfo | null): Partial<DraftTarget> {
     const out: Partial<DraftTarget> = {};
-    const url = page?.url || (surface.kind === "artifact" ? (surface.info.resourceAddress || surface.info.filePath || "") : "");
+    const url = surface.kind === "browser"
+      ? (page?.url || "")
+      : (page?.route || surface.info.pageUrl || surface.info.filePath || surface.info.resourceAddress || "");
     if (url) out.pageUrl = url;
     const title = page?.title || (surface.kind === "artifact" ? surface.info.title : "");
     if (title) out.pageTitle = title;
@@ -1007,6 +1426,10 @@ export class PinpointController {
       if (info.filePath) artifact.filePath = info.filePath;
       if (info.resourceAddress) artifact.resourceAddress = info.resourceAddress;
       artifact.mimeType = "text/html";
+      const viewKey = page?.viewKey || info.viewKey;
+      if (viewKey) artifact.viewKey = viewKey;
+      const viewLabel = page?.viewLabel || info.viewLabel;
+      if (viewLabel) artifact.viewLabel = viewLabel;
       out.artifact = artifact;
     }
     return out;
@@ -1041,6 +1464,7 @@ export class PinpointController {
     }
     const local = this.surfaceLocal(hostX, hostY);
     const seq = ++this.hoverSeq;
+    const epoch = this.surfaceEpoch;
     const declaration = this.siteDeclaration();
     const selectors = declaration && this.state.site?.activeModeId ? modeSelectors(declaration, this.state.site.activeModeId) : null;
     void (async () => {
@@ -1048,12 +1472,12 @@ export class PinpointController {
         let target: TargetElement | null = null;
         let siteModeId: string | undefined;
         if (selectors && selectors.length > 0 && surface.kind === "browser") {
-          const res = await this.callProbe<{ matched: boolean; target?: TargetElement }>("hitTestMode", selectors, local.x, local.y);
-          if (seq !== this.hoverSeq) return;
+          const res = await this.callProbeOn<{ matched: boolean; target?: TargetElement }>(surface, "hitTestMode", selectors, local.x, local.y);
+          if (seq !== this.hoverSeq || epoch !== this.surfaceEpoch) return;
           if (res?.matched && res.target) { target = res.target; siteModeId = this.state.site?.activeModeId ?? undefined; }
         } else {
-          const res = await this.callProbe<{ found: boolean; crossOrigin?: boolean; target?: TargetElement }>("hitTest", local.x, local.y);
-          if (seq !== this.hoverSeq) return;
+          const res = await this.callProbeOn<{ found: boolean; crossOrigin?: boolean; target?: TargetElement }>(surface, "hitTest", local.x, local.y);
+          if (seq !== this.hoverSeq || epoch !== this.surfaceEpoch) return;
           if (res?.crossOrigin) {
             this.patch({ hover: res.target ? { target: res.target, rect: this.toHost(res.target.rect), label: this.t("pins.crossOrigin"), crossOrigin: true } : null });
             return;
@@ -1064,7 +1488,7 @@ export class PinpointController {
         const label = target.ariaName || target.text || target.selector || target.tag;
         this.patch({ hover: { target, rect: this.toHost(target.rect), label }, ...(siteModeId ? {} : {}) });
       } catch {
-        if (seq === this.hoverSeq) this.patch({ hover: null });
+        if (seq === this.hoverSeq && epoch === this.surfaceEpoch) this.patch({ hover: null });
       }
     })();
   }
@@ -1128,14 +1552,16 @@ export class PinpointController {
     const surface = this.state.surface;
     this.patch({ drag: null });
     if (!surface || this.state.editor) return;
+    const epoch = this.surfaceEpoch;
     const startLocal = { x: drag.start.x - surface.rect.x, y: drag.start.y - surface.rect.y };
     const endLocal = { x: hostX - surface.rect.x, y: hostY - surface.rect.y };
     try {
       if (drag.dragging) {
         if (drag.mode === "text") {
-          try { await this.callProbe("selectTextBetweenPoints", startLocal, endLocal); } catch { /* noop */ }
-          const sel = await this.callProbe<{ selectedText: string; prefix?: string; suffix?: string; containerSelector?: string; rects?: Rect[]; tooLong?: boolean } | null>("getSelection");
-          if (!sel || !sel.selectedText) return;
+          try { await this.callProbeOn(surface, "selectTextBetweenPoints", startLocal, endLocal); } catch { /* noop */ }
+          if (epoch !== this.surfaceEpoch) return;
+          const sel = await this.callProbeOn<{ selectedText: string; prefix?: string; suffix?: string; containerSelector?: string; rects?: Rect[]; tooLong?: boolean } | null>(surface, "getSelection");
+          if (epoch !== this.surfaceEpoch || !sel || !sel.selectedText) return;
           await this.openTextEditorFromSelection(sel);
         } else if (drag.mode === "pen") {
           if (surface.kind !== "artifact" || surface.info.kind !== "image") return;
@@ -1145,7 +1571,8 @@ export class PinpointController {
         } else {
           const rect = rectFromPoints(startLocal, endLocal);
           if (rect.width < 2 || rect.height < 2) return;
-          const res = await this.callProbe<{ elements: TargetElement[] }>("elementsInRect", rect);
+          const res = await this.callProbeOn<{ elements: TargetElement[] }>(surface, "elementsInRect", rect);
+          if (epoch !== this.surfaceEpoch) return;
           await this.openRegionEditor(rect, res?.elements ?? []);
         }
         return;
@@ -1160,11 +1587,13 @@ export class PinpointController {
   }
 
   private async pickElementAt(local: Point, surface: Surface): Promise<void> {
+    const epoch = this.surfaceEpoch;
     const declaration = this.siteDeclaration();
     const modeId = this.state.site?.activeModeId ?? null;
     const selectors = declaration && modeId ? modeSelectors(declaration, modeId) : null;
     if (selectors && selectors.length > 0 && surface.kind === "browser") {
-      const res = await this.callProbe<{ matched: boolean; target?: TargetElement; selector?: string }>("hitTestMode", selectors, local.x, local.y);
+      const res = await this.callProbeOn<{ matched: boolean; target?: TargetElement; selector?: string }>(surface, "hitTestMode", selectors, local.x, local.y);
+      if (epoch !== this.surfaceEpoch) return;
       if (!res?.matched || !res.target) { this.toast("info", this.t("mode.siteModeEmpty")); return; }
       await this.openElementEditor(res.target, {
         siteOrigin: this.state.site!.origin, extensionId: declaration!.id,
@@ -1172,7 +1601,8 @@ export class PinpointController {
       });
       return;
     }
-    const res = await this.callProbe<{ found: boolean; crossOrigin?: boolean; target?: TargetElement }>("hitTest", local.x, local.y);
+    const res = await this.callProbeOn<{ found: boolean; crossOrigin?: boolean; target?: TargetElement }>(surface, "hitTest", local.x, local.y);
+    if (epoch !== this.surfaceEpoch) return;
     if (!res || !res.found || !res.target) return;
     if (res.crossOrigin) { this.toast("info", this.t("pins.crossOrigin")); return; }
     await this.openElementEditor(res.target);
@@ -1181,7 +1611,9 @@ export class PinpointController {
   async openElementEditor(target: TargetElement, siteExtension?: DraftTarget["siteExtension"]): Promise<void> {
     const surface = this.state.surface;
     if (!surface) return;
-    const page = await this.probeInfo();
+    const epoch = this.surfaceEpoch;
+    const page = await this.probeInfoFor(surface);
+    if (epoch !== this.surfaceEpoch || this.state.surface !== surface) return;
     const draft: DraftTarget = {
       targetKind: "element",
       surfaceKind: surface.kind === "browser" ? "browser-element" : "html-element",
@@ -1192,6 +1624,10 @@ export class PinpointController {
       ...this.pageMetadata(surface, page),
     };
     if (page && !draft.documentId) draft.documentId = surface.kind === "browser" ? "doc" : "html";
+    if (surface.kind === "artifact" && surface.info.kind === "html" && !draft.artifact?.viewKey) {
+      this.toast("error", this.t("artifacts.viewUnknown"));
+      return;
+    }
     if (siteExtension) draft.siteExtension = siteExtension;
     await this.openEditor(draft);
   }
@@ -1199,7 +1635,9 @@ export class PinpointController {
   private async openRegionEditor(rectLocal: Rect, elements: TargetElement[]): Promise<void> {
     const surface = this.state.surface;
     if (!surface) return;
-    const page = await this.probeInfo();
+    const epoch = this.surfaceEpoch;
+    const page = await this.probeInfoFor(surface);
+    if (epoch !== this.surfaceEpoch || this.state.surface !== surface) return;
     const included = elements.slice(0, LIMITS.includedElements);
     const target = included[0] ?? syntheticTarget(rectLocal, "region");
     const draft: DraftTarget = {
@@ -1214,6 +1652,10 @@ export class PinpointController {
       ...this.pageMetadata(surface, page),
     };
     if (draft.surfaceKind.startsWith("html-") && !draft.documentId) draft.documentId = "html";
+    if (surface.kind === "artifact" && surface.info.kind === "html" && !draft.artifact?.viewKey) {
+      this.toast("error", this.t("artifacts.viewUnknown"));
+      return;
+    }
     await this.openEditor(draft);
   }
 
@@ -1221,11 +1663,14 @@ export class PinpointController {
     const surface = this.state.surface;
     if (!surface) return;
     if (sel.tooLong || sel.selectedText.length > LIMITS.selectedText) { this.toast("error", this.t("reply.tooLong", { max: LIMITS.selectedText })); return; }
-    const page = await this.probeInfo();
+    const epoch = this.surfaceEpoch;
+    const page = await this.probeInfoFor(surface);
+    if (epoch !== this.surfaceEpoch || this.state.surface !== surface) return;
     let target: TargetElement | null = null;
     if (sel.containerSelector) {
       try {
-        const res = await this.callProbe<{ found: boolean; target?: TargetElement }>("describe", sel.containerSelector);
+        const res = await this.callProbeOn<{ found: boolean; target?: TargetElement }>(surface, "describe", sel.containerSelector, null, true);
+        if (epoch !== this.surfaceEpoch) return;
         if (res?.found && res.target) target = res.target;
       } catch { /* synthesize below */ }
     }
@@ -1249,6 +1694,10 @@ export class PinpointController {
       ...this.pageMetadata(surface, page),
     };
     if (draft.surfaceKind.startsWith("html-") && !draft.documentId) draft.documentId = "html";
+    if (surface.kind === "artifact" && surface.info.kind === "html" && !draft.artifact?.viewKey) {
+      this.toast("error", this.t("artifacts.viewUnknown"));
+      return;
+    }
     await this.openEditor(draft);
   }
 
@@ -1316,11 +1765,11 @@ export class PinpointController {
     if (surface.kind !== "artifact" || surface.info.kind !== "image") return;
     const geo = this.artifacts.imageGeometry(surface.info);
     if (!geo) { this.toast("error", this.t("artifacts.imageMissing")); return; }
-    const sx = geo.naturalWidth / surface.rect.width;
-    const sy = geo.naturalHeight / surface.rect.height;
+    const sx = geo.naturalWidth / geo.contentBox.width;
+    const sy = geo.naturalHeight / geo.contentBox.height;
     const points = strokeHost.map((p) => ({
-      x: Math.max(0, Math.min(geo.naturalWidth, Math.round((p.x - surface.rect.x) * sx))),
-      y: Math.max(0, Math.min(geo.naturalHeight, Math.round((p.y - surface.rect.y) * sy))),
+      x: Math.max(0, Math.min(geo.naturalWidth, Math.round((p.x - geo.contentBox.x) * sx))),
+      y: Math.max(0, Math.min(geo.naturalHeight, Math.round((p.y - geo.contentBox.y) * sy))),
     }));
     if (points.length < 2) return;
     let x1 = Infinity; let y1 = Infinity; let x2 = -Infinity; let y2 = -Infinity;
@@ -1332,7 +1781,7 @@ export class PinpointController {
     };
     if (surface.info.filePath) artifact.filePath = surface.info.filePath;
     if (surface.info.resourceAddress) artifact.resourceAddress = surface.info.resourceAddress;
-    const display = imageDisplayRect(imageRect, { x: surface.rect.x, y: surface.rect.y, width: surface.rect.width, height: surface.rect.height }, geo.naturalWidth, geo.naturalHeight);
+    const display = imageDisplayRect(imageRect, geo.contentBox, geo.naturalWidth, geo.naturalHeight);
     await this.openEditor({
       targetKind: "region", surfaceKind: "image-region", artifact, strokes: artifact.strokes,
       label: this.t("editor.titleImage"),
@@ -1347,7 +1796,8 @@ export class PinpointController {
     if (!geo) { this.toast("error", this.t("artifacts.imageMissing")); return; }
     let imageRect: Rect;
     try {
-      imageRect = screenRectToImageRect(displayRectLocal, { x: 0, y: 0, width: surface.rect.width, height: surface.rect.height }, geo.naturalWidth, geo.naturalHeight);
+      const displayHost = { ...displayRectLocal, x: displayRectLocal.x + surface.rect.x, y: displayRectLocal.y + surface.rect.y };
+      imageRect = screenRectToImageRect(displayHost, geo.contentBox, geo.naturalWidth, geo.naturalHeight);
     } catch {
       this.toast("info", this.t("toast.noSelection"));
       return;
@@ -1357,7 +1807,7 @@ export class PinpointController {
     };
     if (surface.info.filePath) artifact.filePath = surface.info.filePath;
     if (surface.info.resourceAddress) artifact.resourceAddress = surface.info.resourceAddress;
-    const display = imageDisplayRect(imageRect, { x: surface.rect.x, y: surface.rect.y, width: surface.rect.width, height: surface.rect.height }, geo.naturalWidth, geo.naturalHeight);
+    const display = imageDisplayRect(imageRect, geo.contentBox, geo.naturalWidth, geo.naturalHeight);
     await this.openEditor({
       targetKind: "region", surfaceKind: "image-region", artifact,
       label: this.t("editor.titleImage"),
@@ -1369,9 +1819,12 @@ export class PinpointController {
   // ------------------------------------------------------------------ editor / adjust
 
   private async openEditor(draft: DraftTarget, options: { itemId?: string; comment?: string; tweaks?: TweakChange[] } = {}): Promise<void> {
-    if (this.state.editor) await this.clearPreview();
-    this.editorSeq++;
+    const epoch = this.surfaceEpoch;
+    const seq = ++this.editorSeq;
+    if (this.state.editor) await this.clearPreviewOn(this.state.surface);
+    if (this.disposed || epoch !== this.surfaceEpoch || seq !== this.editorSeq) return;
     const adjustResult = draft.target ? await this.readAdjustBase(draft) : null;
+    if (this.disposed || epoch !== this.surfaceEpoch || seq !== this.editorSeq) return;
     let adjust: AdjustState | null = null;
     if (adjustResult) {
       adjust = createAdjustState(draft.target!.selector, adjustResult.before, adjustResult.provenance);
@@ -1471,14 +1924,15 @@ export class PinpointController {
   }
 
   async clearPreview(): Promise<void> {
-    try { await this.callProbe("clearPreview"); } catch { /* no surface/probe */ }
+    await this.clearPreviewOn(this.state.surface);
   }
 
   async closeEditor(): Promise<void> {
     const editor = this.state.editor;
     if (!editor) return;
     if (editor.saving) return;
-    await this.clearPreview();
+    await this.clearPreviewOn(this.state.surface);
+    if (this.state.editor !== editor) return;
     this.patch({ editor: null, replyDraft: null, hover: null, drag: null });
   }
 
@@ -1517,10 +1971,14 @@ export class PinpointController {
       this.patchEditor({ error: this.t("editor.tooLong", { max: LIMITS.comment }) });
       return false;
     }
+    const epoch = this.surfaceEpoch;
     this.patchEditor({ saving: true, error: null });
     const shot = await this.captureDraftScreenshot(editor.draft);
+    const stillEditing = (): boolean => Boolean(this.state.editor?.saving && this.state.editor.draft === editor.draft);
+    if (this.disposed || epoch !== this.surfaceEpoch || !stillEditing()) return false;
     // Preview must be rolled back after capturing tweaks and before leaving the editor.
-    await this.clearPreview();
+    await this.clearPreviewOn(this.state.surface);
+    if (this.disposed || epoch !== this.surfaceEpoch || !stillEditing()) return false;
     const session = this.state.sessions[sessionId] ?? createEmptySession(sessionId);
     const items = session.batch?.items ?? [];
     const existingIndex = editor.itemId ? items.findIndex((i) => i.id === editor.itemId) : -1;
@@ -1541,6 +1999,7 @@ export class PinpointController {
       if (editor.adjust && hasAdjustChanges(editor.adjust)) void this.applyAdjustPreview();
       return false;
     }
+    if (this.disposed || epoch !== this.surfaceEpoch || this.state.activeSessionId !== sessionId) return false;
     const nextItems = existingIndex >= 0
       ? items.map((it, idx) => (idx === existingIndex ? item : it))
       : [...items, item];
@@ -1577,9 +2036,11 @@ export class PinpointController {
     const wants = Boolean(items.length > 0 && surface && !s.pinsHidden && (surface.kind === "browser" ? Boolean(surface.page) : surface.available));
     if (wants && !this.pinTimer && typeof setInterval === "function") {
       this.pinTimer = setInterval(() => { void this.refreshPins(); }, 500);
-    } else if (!wants && this.pinTimer) {
-      clearInterval(this.pinTimer);
-      this.pinTimer = null;
+    } else if (!wants) {
+      if (this.pinTimer) {
+        clearInterval(this.pinTimer);
+        this.pinTimer = null;
+      }
       if (Object.keys(s.pins).length > 0) this.patch({ pins: {} });
     }
   }
@@ -1590,34 +2051,63 @@ export class PinpointController {
 
   async refreshPins(): Promise<void> {
     const seq = ++this.pinSeq;
+    const epoch = this.surfaceEpoch;
     const s = this.state;
+    if (s.pinsHidden) {
+      if (Object.keys(s.pins).length > 0) this.patch({ pins: {} });
+      return;
+    }
     const sessionId = s.activeSessionId;
     const surface = s.surface;
     const session = sessionId ? s.sessions[sessionId] : undefined;
-    if (!sessionId || !surface || !session) return;
+    if (!sessionId || !surface || !session) {
+      if (Object.keys(s.pins).length > 0) this.patch({ pins: {} });
+      return;
+    }
     const allItems = pendingItems(session);
     if (allItems.length === 0) {
       if (Object.keys(s.pins).length > 0) this.patch({ pins: {} });
       return;
     }
     const onSurface = itemsOnSurface(allItems, sessionId, surface);
-    const pins: Record<string, { rect: Rect | null; anchorState: "ok" | "detached" | "page-changed"; visible: boolean }> = {};
+    const onSurfaceIds = new Set(onSurface.map((item) => item.id));
+    const pins: Record<string, PinRuntime> = {};
+    const info = surface.kind === "artifact" ? surface.info : null;
+    let excelSelection: ExcelSelectionData | null = null;
+    let excelSelectionRect: Rect | null = null;
+    if (info?.kind === "excel") {
+      const res = this.artifacts.readExcel(info);
+      if (res.ok) excelSelection = res.data;
+      excelSelectionRect = this.artifacts.excelSelectionRect(info);
+    }
+    let excelFallbackIndex = 0;
     for (const item of allItems) {
-      if (!onSurface.includes(item)) {
-        if (item.surfaceKind.startsWith("browser-") && surface.kind === "browser" && surface.page) {
-          const state = browserAnchorState(item, sessionId, surface.page.url, surface.page.documentId);
-          if (state !== "ok") pins[item.id] = { rect: null, anchorState: state, visible: false };
-        }
+      if (!onSurfaceIds.has(item.id)) {
+        let anchorState: RuntimeAnchorState | null = null;
         if (item.artifact && surface.kind === "artifact") {
-          const state = artifactAnchorState(item, sessionId, surface.info.resourceAddress, surface.info.filePath);
-          if (state !== "ok") pins[item.id] = { rect: null, anchorState: "page-changed", visible: false };
+          const fileMatch = artifactFileMatches(item, sessionId, surface.info.resourceAddress, surface.info.filePath);
+          // Artifacts not currently open stay neutral in the pending list instead of claiming
+          // that their page changed merely because another artifact is being viewed.
+          if (fileMatch) {
+            if (surface.info.kind === "html" && item.artifact.kind === "html") {
+              if (surface.info.viewKey) anchorState = "other-view";
+            } else if (surface.info.kind === "excel" && item.artifact.kind === "excel") {
+              if (surface.info.sheetName) anchorState = "other-sheet";
+            } else {
+              anchorState = "page-changed";
+            }
+          }
+        } else if (item.surfaceKind.startsWith("browser-") && surface.kind === "browser" && surface.page) {
+          const state = browserAnchorState(item, sessionId, surface.page.url, surface.page.documentId);
+          if (state !== "ok") anchorState = state;
         }
+        if (anchorState) pins[item.id] = { rect: null, anchorState, visible: false };
         continue;
       }
       try {
         if (surface.kind === "browser" && surface.page) {
-          const page = await this.callProbe<{ scrollX: number; scrollY: number; viewport?: { width: number; height: number } }>("getPageInfo");
-          if (seq !== this.pinSeq) return;
+          const page = await this.callProbeOn<{ scrollX: number; scrollY: number; viewport?: { width: number; height: number } }>(surface, "getPageInfo");
+          if (seq !== this.pinSeq || epoch !== this.surfaceEpoch) return;
           const docChanged = Boolean(item.documentId && surface.page.documentId && item.documentId !== surface.page.documentId);
           if (item.surfaceKind === "browser-region" && item.areaRect && item.viewport) {
             if (docChanged) {
@@ -1626,80 +2116,142 @@ export class PinpointController {
               const dx = (item.viewport.scrollX || 0) - (page?.scrollX || 0);
               const dy = (item.viewport.scrollY || 0) - (page?.scrollY || 0);
               const local = { x: item.areaRect.x + dx, y: item.areaRect.y + dy, width: item.areaRect.width, height: item.areaRect.height };
-              const host = pageToHost(local, surface.rect);
-              pins[item.id] = { rect: host, anchorState: "ok", visible: true };
+              pins[item.id] = { rect: pageToHost(local, surface.rect), anchorState: "ok", visible: false };
+            }
+          } else if (item.kind === "text") {
+            const selected = item.selectedText || item.textAnchor?.selectedText || "";
+            let hostRects: Rect[] = [];
+            if (selected) {
+              try {
+                const tr = await this.callProbeOn<{ rects?: Rect[] } | null>(surface, "textRects", item.textAnchor?.containerSelector || item.target?.selector || "", selected, item.textAnchor?.prefix || "", item.textAnchor?.suffix || "");
+                if (seq !== this.pinSeq || epoch !== this.surfaceEpoch) return;
+                hostRects = (tr?.rects ?? []).slice(0, 40).map((rect) => pageToHost(rect, surface.rect));
+              } catch { hostRects = []; }
+            }
+            const box = unionRects(hostRects);
+            if (box) {
+              pins[item.id] = { rect: box, rects: hostRects, anchorState: "ok", visible: false };
+            } else if (item.target?.selector) {
+              const res = await this.callProbeOn<{ found: boolean; target?: TargetElement }>(surface, "describe", item.target.selector, item.target.rect, true);
+              if (seq !== this.pinSeq || epoch !== this.surfaceEpoch) return;
+              pins[item.id] = res?.found && res.target
+                ? { rect: pageToHost(res.target.rect, surface.rect), anchorState: "ok", visible: false }
+                : { rect: null, anchorState: docChanged ? "page-changed" : "detached", visible: false };
+            } else {
+              pins[item.id] = { rect: null, anchorState: "detached", visible: false };
             }
           } else if (item.target?.selector) {
-            const res = await this.callProbe<{ found: boolean; target?: TargetElement }>("describe", item.target.selector, item.target.rect);
-            if (seq !== this.pinSeq) return;
-            // Selector still resolves after a reload -> recover the marker; otherwise flag it as stale.
-            if (res?.found && res.target) pins[item.id] = { rect: pageToHost(res.target.rect, surface.rect), anchorState: "ok", visible: true };
+            const res = await this.callProbeOn<{ found: boolean; target?: TargetElement }>(surface, "describe", item.target.selector, item.target.rect, true);
+            if (seq !== this.pinSeq || epoch !== this.surfaceEpoch) return;
+            if (res?.found && res.target) pins[item.id] = { rect: pageToHost(res.target.rect, surface.rect), anchorState: "ok", visible: false };
             else pins[item.id] = { rect: null, anchorState: docChanged ? "page-changed" : "detached", visible: false };
           } else {
             pins[item.id] = { rect: null, anchorState: docChanged ? "page-changed" : "detached", visible: false };
           }
         } else if (surface.kind === "artifact") {
-          const info = surface.info;
-          if (info.kind === "html") {
-            if (item.kind === "region" && item.areaRect) {
-              const page = await this.callProbe<{ viewport?: { scrollX: number; scrollY: number } }>("getPageInfo").catch(() => null);
+          const surfaceInfo = surface.info;
+          if (surfaceInfo.kind === "html") {
+            if (item.kind === "text") {
+              const selected = item.selectedText || item.textAnchor?.selectedText || "";
+              let hostRects: Rect[] = [];
+              if (selected) {
+                try {
+                  const tr = await this.callProbeOn<{ rects?: Rect[] } | null>(surface, "textRects", item.textAnchor?.containerSelector || item.target?.selector || "", selected, item.textAnchor?.prefix || "", item.textAnchor?.suffix || "");
+                  if (seq !== this.pinSeq || epoch !== this.surfaceEpoch) return;
+                  hostRects = (tr?.rects ?? []).slice(0, 40).map((rect) => pageToHost(rect, surface.rect));
+                } catch { hostRects = []; }
+              }
+              const box = unionRects(hostRects);
+              if (box) {
+                pins[item.id] = { rect: box, rects: hostRects, anchorState: "ok", visible: false };
+              } else if (item.target?.selector) {
+                const res = await this.callProbeOn<{ found: boolean; target?: TargetElement }>(surface, "describe", item.target.selector, item.target.rect, true);
+                if (seq !== this.pinSeq || epoch !== this.surfaceEpoch) return;
+                pins[item.id] = res?.found && res.target
+                  ? { rect: pageToHost(res.target.rect, surface.rect), anchorState: "ok", visible: false }
+                  : { rect: null, anchorState: "detached", visible: false };
+              } else {
+                pins[item.id] = { rect: null, anchorState: "detached", visible: false };
+              }
+            } else if (item.kind === "region" && item.areaRect) {
+              const page = await this.callProbeOn<{ viewport?: { scrollX: number; scrollY: number } }>(surface, "getPageInfo").catch(() => null);
+              if (seq !== this.pinSeq || epoch !== this.surfaceEpoch) return;
               const dx = (item.viewport?.scrollX || 0) - (page?.viewport?.scrollX || 0);
               const dy = (item.viewport?.scrollY || 0) - (page?.viewport?.scrollY || 0);
-              pins[item.id] = { rect: pageToHost({ ...item.areaRect, x: item.areaRect.x + dx, y: item.areaRect.y + dy }, surface.rect), anchorState: "ok", visible: true };
+              pins[item.id] = { rect: pageToHost({ ...item.areaRect, x: item.areaRect.x + dx, y: item.areaRect.y + dy }, surface.rect), anchorState: "ok", visible: false };
             } else if (item.target?.selector) {
-              const res = await this.callProbe<{ found: boolean; target?: TargetElement }>("describe", item.target.selector, item.target.rect);
-              if (seq !== this.pinSeq) return;
+              const res = await this.callProbeOn<{ found: boolean; target?: TargetElement }>(surface, "describe", item.target.selector, item.target.rect, true);
+              if (seq !== this.pinSeq || epoch !== this.surfaceEpoch) return;
               pins[item.id] = res?.found && res.target
-                ? { rect: pageToHost(res.target.rect, surface.rect), anchorState: "ok", visible: true }
+                ? { rect: pageToHost(res.target.rect, surface.rect), anchorState: "ok", visible: false }
                 : { rect: null, anchorState: "detached", visible: false };
             } else pins[item.id] = { rect: null, anchorState: "detached", visible: false };
-          } else if (info.kind === "image") {
+          } else if (surfaceInfo.kind === "image") {
             if (item.artifact?.imageRect) {
-              const geo = this.artifacts.imageGeometry(info);
-              const display = geo ? imageDisplayRect(item.artifact.imageRect, { x: 0, y: 0, width: surface.rect.width, height: surface.rect.height }, geo.naturalWidth, geo.naturalHeight) : null;
-              if (display) pins[item.id] = { rect: pageToHost(display, surface.rect), anchorState: "ok", visible: true };
+              const geo = this.artifacts.imageGeometry(surfaceInfo);
+              const display = geo ? imageDisplayRect(item.artifact.imageRect, geo.contentBox, geo.naturalWidth, geo.naturalHeight) : null;
+              if (display) pins[item.id] = { rect: display, anchorState: "ok", visible: false };
               else pins[item.id] = { rect: null, anchorState: "detached", visible: false };
             } else pins[item.id] = { rect: null, anchorState: "detached", visible: false };
-          } else if (info.kind === "pdf" || info.kind === "office") {
-            const rect = await this.pdfPinRect(info, item);
-            pins[item.id] = rect ? { rect, anchorState: "ok", visible: true } : { rect: null, anchorState: "detached", visible: false };
+          } else if (surfaceInfo.kind === "pdf" || surfaceInfo.kind === "office") {
+            const pageNumber = item.artifact?.pageNumber || item.textAnchor?.pageNumber || 1;
+            const pages = Array.from(surfaceInfo.container.querySelectorAll<HTMLElement>(".page"));
+            const page = pages.find((p) => Number(p.getAttribute("data-page-number") || "0") === pageNumber) ?? pages[pageNumber - 1];
+            if (!page) {
+              pins[item.id] = { rect: null, anchorState: "detached", visible: false };
+            } else {
+              const selected = item.selectedText || item.textAnchor?.selectedText || "";
+              const liveRects = selected ? this.artifacts.pdfTextRects(surfaceInfo, pageNumber, selected) : [];
+              const box = unionRects(liveRects);
+              if (box) {
+                pins[item.id] = { rect: box, rects: liveRects, anchorState: "ok", visible: false };
+              } else {
+                const pr = page.getBoundingClientRect();
+                pins[item.id] = { rect: { x: pr.left + pr.width - 26, y: pr.top + 8, width: 1, height: 1 }, anchorState: "ok", visible: false };
+              }
+            }
+          } else if (surfaceInfo.kind === "excel") {
+            const clip = surface.visibleRect ?? surface.rect;
+            const exact = Boolean(excelSelection && excelSelectionRect
+              && item.artifact?.sheetName === excelSelection.sheetName && item.artifact?.range === excelSelection.range);
+            const rect: Rect = exact && excelSelectionRect
+              ? excelSelectionRect
+              : { x: clip.x + 12, y: clip.y + 12 + excelFallbackIndex++ * 28, width: 1, height: 1 };
+            pins[item.id] = { rect, anchorState: "ok", visible: false };
           } else {
-            pins[item.id] = { rect: { x: surface.rect.x + 8, y: surface.rect.y + 8, width: 1, height: 1 }, anchorState: "ok", visible: true };
+            pins[item.id] = { rect: { x: surface.rect.x + 8, y: surface.rect.y + 8, width: 1, height: 1 }, anchorState: "ok", visible: false };
           }
         }
       } catch {
         pins[item.id] = { rect: null, anchorState: "detached", visible: false };
       }
     }
-    if (seq !== this.pinSeq) return;
-    // Off-screen markers are hidden (not rebound to another element); partially visible ones stay.
+    if (seq !== this.pinSeq || epoch !== this.surfaceEpoch) return;
+    const clip = surface.visibleRect ?? surface.rect;
     for (const key of Object.keys(pins)) {
       const pin = pins[key]!;
-      if (pin.rect && pin.anchorState === "ok") {
-        pin.visible = Boolean(intersectRect(pin.rect, surface.rect));
+      if (pin.anchorState === "ok" && pin.rect) {
+        const markerVisible = Boolean(intersectRect(pin.rect, clip));
+        const rectsVisible = Boolean(pin.rects?.some((rect) => Boolean(intersectRect(rect, clip))));
+        pin.visible = markerVisible || rectsVisible;
+      } else {
+        pin.visible = false;
       }
     }
     const current = this.state.pins;
     let changed = Object.keys(current).length !== Object.keys(pins).length;
     if (!changed) {
       for (const key of Object.keys(pins)) {
-        const a = current[key]; const b = pins[key];
+        const a = current[key]; const b = pins[key]!;
         if (!a || !b || a.anchorState !== b.anchorState || a.visible !== b.visible || !rectsEqual(a.rect, b.rect)) { changed = true; break; }
+        const ar = a.rects ?? []; const br = b.rects ?? [];
+        if (ar.length !== br.length || ar.some((rect, i) => !rectsEqual(rect, br[i]))) { changed = true; break; }
       }
     }
     if (changed) this.patch({ pins });
   }
 
-  private async pdfPinRect(info: ArtifactInfo, item: AnnotationItem): Promise<Rect | null> {
-    const pageNumber = item.artifact?.pageNumber || item.textAnchor?.pageNumber || 1;
-    const pages = Array.from(info.container.querySelectorAll<HTMLElement>(".page"));
-    const page = pages.find((p) => Number(p.getAttribute("data-page-number") || "0") === pageNumber) ?? pages[pageNumber - 1];
-    if (!page) return null;
-    const pr = page.getBoundingClientRect();
-    return { x: pr.left + pr.width - 26, y: pr.top + 8, width: 1, height: 1 };
-  }
-
-  getAnchorState(itemId: string): "ok" | "detached" | "page-changed" {
+  getAnchorState(itemId: string): RuntimeAnchorState {
     return this.state.pins[itemId]?.anchorState ?? "ok";
   }
 
@@ -1891,7 +2443,6 @@ export class PinpointController {
   }
 
   private async resolveArtifactAnchor(item: LocatableItem, allowOpen: boolean): Promise<{ ok: boolean; rect?: Rect; messageKey?: string }> {
-    const sessionId = this.state.activeSessionId;
     let surface = this.state.surface;
     let active = Boolean(surface?.kind === "artifact" && this.artifactMatches(item, surface.info));
     if (!active && allowOpen && item.artifact?.resourceAddress && this.sidebarRight) {
@@ -1901,37 +2452,75 @@ export class PinpointController {
     }
     if (!active || !surface || surface.kind !== "artifact") return { ok: false, messageKey: "toast.locateFailed" };
     const info = surface.info;
-    if (info.kind === "html" && item.target?.selector) {
-      const ok = await this.artifacts.revealHtmlSelector(info, item.target.selector);
-      if (!ok) return { ok: false, messageKey: "toast.locateFailed" };
-      try {
-        const res = await this.callProbe<{ found: boolean; target?: TargetElement }>("describe", item.target.selector, item.target.rect);
-        const rect = res?.found && res.target ? pageToHost(res.target.rect, surface.rect) : undefined;
-        return rect ? { ok: true, rect } : { ok: true };
-      } catch { return { ok: true }; }
+    if (info.kind === "html") {
+      if (item.artifact?.kind === "html" && (!item.artifact.viewKey || item.artifact.viewKey !== info.viewKey)) {
+        return { ok: false, messageKey: "artifacts.otherPage" };
+      }
+      const selectedText = "selectedText" in item && item.selectedText ? item.selectedText : "";
+      if (item.kind === "text" || selectedText) {
+        const containerSelector = ("textAnchor" in item ? item.textAnchor?.containerSelector : undefined) || item.target?.selector || "";
+        if (containerSelector) {
+          try { await this.artifacts.revealHtmlSelector(info, containerSelector); } catch { /* best effort */ }
+        }
+        try {
+          const tr = await this.callProbeOn<{ rects?: Rect[] } | null>(surface, "textRects", containerSelector, selectedText, ("textAnchor" in item ? item.textAnchor?.prefix : undefined) || "", ("textAnchor" in item ? item.textAnchor?.suffix : undefined) || "");
+          const hostRects = (tr?.rects ?? []).slice(0, 40).map((rect) => pageToHost(rect, surface.rect));
+          const box = unionRects(hostRects);
+          if (box) return { ok: true, rect: box };
+        } catch { /* fall through to container */ }
+      }
+      if (item.kind === "region" && item.areaRect) {
+        const page = await this.callProbeOn<{ viewport?: { scrollX: number; scrollY: number } }>(surface, "getPageInfo").catch(() => null);
+        const dx = ("viewport" in item ? item.viewport?.scrollX ?? 0 : 0) - (page?.viewport?.scrollX || 0);
+        const dy = ("viewport" in item ? item.viewport?.scrollY ?? 0 : 0) - (page?.viewport?.scrollY || 0);
+        return { ok: true, rect: pageToHost({ ...item.areaRect, x: item.areaRect.x + dx, y: item.areaRect.y + dy }, surface.rect) };
+      }
+      if (item.target?.selector) {
+        const ok = await this.artifacts.revealHtmlSelector(info, item.target.selector);
+        if (!ok) return { ok: false, messageKey: "toast.locateFailed" };
+        try {
+          const res = await this.callProbeOn<{ found: boolean; target?: TargetElement }>(surface, "describe", item.target.selector, item.target.rect, true);
+          const rect = res?.found && res.target ? pageToHost(res.target.rect, surface.rect) : undefined;
+          return rect ? { ok: true, rect } : { ok: true };
+        } catch { return { ok: true }; }
+      }
+      return { ok: false, messageKey: "toast.locateFailed" };
     }
     if (info.kind === "image" && item.artifact?.imageRect) {
       const geo = this.artifacts.imageGeometry(info);
-      const display = geo ? imageDisplayRect(item.artifact.imageRect, { x: 0, y: 0, width: surface.rect.width, height: surface.rect.height }, geo.naturalWidth, geo.naturalHeight) : null;
+      const display = geo ? imageDisplayRect(item.artifact.imageRect, geo.contentBox, geo.naturalWidth, geo.naturalHeight) : null;
       if (!display) return { ok: false, messageKey: "artifacts.imageLocateFailed" };
-      return { ok: true, rect: pageToHost(display, surface.rect) };
+      return { ok: true, rect: display };
     }
     if (info.kind === "excel") {
-      const range = item.artifact?.range || "";
-      return { ok: true, messageKey: "artifacts.excelLocateFailed", rect: { x: surface.rect.x + 10, y: surface.rect.y + 10, width: 1, height: 1 } };
+      if (item.artifact?.sheetName && info.sheetName && item.artifact.sheetName !== info.sheetName) {
+        return { ok: false, messageKey: "artifacts.excelOtherSheet" };
+      }
+      const res = this.artifacts.readExcel(info);
+      if (res.ok && item.artifact?.sheetName === res.data.sheetName && item.artifact?.range === res.data.range) {
+        const rect = this.artifacts.excelSelectionRect(info);
+        if (rect) return { ok: true, rect };
+      }
+      const clip = surface.visibleRect ?? surface.rect;
+      return { ok: true, messageKey: "artifacts.excelLocateFailed", rect: { x: clip.x + 10, y: clip.y + 10, width: 1, height: 1 } };
     }
     if (info.kind === "pdf" || info.kind === "office") {
-      const pageNumber = item.artifact?.pageNumber || 1;
+      const pageNumber = item.artifact?.pageNumber || ("textAnchor" in item ? item.textAnchor?.pageNumber : undefined) || 1;
       const pages = Array.from(info.container.querySelectorAll<HTMLElement>(".page"));
       const page = pages.find((p) => Number(p.getAttribute("data-page-number") || "0") === pageNumber) ?? pages[pageNumber - 1];
-      if (page) {
-        try { page.scrollIntoView({ block: "center", behavior: "auto" }); } catch { /* noop */ }
-        const pr = page.getBoundingClientRect();
-        return { ok: true, rect: { x: pr.left + 12, y: pr.top + 12, width: 1, height: 1 } };
+      if (!page) return { ok: false, messageKey: "artifacts.pdfLocateFailed" };
+      try { page.scrollIntoView({ block: "center", behavior: "auto" }); } catch { /* noop */ }
+      const selectedText = "selectedText" in item && item.selectedText ? item.selectedText : "";
+      if (selectedText) {
+        const live = this.artifacts.pdfTextRects(info, pageNumber, selectedText);
+        const box = unionRects(live);
+        if (box) return { ok: true, rect: box };
       }
-      return { ok: false, messageKey: "artifacts.pdfLocateFailed" };
+      const pr = page.getBoundingClientRect();
+      return { ok: true, rect: { x: pr.left + 12, y: pr.top + 12, width: 1, height: 1 } };
     }
-    return { ok: true, rect: { x: surface.rect.x + 10, y: surface.rect.y + 10, width: 1, height: 1 } };
+    const clip = surface.visibleRect ?? surface.rect;
+    return { ok: true, rect: { x: clip.x + 10, y: clip.y + 10, width: 1, height: 1 } };
   }
 
   private async resolveAnchorRectForEdit(item: AnnotationItem): Promise<{ ok: boolean; rect?: Rect; messageKey?: string }> {
@@ -2073,7 +2662,38 @@ export class PinpointController {
 
   private handleResize = (): void => {
     this.scheduleSurfaceRefresh();
+    this.schedulePinsRefresh(40);
     this.toolbar.positionFloating(this.toolbarHostEl ?? document.createElement("div"));
+  };
+
+  private handleTransitionEvent = (event: Event): void => {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    const surface = this.state.surface;
+    const currentEl = surface?.kind === "artifact" ? surface.info.previewEl : surface?.kind === "browser" ? this.browser.el : null;
+    const insideSidebar = Boolean(target.closest?.("[data-sidebar-right-session]"));
+    const touchesSurface = Boolean(currentEl && (target === currentEl || target.contains(currentEl) || currentEl.contains(target)));
+    if (!insideSidebar && !touchesSurface) return;
+    if (event.type === "transitionrun" || event.type === "transitionstart" || event.type === "animationstart") {
+      this.scheduleGeometryPump(1000);
+    }
+    this.scheduleSurfaceRefresh();
+    if (event.type === "transitionend" || event.type === "transitioncancel" || event.type === "animationend" || event.type === "animationcancel") {
+      this.schedulePinsRefresh(0);
+    }
+  };
+
+  private handleDocumentScroll = (event: Event): void => {
+    const target = event.target;
+    const surface = this.state.surface;
+    if (!surface) return;
+    const container = surface.kind === "artifact" ? surface.info.container : this.browser.el;
+    const isDocument = target === document || target === document.documentElement || target === document.body;
+    const inside = Boolean(container && target instanceof Node && (target === container || container.contains(target)));
+    const insideSidebar = target instanceof Element && Boolean(target.closest?.("[data-sidebar-right-session]"));
+    if (!isDocument && !inside && !insideSidebar) return;
+    this.scheduleSurfaceRefresh();
+    if (inside || insideSidebar) this.schedulePinsRefresh(40);
   };
 
   private handleLocateEvent = (event: Event): void => {
@@ -2155,6 +2775,11 @@ export class PinpointController {
     document.addEventListener("mouseup", this.handleMouseUp, true);
     document.addEventListener("pointerup", this.handleMouseUp, true);
     document.addEventListener("selectionchange", this.handleSelectionChange);
+    document.addEventListener("scroll", this.handleDocumentScroll, true);
+    const transitionEvents = ["transitionrun", "transitionstart", "transitionend", "transitioncancel", "animationstart", "animationend", "animationcancel"] as const;
+    for (const type of transitionEvents) document.addEventListener(type, this.handleTransitionEvent, true);
+    this.domCleanup.push(() => document.removeEventListener("scroll", this.handleDocumentScroll, true));
+    this.domCleanup.push(() => { for (const type of transitionEvents) document.removeEventListener(type, this.handleTransitionEvent, true); });
     this.domCleanup.push(() => document.removeEventListener("keydown", this.handleKeyDown, true));
     this.domCleanup.push(() => document.removeEventListener("keyup", this.handleKeyUp, true));
     this.domCleanup.push(() => window.removeEventListener("blur", this.handleBlur));
@@ -2174,7 +2799,7 @@ export class PinpointController {
         this.mutationObserver.observe(document.body ?? document.documentElement, {
           childList: true, subtree: true,
           attributes: true,
-          attributeFilter: ["hidden", "style", "class", "src", "data-sidebar-right-open", "data-sidebar-right-tab", "data-textpreview-state", "data-textpreview-url", "data-sidebar-right-session"],
+          attributeFilter: ["hidden", "style", "class", "src", "aria-hidden", "inert", "data-sidebar-right-open", "data-sidebar-right-opening", "data-sidebar-right-panel", "data-sidebar-right-tab", "data-sidebar-right-session", "data-dockkit-pane-active", "data-dockkit-float-active", "data-textpreview-state", "data-textpreview-url"],
         });
       } catch { /* observation best-effort */ }
       this.domCleanup.push(() => { try { this.mutationObserver?.disconnect(); } catch { /* noop */ } this.mutationObserver = null; });
@@ -2224,6 +2849,8 @@ export class PinpointController {
     this.disposed = true;
     for (const off of this.domCleanup.splice(0)) { try { off(); } catch { /* noop */ } }
     if (this.pinTimer) { clearInterval(this.pinTimer); this.pinTimer = null; }
+    this.clearPinsRefreshTimer();
+    if (this.geometryPumpRaf) { try { cancelAnimationFrame(this.geometryPumpRaf); } catch { /* noop */ } this.geometryPumpRaf = 0; }
     if (this.selectionTimer) { clearTimeout(this.selectionTimer); this.selectionTimer = null; }
     if (this.highlightTimer) { clearTimeout(this.highlightTimer); this.highlightTimer = null; }
     if (this.rectHighlightTimer) { clearTimeout(this.rectHighlightTimer); this.rectHighlightTimer = null; }

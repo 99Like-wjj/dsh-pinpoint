@@ -68,7 +68,7 @@ export function EditorCard({ controller, editor, surface, t }: { controller: Pin
       const rect = el.getBoundingClientRect();
       const size = { width: Math.max(rect.width, 340), height: Math.max(rect.height, 190) };
       const viewport = { width: window.innerWidth, height: window.innerHeight };
-      const sr = surface?.rect;
+      const sr = surface?.visibleRect ?? surface?.rect;
       const pane = sr ? {
         x: Math.max(0, sr.x), y: Math.max(0, sr.y),
         width: Math.max(0, Math.min(viewport.width, sr.x + sr.width) - Math.max(0, sr.x)),
@@ -89,7 +89,7 @@ export function EditorCard({ controller, editor, surface, t }: { controller: Pin
     }
     window.addEventListener("resize", update);
     return () => { ro?.disconnect(); window.removeEventListener("resize", update); };
-  }, [editor.anchorRect, editor.adjustOpen, editor.error, editor.saving, editor.comment.length, surface?.kind, surface?.rect.x, surface?.rect.y, surface?.rect.width, surface?.rect.height]);
+  }, [editor.anchorRect, editor.adjustOpen, editor.error, editor.saving, editor.comment.length, surface?.kind, surface?.rect.x, surface?.rect.y, surface?.rect.width, surface?.rect.height, surface?.visibleRect?.x, surface?.visibleRect?.y, surface?.visibleRect?.width, surface?.visibleRect?.height]);
 
   const onKeyDown = (event: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (event.key === "Escape") {

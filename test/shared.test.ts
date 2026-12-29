@@ -72,6 +72,26 @@ test("artifact types require correct anchor details", () => {
   assert.throws(() => sanitizeAnnotationItem({ ...browserItem(), surfaceKind: "pdf-text", kind: "text", pageUrl: undefined, documentId: undefined, target: undefined, artifact: { kind: "pdf", filePath: "/a.pdf", pageNumber: 0 }, selectedText: "q" }, 0), /pageNumber/);
 });
 
+test("HTML artifact view metadata is sanitized; non-HTML artifacts drop view fields", () => {
+  const base = { ...browserItem(), surfaceKind: "html-element", kind: "element" };
+  const html = sanitizeAnnotationItem({
+    ...base,
+    artifact: { kind: "html", filePath: "/workspace/index.html", viewKey: "v1-" + "k".repeat(260), viewLabel: "L".repeat(260) },
+  }, 0);
+  assert.equal(html.artifact?.kind, "html");
+  assert.equal(html.artifact?.viewKey?.length, 200);
+  assert.equal(html.artifact?.viewLabel?.length, 200);
+  const htmlNoView = sanitizeAnnotationItem({ ...base, artifact: { kind: "html", filePath: "/workspace/index.html" } }, 0);
+  assert.equal(htmlNoView.artifact?.viewKey, undefined);
+  const pdf = sanitizeAnnotationItem({
+    ...browserItem(), surfaceKind: "pdf-text", kind: "text", pageUrl: undefined, documentId: undefined, target: undefined,
+    artifact: { kind: "pdf", filePath: "/tmp/a.pdf", pageNumber: 1, viewKey: "v1-nope", viewLabel: "drop me" },
+    selectedText: "q", textAnchor: { selectedText: "q" },
+  }, 0);
+  assert.equal(pdf.artifact?.viewKey, undefined);
+  assert.equal(pdf.artifact?.viewLabel, undefined);
+});
+
 test("reply text annotations require anchor and kind", () => {
   const item = sanitizeAnnotationItem({ ...browserItem(), surfaceKind: "reply-text", kind: "reply-text", pageUrl: undefined, documentId: undefined, target: undefined, replyText: { sessionId: "s", messageId: "m", blockIndex: 2, selectedText: "old reply" } }, 0);
   assert.equal(item.replyText?.blockIndex, 2);

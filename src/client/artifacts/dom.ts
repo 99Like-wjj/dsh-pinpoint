@@ -1,6 +1,6 @@
 import type { Rect } from "../../shared/protocol";
 import { normalizeSheetRange, splitSheetRange } from "../../shared/artifacts";
-import { intersectRect } from "../geometry";
+import { imageContentRect, intersectRect, parseObjectPosition } from "../geometry";
 import type { SidebarRightLike } from "../types";
 import type {
   ArtifactDiscovery, ArtifactInfo, ArtifactKind, ArtifactReadResult, ExcelSelectionData, HtmlPreviewInfo, PdfSelectionData, UnsupportedPreview,
@@ -70,8 +70,9 @@ function visible(el: HTMLElement, min = 12): boolean {
   let guard = 0;
   while (cur && guard++ < 40) {
     if (cur instanceof HTMLElement && cur.hidden) return false;
+    if (cur.getAttribute("aria-hidden") === "true" || cur.hasAttribute("inert")) return false;
     const cs = getComputedStyle(cur);
-    if (cs.display === "none" || cs.visibility === "hidden") return false;
+    if (cs.display === "none" || cs.visibility === "hidden" || cs.visibility === "collapse" || Number(cs.opacity) === 0) return false;
     cur = cur.parentElement;
   }
   return true;
@@ -82,7 +83,9 @@ function findVisibleSessionPanel(sessionId: string | null): HTMLElement | null {
   try { panels = Array.from(document.querySelectorAll<HTMLElement>(PREVIEW_SELECTORS.session)); } catch { return null; }
   const matching = panels.filter((el) => !sessionId || el.getAttribute("data-sidebar-right-session") === sessionId);
   for (const el of matching) {
-    if (el.hidden) continue;
+    if (el.hidden || el.getAttribute("aria-hidden") === "true" || el.hasAttribute("inert")) continue;
+    const cs = getComputedStyle(el);
+    if (cs.display === "none" || cs.visibility === "hidden" || cs.visibility === "collapse") continue;
     const r = el.getBoundingClientRect();
     if (r.width < 80 || r.height < 80) continue;
     return el;
@@ -145,6 +148,14 @@ function readPathLabel(container: HTMLElement): string | undefined {
   return text || undefined;
 }
 
+/** Active worksheet name in DSH's FortuneSheet preview (never cell contents). */
+export function readExcelSheetName(container: HTMLElement): string | undefined {
+  const el = container.querySelector<HTMLElement>(PREVIEW_SELECTORS.excelActiveSheet);
+  if (!el) return undefined;
+  const raw = (el.textContent || "").trim().split(/\n/)[0]?.trim();
+  return raw || undefined;
+}
+
 function kindFromPath(path: string | undefined, fallback: ArtifactKind): ArtifactKind {
   const ext = fileExtensionOf(path);
   if (ext === "docx" || ext === "pptx") return "office";
@@ -170,12 +181,18 @@ export function discoverArtifact(sidebarRight: SidebarRightLike | undefined, ses
       bodies = Array.from(panel.querySelectorAll<HTMLElement>(PREVIEW_SELECTORS.tabBody))
         .filter((el) => el.tagName === "DIV" && el.getAttribute("data-sidebar-right-tab") === tab!.id);
     } catch { bodies = []; }
-  }
-  if (bodies.length === 0) {
+    // Never fall back to another pane's/tab's body once the active tab is known: doing so can
+    // annotate the wrong preview in split layouts or while the active tab is still loading.
+    if (bodies.length === 0) return { info: null };
+  } else {
     try {
       bodies = Array.from(panel.querySelectorAll<HTMLElement>(PREVIEW_SELECTORS.tabBody))
         .filter((el) => el.tagName === "DIV");
     } catch { bodies = []; }
+    if (bodies.length > 1) {
+      const focused = bodies.filter((el) => Boolean(el.closest("[data-dockkit-pane-active], [data-dockkit-float-active]")));
+      if (focused.length > 0) bodies = focused;
+    }
   }
   bodies = bodies.filter((el) => visible(el, 40));
   for (const container of bodies) {
@@ -208,6 +225,10 @@ export function discoverArtifact(sidebarRight: SidebarRightLike | undefined, ses
     if (resourceAddress) info.resourceAddress = resourceAddress;
     if (activeTabId) info.tabId = activeTabId;
     if (kind === "html") info.mimeType = "text/html";
+    if (kind === "excel") {
+      const sheetName = readExcelSheetName(container);
+      if (sheetName) info.sheetName = sheetName;
+    }
     return { info };
   }
   return { info: null };
@@ -256,14 +277,20 @@ export function getArtifactRect(info: ArtifactInfo): Rect {
   return rectOfElement(info.previewEl);
 }
 
-export function getImageGeometry(info: ArtifactInfo): { img: HTMLImageElement; box: Rect; naturalWidth: number; naturalHeight: number } | null {
+export function getImageGeometry(info: ArtifactInfo): { img: HTMLImageElement; box: Rect; contentBox: Rect; naturalWidth: number; naturalHeight: number } | null {
   const img = info.container.querySelector<HTMLImageElement>(PREVIEW_SELECTORS.image);
   if (!img || !img.isConnected) return null;
   const box = rectOfElement(img);
   const naturalWidth = img.naturalWidth || Number(img.getAttribute("width")) || 0;
   const naturalHeight = img.naturalHeight || Number(img.getAttribute("height")) || 0;
   if (!(naturalWidth > 0) || !(naturalHeight > 0) || box.width < 1 || box.height < 1) return null;
-  return { img, box, naturalWidth, naturalHeight };
+  let contentBox = box;
+  try {
+    const cs = getComputedStyle(img);
+    const pos = parseObjectPosition(cs.objectPosition || "50% 50%", { width: box.width, height: box.height });
+    contentBox = imageContentRect(box, naturalWidth, naturalHeight, cs.objectFit || "fill", pos.x, pos.y);
+  } catch { /* default to the element box */ }
+  return { img, box, contentBox, naturalWidth, naturalHeight };
 }
 
 function pageElements(info: ArtifactInfo): HTMLElement[] {
@@ -445,7 +472,10 @@ export function selectedTextInPreview(info: ArtifactInfo): boolean {
 }
 
 export function isPreviewElementVisible(info: ArtifactInfo): boolean {
-  return visible(info.container, 40) && visible(info.previewEl, 12);
+  if (!visible(info.container, 40) || !visible(info.previewEl, 12)) return false;
+  const viewport: Rect = { x: 0, y: 0, width: window.innerWidth, height: window.innerHeight };
+  const clipped = visibleRectOf(info.previewEl, viewport);
+  return Boolean(clipped && clipped.width >= 12 && clipped.height >= 12);
 }
 
 export function describePreviewTitle(info: ArtifactInfo): string {

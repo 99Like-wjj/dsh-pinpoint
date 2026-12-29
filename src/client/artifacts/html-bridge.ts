@@ -6,7 +6,7 @@ export const HTML_BRIDGE_FLAG = "__dshPinpointBridge";
 export const HTML_BOOTSTRAP_WRITE_CALL = "document.open();document.write(html);document.close();";
 export const HTML_BRIDGE_ALLOWED_METHODS: readonly string[] = [
   "getVersion", "getPageInfo", "hitTest", "hitTestMode", "describe", "elementsInRect",
-  "scrollBy", "getSelection", "selectTextBetweenPoints", "getComputedStyles", "reveal",
+  "scrollBy", "getSelection", "textRects", "selectTextBetweenPoints", "getComputedStyles", "reveal",
   "applyPreview", "undoPreview", "redoPreview", "resetPreview", "clearPreview", "getPreviewState",
   "setPickingActive", "installSiteBridge", "removeSiteBridge", "getSiteDeclaration", "getDocumentId",
 ];

@@ -1,10 +1,10 @@
-export const PINPOINT_VERSION = "0.1.2";
+export const PINPOINT_VERSION = "0.1.3";
 export const API_PREFIX = "/api/pinpoint";
 export const SOURCE_KIND = "dsh-pinpoint";
 export const CHAT_NODE_KIND = "pinpoint-annotations";
 export const CHAT_NODE_VERSION = 1;
 export const PROBE_GLOBAL = "__dshPinpointProbe";
-export const PROBE_VERSION = 1;
+export const PROBE_VERSION = 2;
 
 export const LIMITS = {
   comment: 4000,
@@ -69,6 +69,10 @@ export interface ArtifactLocator {
   naturalWidth?: number;
   naturalHeight?: number;
   strokes?: ImageStroke[];
+  /** Stable in-page view identity for HTML artifacts (route + visible page fingerprint). */
+  viewKey?: string;
+  /** Human-readable page label from the artifact preview (untrusted evidence). */
+  viewLabel?: string;
 }
 
 export interface ImageStroke {

@@ -49,7 +49,13 @@ function useComposerAnchor(anchorRef: React.RefObject<HTMLSpanElement | null>, a
 
 function anchorChip(item: AnnotationItem, state: PinpointState, t: Translate): string | null {
   const pin = state.pins[item.id];
-  if (pin && pin.anchorState !== "ok") return t(pin.anchorState === "page-changed" ? "attachment.pageChanged" : "attachment.detached");
+  if (pin && pin.anchorState !== "ok") {
+    const key = pin.anchorState === "page-changed" ? "attachment.pageChanged"
+      : pin.anchorState === "other-view" ? "attachment.otherPage"
+      : pin.anchorState === "other-sheet" ? "attachment.otherSheet"
+      : "attachment.detached";
+    return t(key);
+  }
   if (item.surfaceKind.startsWith("browser-") && state.surface?.kind === "browser" && state.surface.page) {
     const st = browserAnchorState(item, state.activeSessionId, state.surface.page.url, state.surface.page.documentId);
     if (st !== "ok") return t(st === "page-changed" ? "attachment.pageChanged" : "attachment.detached");

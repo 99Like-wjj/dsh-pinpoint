@@ -49,7 +49,7 @@ function Stage({ controller, state, t }: { controller: PinpointController; state
   }, [capture, paused, editorOpen, artifactKind, controller]);
 
   if (!surface) return null;
-  const sr = surface.rect;
+  const sr = surface.visibleRect ?? surface.rect;
   const session = state.activeSessionId ? state.sessions[state.activeSessionId] : undefined;
   const items = pendingItems(session);
   const markers = state.pinsHidden ? [] : items.filter((item) => {
@@ -81,7 +81,7 @@ function Stage({ controller, state, t }: { controller: PinpointController; state
     width: state.hover.rect.width, height: state.hover.rect.height,
   } : null;
   const hoverLabelLeft = hoverBox ? Math.max(2, Math.min(sr.width - 140, hoverBox.x)) : 0;
-  const hoverLabelTop = hoverBox ? Math.max(-4, hoverBox.y - 24) : 0;
+  const hoverLabelTop = hoverBox ? Math.max(0, hoverBox.y - 24) : 0;
   const activeEditor = state.editor;
   const textRects = activeEditor?.draft.textAnchor?.rects;
   const docTextAnchor = surface.kind === "artifact" && (surface.info.kind === "pdf" || surface.info.kind === "office") && textRects && textRects.length > 0
@@ -155,9 +155,7 @@ function Stage({ controller, state, t }: { controller: PinpointController; state
       const summary = itemTargetSummary(item, t);
       const label = t("pins.markerLabel", { n: item.seq, summary });
       const highlight = state.highlightPinId === item.id || state.editor?.itemId === item.id;
-      const strikeRects = surface.kind === "artifact" && (surface.info.kind === "pdf" || surface.info.kind === "office") && item.kind === "text"
-        ? (item.textAnchor?.rects ?? [])
-        : [];
+      const strikeRects = pin.rects ?? [];
       return React.createElement(React.Fragment, { key: item.id },
         ...strikeRects.map((rect, index) => React.createElement("div", {
           key: "strike-" + index,
@@ -236,7 +234,8 @@ function useVisiblePreviewRect(previewEl: Element | null, layoutRect: Rect | nul
 
 function ArtifactEntry({ controller, state, t }: { controller: PinpointController; state: PinpointState; t: Translate }) {
   const artifactSurface = state.surface?.kind === "artifact" ? state.surface : null;
-  const visibleFrame = useVisiblePreviewRect(artifactSurface?.info.previewEl ?? null, artifactSurface?.rect ?? null);
+  const measuredFrame = useVisiblePreviewRect(artifactSurface?.info.previewEl ?? null, artifactSurface?.rect ?? null);
+  const visibleFrame = artifactSurface?.visibleRect ?? measuredFrame;
   if (state.mode !== "off") return null;
   const unsupported = state.unsupportedPreview;
   if (unsupported && !state.surface) {
@@ -278,8 +277,10 @@ function OverlayBody({ controller, state }: { controller: PinpointController; st
   return React.createElement("div", { className: "pin-portal-root", "data-pinpoint-ui": "" },
     React.createElement(Stage, { controller, state, t }),
     React.createElement(ArtifactEntry, { controller, state, t }),
-    state.mode === "annotate" ? React.createElement(ModeBar, { controller, state, t }) : null,
-    state.editor ? React.createElement(EditorCard, { key: state.editor.itemId || "new-editor", controller, editor: state.editor, surface: state.surface, t }) : null,
+    state.mode === "annotate" && state.surface ? React.createElement(ModeBar, { controller, state, t }) : null,
+    state.editor && (state.editor.draft.surfaceKind === "reply-text" || state.surface)
+      ? React.createElement(EditorCard, { key: state.editor.itemId || "new-editor", controller, editor: state.editor, surface: state.surface, t })
+      : null,
     state.surfaceNotice ? React.createElement("div", { className: "pin-surface-notice", role: "status" }, state.surfaceNotice) : null,
     state.toast ? React.createElement("div", {
       className: "pin-toast is-" + state.toast.kind,

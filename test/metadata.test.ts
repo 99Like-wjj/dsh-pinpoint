@@ -9,7 +9,7 @@ const read = (rel: string) => readFile(path.join(root, rel), "utf8");
 test("package version, exports and DSH manifest are complete", async () => {
   const pkg = JSON.parse(await read("package.json"));
   assert.equal(pkg.name, "dsh-pinpoint");
-  assert.equal(pkg.version, "0.1.2");
+  assert.equal(pkg.version, "0.1.3");
   assert.match(pkg.version, /^\d+\.\d+\.\d+$/);
   assert.equal(pkg.engines.dsh, "^0.4.0-rc.1");
   assert.equal(pkg.exports["."], "./index.js");

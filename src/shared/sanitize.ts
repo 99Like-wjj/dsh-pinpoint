@@ -98,6 +98,10 @@ export function cleanArtifact(value: unknown): ArtifactLocator {
   if (filePath) out.filePath = filePath;
   if (resourceAddress) out.resourceAddress = resourceAddress;
   const mime = cleanString(value.mimeType, 100); if (mime) out.mimeType = mime;
+  if (kind === "html") {
+    const viewKey = cleanString(value.viewKey, 200); if (viewKey) out.viewKey = viewKey;
+    const viewLabel = cleanString(value.viewLabel, 200); if (viewLabel) out.viewLabel = viewLabel;
+  }
   if (kind === "pdf" || kind === "office") {
     const page = finiteNumber(value.pageNumber);
     if (page === null || !Number.isInteger(page) || page < 1) throw new PinpointValidationError("invalid-artifact", "pageNumber must be a positive integer");

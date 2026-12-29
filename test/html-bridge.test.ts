@@ -24,6 +24,7 @@ test("postMessage bridge restricts methods and rejects invalid inputs", () => {
   assert.ok(HTML_BRIDGE_ALLOWED_METHODS.includes("hitTest"));
   assert.ok(HTML_BRIDGE_ALLOWED_METHODS.includes("getSelection"));
   assert.ok(HTML_BRIDGE_ALLOWED_METHODS.includes("getVersion"));
+  assert.ok(HTML_BRIDGE_ALLOWED_METHODS.includes("textRects"));
   assert.ok(!HTML_BRIDGE_ALLOWED_METHODS.includes("teardown"));
   assert.equal(buildHtmlBridgeScript("short"), null);
   assert.equal(buildHtmlBridgeScript("abc!defghijklmnopqrstuvwxyz"), null);

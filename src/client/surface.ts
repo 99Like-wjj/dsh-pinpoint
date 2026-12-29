@@ -20,8 +20,9 @@ export function browserSurfaceKey(sessionId: string, url: string, documentId: st
   return sessionId + ":browser:" + urlWithoutHash(url) + ":" + documentId;
 }
 
-export function artifactSurfaceKey(sessionId: string, resourceAddress?: string, filePath?: string, fallback = "preview"): string {
-  return sessionId + ":artifact:" + (resourceAddress || filePath || fallback);
+export function artifactSurfaceKey(sessionId: string, resourceAddress?: string, filePath?: string, fallback = "preview", viewKey?: string): string {
+  const base = resourceAddress || filePath || fallback;
+  return sessionId + ":artifact:" + base + (viewKey ? "#" + encodeURIComponent(viewKey) : "");
 }
 
 export function replySurfaceKey(sessionId: string, messageId: string, blockIndex: number): string {
@@ -53,15 +54,25 @@ export function browserAnchorState(item: AnnotationItem, sessionId: string | nul
   return "ok";
 }
 
-/** Does this item belong to the current artifact preview (same session + resource/file identity)? */
-export function artifactAnchorState(item: AnnotationItem, sessionId: string | null, resourceAddress?: string, filePath?: string): "ok" | "page-changed" {
-  if (!sessionId || !isArtifactItem(item) || !item.artifact) return "page-changed";
-  const prefix = sessionId + ":artifact:";
-  if (!item.surfaceKey.startsWith(prefix)) return "page-changed";
-  const id = item.artifact.resourceAddress || item.artifact.filePath || "";
-  const current = resourceAddress || filePath || "";
-  if (id && current && id !== current) return "page-changed";
-  if (item.artifact.filePath && filePath && item.artifact.filePath !== filePath && !item.artifact.resourceAddress) return "page-changed";
+/** Does the item belong to the same session + artifact file/resource (ignoring in-page view)? */
+export function artifactFileMatches(item: AnnotationItem, sessionId: string | null, resourceAddress?: string, filePath?: string): boolean {
+  if (!sessionId || !isArtifactItem(item) || !item.artifact) return false;
+  if (!item.surfaceKey.startsWith(sessionId + ":artifact:")) return false;
+  const itemRes = item.artifact.resourceAddress;
+  const itemPath = item.artifact.filePath;
+  if (itemRes && resourceAddress && itemRes === resourceAddress) return true;
+  if (itemPath && filePath && itemPath === filePath) return true;
+  return false;
+}
+
+/** Does this item belong to the current artifact preview (same session + file + page view)? */
+export function artifactAnchorState(item: AnnotationItem, sessionId: string | null, resourceAddress?: string, filePath?: string, viewKey?: string): "ok" | "page-changed" {
+  if (!artifactFileMatches(item, sessionId, resourceAddress, filePath)) return "page-changed";
+  if (item.artifact?.kind === "html") {
+    // HTML artifacts are bound to a concrete in-page view. Legacy items without a view key are
+    // intentionally not projected onto any page.
+    if (!item.artifact.viewKey || !viewKey || item.artifact.viewKey !== viewKey) return "page-changed";
+  }
   return "ok";
 }
 
@@ -89,8 +100,12 @@ export function itemsOnSurface(items: AnnotationItem[], sessionId: string | null
     } else if (info.kind === "image") {
       if (item.artifact?.kind !== "image") return false;
     }
-    return artifactAnchorState(item, sessionId, info.resourceAddress, info.filePath) !== "page-changed"
-      || !(item.artifact?.resourceAddress || item.artifact?.filePath || info.resourceAddress || info.filePath);
+    if (artifactAnchorState(item, sessionId, info.resourceAddress, info.filePath, info.viewKey) === "page-changed") return false;
+    if (info.kind === "excel") {
+      if (!info.sheetName || !item.artifact?.sheetName) return false;
+      return item.artifact.sheetName === info.sheetName;
+    }
+    return true;
   });
 }
 
@@ -132,7 +147,17 @@ export function itemKindLabel(item: AnnotationItem, t: (key: string, params?: Re
 
 export function itemGroupKey(item: AnnotationItem, sessionId: string | null): string {
   if (isReplyItem(item)) return "reply:" + (item.replyText?.messageId ?? "");
-  if (item.artifact) return "artifact:" + (item.artifact.resourceAddress || item.artifact.filePath || item.artifact.kind);
+  if (item.artifact) {
+    const id = item.artifact.resourceAddress || item.artifact.filePath || item.artifact.kind;
+    const scope = item.artifact.kind === "html"
+      ? (item.artifact.viewKey || "legacy")
+      : item.artifact.kind === "excel"
+        ? (item.artifact.sheetName || "")
+        : item.artifact.kind === "pdf" || item.artifact.kind === "office"
+          ? String(item.artifact.pageNumber || "")
+          : "";
+    return "artifact:" + id + (scope ? ":" + scope : "");
+  }
   return "browser:" + urlWithoutHash(item.pageUrl || "") + ":" + (item.documentId || "");
 }
 
@@ -157,7 +182,11 @@ export function groupItems(items: AnnotationItem[], sessionId: string | null, t:
       } else if (item.artifact) {
         kind = "artifact";
         const name = item.artifact.filePath ? (item.artifact.filePath.split(/[\\/]/).pop() || "") : (item.artifact.resourceAddress || t("attachment.groupArtifact"));
-        label = name;
+        let scope = "";
+        if (item.artifact.kind === "html") scope = item.artifact.viewLabel || "";
+        else if (item.artifact.kind === "excel") scope = item.artifact.sheetName || "";
+        else if ((item.artifact.kind === "pdf" || item.artifact.kind === "office") && item.artifact.pageNumber) scope = t("artifacts.page", { n: item.artifact.pageNumber });
+        label = scope ? name + " · " + scope : name;
       } else {
         label = item.pageTitle || item.pageUrl || t("attachment.groupBrowser");
       }

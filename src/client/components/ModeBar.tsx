@@ -59,7 +59,7 @@ export function ModeBar({ controller, state, t }: { controller: PinpointControll
   };
 
   const kind = surface?.kind === "artifact" ? surface.info.kind : "browser";
-  const surfaceRect = surface?.rect;
+  const surfaceRect = surface?.visibleRect ?? surface?.rect;
   let defaultStyle: React.CSSProperties = {};
   if (surfaceRect && typeof window !== "undefined") {
     const half = Math.min(190, Math.max(100, surfaceRect.width / 2));
