@@ -1,6 +1,8 @@
-# 验证记录（v0.1.1）
+# 验证记录（v0.1.2）
 
 本文件记录 `dsh-pinpoint` 的实际验证结果。未执行的场景保持未验证，不以代码审查、DOM 源码核对或平台推断代替真实交互验收。
+
+> 版本说明（2026-12-29）：当前补丁版本 `v0.1.2` 沿用 `v0.1.1` 的全部功能范围，修复 Windows 首轮确认的 PIN-WIN-01（成果物批注入口越界）与 PIN-WIN-02（图片画笔未进入模型可见上下文），并同步版本号与文档。下文标注 `v0.1.1` 的记录为发布前/首轮实测历史；修复后的 macOS 与 Windows 隔离实例复测均通过，见 4.9。
 
 ## 1. 环境
 
@@ -9,7 +11,7 @@
 | 验证主机 | macOS 27.3（Build 26C62），arm64 |
 | Node / pnpm | Node v24.19.0 / pnpm 11.28.11 |
 | DSH | `0.4.0-rc.1`（本机 Desktop 安装包） |
-| 插件版本 | `v0.1.1`（`package.json` `0.1.1`） |
+| 插件版本 | `v0.1.2`（`package.json` `0.1.2`；`v0.1.1` 的补丁版本，修复 PIN-WIN-01/02） |
 | 隔离 Web profile | `.pinpoint-test-home`（`pinpoint-mac`，通过 Plugins → Add plugin 安装） |
 | 隔离 Desktop profile | `.pinpoint-desktop-home`（早期 Desktop 验证）；`.pinpoint-goal-home` + `.pinpoint-goal-userdata`（Codex 风格 UI 与成果物补充验证）；`.pinpoint-verify-home` + `.pinpoint-verify-userdata`（停用、卸载与 Office 原生恢复验证）；`.pinpoint-send-home` + `.pinpoint-send-userdata`（浏览器/回复文字批注本地模拟模型发送）；`.pinpoint-artifact-send-home` + `.pinpoint-artifact-send-userdata`（成果物批注本地模拟模型发送）；`.pinpoint-pdf-home` + `.pinpoint-pdf-userdata`（多页 PDF 验证）；`.pinpoint-static-home` + `.pinpoint-static-userdata`（静态安全 HTML 预览验证）；`.pinpoint-error-home` + `.pinpoint-error-userdata`（模型错误与重试验证）；`.pinpoint-textmodel-home` + `.pinpoint-textmodel-userdata`（纯文本模型降级验证）；`.pinpoint-remain-home` + `.pinpoint-remain-userdata`（PDF/DOCX/HTML 批注发送验证）；`.pinpoint-fix-home` + `.pinpoint-fix-userdata`（PIN-WIN-01/02 修复后的多页 PDF 与图片画笔自动化复测） |
 
@@ -165,7 +167,7 @@
 | A20 图片灯箱 | 部分通过 | 部分通过（首轮 + PIN-WIN-02 修复后复测通过） | 实际区域拖框与画笔打开编辑器、区域与画笔保存并落盘（image-region，imageRect）已验证，已通过本地模拟模型发送并带 imageRect/natural dimensions 及修复后的 Strokes 路径（macOS 4.9 复测）；模式条底部定位与拖动/Home 已测；未验证原图或标注后 PNG、编辑/删除。Windows 首轮区域保存、画笔保存与原图不变通过；修复后 Windows 复测画笔路径进入模型上下文通过 |
 | A21 回复文字与站点扩展 | 部分通过 | 部分通过（首轮） | 站点逐站授权、声明、对象选择、弹层 UI 已实测（持久化为此前记录）；回复文字选择条“引用文本/批注”、保存、发送上下文（Reply anchor）、已发送卡与回跳高亮已实测；站点撤销与外部真实模型未验。Windows 首轮验证了回复文字选择、保存、发送与回跳；站点扩展未测 |
 | A22 双平台一致性 | 部分（仅 macOS 部分） | 部分通过（首轮 + 修复后复测） | 共用同一代码/产物/协议；Windows 首轮验证了 100%/125%/150% 缩放、主题、IME 组合态与含空格/中文路径；PIN-WIN-01/02 修复后 Windows 隔离复测通过，但 A1–A21 仍有未测项，未完成整机回归 |
-| A23 版本与文档一致性 | 通过 | 不适用 | 自动化 metadata 测试：版本 0.1.1/v0.1.1、FR-01～FR-21、A1–A24、本地链接、图标/详情、无两段式项目版本 |
+| A23 版本与文档一致性 | 通过 | 不适用 | 自动化 metadata 测试：版本 0.1.2/v0.1.2、FR-01～FR-21、A1–A24、本地链接、图标/详情、无两段式项目版本 |
 | A24 安装与插件元数据 | 部分通过 | 部分通过（首轮） | macOS Desktop 与 Web 隔离 profile 均通过 UI 本地目录安装、启用、显示元数据/图标/详情、运行中；Desktop 停用与卸载已验证，Web 未执行卸载。Windows 首轮在隔离 profile 通过“添加插件”安装同一 v0.1.1 并运行；未执行卸载与 Office 原生恢复 |
 
 ## 6. 未验证项与诚实结论
@@ -176,4 +178,4 @@
 - 测试过程中发现并修复的真实问题：原胶囊固定定位在输入卡片上方会压住空会话标题，已改为进入 composer 卡片附件流；4 条待发时列表弹层顶部溢出视口（修复前 y=-104），已按可用高度限制并内部滚动；从列表编辑时弹层未关闭，已随编辑器/批注模式关闭；PDF 重新编辑时旧选区矩形随缩放/滚动错位，改为按页码+选中文字实时计算文本层 Range 矩形并瞬时滚动；Excel 编辑器原先只锚定预览左上角，改为读取 `.luckysheet-cell-selected` 选区；模式条在短预览（如图片）上被编辑器遮挡，改为固定在预览 pane 底部；超过 2 条时最新批注不显示在胶囊中，改为显示最新两条；Windows 首轮报告发现多页 PDF/Word 回退入口越界（PIN-WIN-01）与图片画笔上下文缺笔迹（PIN-WIN-02），两处已修复并在 macOS 隔离实例自动化复测，见 4.9。
 - 本轮通过本地模拟模型进一步发现并修复：发送后待发胶囊不随 Host 清空而更新（已发送卡挂载时刷新 pending 并重试）；DSH 助手节点使用 `assistant-step` 导致回复芯片与回复文字增强不生效（选择器同时支持两种 flow kind）；内置引用操作抢占选区导致 Pinpoint 批注动作不可见（改注册到公开 `conversation.chat.selection-actions` 子槽）；发送后截图缓存删除导致已发送卡片缩略图破图（改用占位图标）；已发送浏览器目标的芯片定位只有滚动没有高亮（新增 `highlightRect` 短暂描边）。
 - 早期修复记录仍然有效：存储领域名必须匹配 DSH `UNIT_NAME_RE`（`dsh_pinpoint`）；`storageDomain` 晚于插件 apply 就绪时需提升为 durable；`--dsw-alias-bg-overlay` 不适合做面板底色；门户层级提升避免编辑器被附件卡遮挡。
-- 结论：实现已落地，自动化 79 项与 verify 通过，macOS 的浏览器主循环、核心成果物（PDF/DOCX/PPTX/Excel/HTML/图片保存落盘与本地模拟模型发送）、站点扩展、Codex 风格待发与已发送卡片、截图策略设置与发送筛除、纯文本模型降级、模型错误/重试去重、页面/回复文字批注发送与回复芯片回跳、浅色主题与英文界面、停用/卸载 UI 清理与 Office 原生预览恢复已有实机证据（发送使用本地 OpenAI 兼容模拟模型）；Windows 端首轮报告与 252 个证据文件、修复后复测证据已通过 UU 远程同步回本机，PIN-WIN-01/02 修复后已在 macOS 与 Windows 隔离实例自动化复测通过；但 Windows 全量 A1–A24 仍有未验证项，且仍有真实外部模型等未验证项，不能声明 `v0.1.1` 全量 DoD 已完成。
+- 结论：实现已落地，自动化 79 项与 verify 通过，macOS 的浏览器主循环、核心成果物（PDF/DOCX/PPTX/Excel/HTML/图片保存落盘与本地模拟模型发送）、站点扩展、Codex 风格待发与已发送卡片、截图策略设置与发送筛除、纯文本模型降级、模型错误/重试去重、页面/回复文字批注发送与回复芯片回跳、浅色主题与英文界面、停用/卸载 UI 清理与 Office 原生预览恢复已有实机证据（发送使用本地 OpenAI 兼容模拟模型）；Windows 端首轮报告与 252 个证据文件、修复后复测证据已通过 UU 远程同步回本机，PIN-WIN-01/02 修复后已在 macOS 与 Windows 隔离实例自动化复测通过；但 Windows 全量 A1–A24 仍有未验证项，且仍有真实外部模型等未验证项，不能声明 `v0.1.2` 全量 DoD 已完成。

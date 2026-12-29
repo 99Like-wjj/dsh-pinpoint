@@ -492,7 +492,7 @@ test("api client: sends same-origin no-store requests and maps 409 to ConflictEr
         if (init?.method === "PUT") return jsonResponse({ ok: true, site: { origin: "https://a.test", enabled: true, updatedAt: 4 } });
         return jsonResponse({ ok: true, sites: [{ origin: "https://a.test", enabled: true, updatedAt: 3 }] });
       }
-      if (url.startsWith("/api/pinpoint/health")) return jsonResponse({ ok: true, version: "0.1.1", storage: "durable" });
+      if (url.startsWith("/api/pinpoint/health")) return jsonResponse({ ok: true, version: "0.1.2", storage: "durable" });
       return jsonResponse({ ok: false, error: "not-found" }, 404);
     }) as typeof fetch;
     const api = createApi();
@@ -570,7 +570,7 @@ function memoryApi(initial: Record<string, PendingBatch | null> = {}) {
     async getSites() { return []; },
     async putSite(body) { return { ...site, origin: body.origin, enabled: body.enabled, updatedAt: 2 }; },
     async putSiteDeclaration() { return site; },
-    async getHealth() { return { ok: true, version: "0.1.1", storage: "durable" }; },
+    async getHealth() { return { ok: true, version: "0.1.2", storage: "durable" }; },
   };
   return {
     api, pending, calls,

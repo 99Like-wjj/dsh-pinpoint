@@ -1115,7 +1115,7 @@ test("apply: registers authenticated route/prompt/pre-step, cleans orphan shots 
     const peer = { id: "peer" };
     const health = await callHandler(route.handler, makeReqs("GET", "/api/pinpoint/health"), peer);
     assert.equal(health.status, 200);
-    assert.deepEqual(health.json<HealthView>(), { ok: true, version: "0.1.1", storage: "durable" });
+    assert.deepEqual(health.json<HealthView>(), { ok: true, version: "0.1.2", storage: "durable" });
 
     // the registered pre-step listener attaches the pending snapshot exactly once
     await callHandler(route.handler, makeReqs("PUT", "/api/pinpoint/pending", { sessionId: "s-1", expectedRevision: 0, id: "snap-apply", items: [browserItem({ id: "apply-1" })] }), peer);
@@ -1374,11 +1374,11 @@ test("Route: authentication, health, unknown routes, no-store and body limits", 
       assert.equal(unauthorizedUnknown.status, 401);
       const health = await callHandler(host.handler, makeReqs("GET", "/api/pinpoint/health"), peer);
       assert.equal(health.status, 200);
-      assert.deepEqual(health.json<HealthView>(), { ok: true, version: "0.1.1", storage: "memory" });
+      assert.deepEqual(health.json<HealthView>(), { ok: true, version: "0.1.2", storage: "memory" });
       assert.equal(health.headers["cache-control"], "no-store");
       assert.equal(health.headers["content-type"], "application/json; charset=utf-8");
       const durableHealth = await callHandler(durableHost.handler, makeReqs("GET", "/api/pinpoint/health"), peer);
-      assert.deepEqual(durableHealth.json<HealthView>(), { ok: true, version: "0.1.1", storage: "durable" });
+      assert.deepEqual(durableHealth.json<HealthView>(), { ok: true, version: "0.1.2", storage: "durable" });
       const admittedHealth = await callHandler(admitHost.handler, makeReqs("GET", "/api/pinpoint/health"));
       assert.equal(admittedHealth.status, 200);
       assert.equal(admitted, 1);
@@ -1758,12 +1758,12 @@ test("Host: health reflects storageMode change after promoteStorage", async () =
     const peer = { id: "peer" };
     try {
       const before = await callHandler(host.handler, makeReqs("GET", "/api/pinpoint/health"), peer);
-      assert.deepEqual(before.json<HealthView>(), { ok: true, version: "0.1.1", storage: "memory" });
+      assert.deepEqual(before.json<HealthView>(), { ok: true, version: "0.1.2", storage: "memory" });
       await host.store.savePending({ sessionId: "s-health", expectedRevision: 0, items: asItems([browserItem({ id: "h1" })]) });
       const domain = createFakeStorageDomain();
       assert.equal(await host.store.promoteStorage(domain as unknown as StorageDomainLike), true);
       const after = await callHandler(host.handler, makeReqs("GET", "/api/pinpoint/health"), peer);
-      assert.deepEqual(after.json<HealthView>(), { ok: true, version: "0.1.1", storage: "durable" });
+      assert.deepEqual(after.json<HealthView>(), { ok: true, version: "0.1.2", storage: "durable" });
       const got = await callHandler(host.handler, makeReqs("GET", "/api/pinpoint/pending?sessionId=s-health"), peer);
       assert.equal(got.json<PendingGetView>().batch?.items[0]?.id, "h1");
     } finally {
@@ -1819,7 +1819,7 @@ test("apply: late-ready storageDomain/webServer/systemPrompt are picked up via c
     assert.equal(route.path, "/api/pinpoint");
     assert.equal(route.auth, "required");
     const health = await callHandler(route.handler, makeReqs("GET", "/api/pinpoint/health"), { id: "peer" });
-    assert.deepEqual(health.json<HealthView>(), { ok: true, version: "0.1.1", storage: "durable" });
+    assert.deepEqual(health.json<HealthView>(), { ok: true, version: "0.1.2", storage: "durable" });
 
     const dispose = state.disposers[0];
     assert.ok(dispose);

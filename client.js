@@ -1,10 +1,10 @@
-/* dsh-pinpoint client bundle v0.1.1. React is provided by the DSH host module table. */
+/* dsh-pinpoint client bundle v0.1.2. React is provided by the DSH host module table. */
 window.__ModuleLoader__.load({
   id: "dsh-pinpoint",
   factory(require) {
     const module = { exports: {} };
     const exports = module.exports;
-/* dsh-pinpoint client bundle v0.1.1 */
+/* dsh-pinpoint client bundle v0.1.2 */
 "use strict";
 var __create = Object.create;
 var __defProp = Object.defineProperty;

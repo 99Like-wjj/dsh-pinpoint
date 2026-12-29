@@ -6,13 +6,13 @@
 
 - 项目 / npm 包名：`dsh-pinpoint`。
 - 显示名：`Pinpoint 页面批注`；副标题：`Codex 风格的内置浏览器批注`。
-- 需求基线：[docs/REQUIREMENTS.md](docs/REQUIREMENTS.md)（v0.1.1）；技术设计：[docs/DESIGN.md](docs/DESIGN.md)（v0.1.1）；调研附录：[docs/RESEARCH.md](docs/RESEARCH.md)；用户指南：[docs/USER-GUIDE.md](docs/USER-GUIDE.md)；验证记录：[docs/VERIFICATION.md](docs/VERIFICATION.md)。按 DSH 插件规范，`docs/DETAIL.md` 与 `docs/DETAIL.zh.md` 是只含一张特性图的本地化插件详情页。
+- 需求基线：[docs/REQUIREMENTS.md](docs/REQUIREMENTS.md)（v0.1.2）；技术设计：[docs/DESIGN.md](docs/DESIGN.md)（v0.1.2）；调研附录：[docs/RESEARCH.md](docs/RESEARCH.md)；用户指南：[docs/USER-GUIDE.md](docs/USER-GUIDE.md)；验证记录：[docs/VERIFICATION.md](docs/VERIFICATION.md)。按 DSH 插件规范，`docs/DETAIL.md` 与 `docs/DETAIL.zh.md` 是只含一张特性图的本地化插件详情页。
 - 需求、范围、平台或排期变化，先更新需求与技术设计，再改实现与测试；不要只改代码让文档过时。
-- 当前交付版本为 `v0.1.1`；实现、macOS 自测与 Windows 首轮/修复后复测已落地（Windows 首轮部分可用，PIN-WIN-01/02 修复后在 macOS 与 Windows 隔离实例自动化复测通过；Windows 全量 A1–A24 仍有未验证项），实际状态与未验证项以 [docs/VERIFICATION.md](docs/VERIFICATION.md) 为准。
+- 当前交付版本为 `v0.1.2`；实现、macOS 自测与 Windows 首轮/修复后复测已落地（Windows 首轮部分可用，PIN-WIN-01/02 修复后在 macOS 与 Windows 隔离实例自动化复测通过；Windows 全量 A1–A24 仍有未验证项），实际状态与未验证项以 [docs/VERIFICATION.md](docs/VERIFICATION.md) 为准。
 
 ## 2. 版本号规则
 
-- 项目版本、文档版本与发布标签必须使用三段式语义化版本 `MAJOR.MINOR.PATCH`：文档与标签写 `v0.1.1`，`package.json` 与插件清单写 `0.1.1`。
+- 项目版本、文档版本与发布标签必须使用三段式语义化版本 `MAJOR.MINOR.PATCH`：文档与标签写 `v0.1.2`，`package.json` 与插件清单写 `0.1.2`。
 - 禁止省略 PATCH 段；任何项目版本号都必须完整写成三段式。预发布后缀只能加在三段之后，例如 `0.2.0-rc.1`。
 - 兼容的新功能递增 MINOR，修复、文档修订或打包修订递增 PATCH，破坏性变更递增 MAJOR；`0.x` 阶段仍保留 MINOR/PATCH 区分，不省略 PATCH。
 - 发布前同步更新 `package.json`、`cordis.patch.yml`（如涉及）、locale 元数据、README、PRD、技术设计与用户指南中的版本；改动后搜索确认没有两段式版本残留。
@@ -20,8 +20,8 @@
 
 ## 3. 本期范围
 
-- `v0.1.1` 一次完成 PRD 的 FR-01 至 FR-21 与全部非功能需求，包括浏览器元素/区域/文字批注、Adjust、编号标记、附件卡、发送、截图、持久化、回复芯片、HTML/PDF/Word/PPT/Excel/图片成果物、回复文字批注、站点扩展 API 与 macOS/Windows 双平台交付。
-- 不允许把 PRD 中的任何 FR 推迟到后续版本或改称“后续增强”。工作包 W0–W8 只是实现顺序与依赖分组；所有工作包完成前不发布 `v0.1.1`。
+- `v0.1.2` 一次完成 PRD 的 FR-01 至 FR-21 与全部非功能需求，包括浏览器元素/区域/文字批注、Adjust、编号标记、附件卡、发送、截图、持久化、回复芯片、HTML/PDF/Word/PPT/Excel/图片成果物、回复文字批注、站点扩展 API 与 macOS/Windows 双平台交付。
+- 不允许把 PRD 中的任何 FR 推迟到后续版本或改称“后续增强”。工作包 W0–W8 只是实现顺序与依赖分组；所有工作包完成前不发布 `v0.1.2`。
 - 发现某项需求无法在某个平台实现时，先记录具体条件、失败证据与可选方案，告知用户并更新设计；不得静默降范围或复制两套产品。
 - 明确不做：DSH Web、Linux、外部 Chrome/Edge 扩展、代码 diff 行内评论、语音输入、AI 建议提示词、自由画布、直接修改源码。站点扩展 API 属于本期，但只能默认关闭、逐站授权。
 
@@ -85,5 +85,5 @@
 
 - README 说明定位、当前版本、安装方式、平台、本期范围与已知限制；`docs/USER-GUIDE.md` 写用户指南；`docs/DETAIL.md` / `docs/DETAIL.zh.md` 按 DSH 规范只放一张特性图；`docs/VERIFICATION.md` 记录真实自测证据与未验证项；PRD/技术设计/用户指南与实现保持一致。
 - PRD 的 FR、验收场景、DoD 与设计的工作包随范围变化同步更新；更新文档时保留历史调研附录的说明，但不得用旧调研结论覆盖当前需求与排期。
-- 发布前确认：FR-01～FR-21 全部完成、A1–A24 在两端通过、自动化测试通过、插件元数据/图标/详情完整、卸载无残留、版本号为三段式 `0.1.1` / `v0.1.1`。
+- 发布前确认：FR-01～FR-21 全部完成、A1–A24 在两端通过、自动化测试通过、插件元数据/图标/详情完整、卸载无残留、版本号为三段式 `0.1.2` / `v0.1.2`。
 - 许可证与 npm 发布尚未决定；未获用户明确确认前，不添加许可证、不发布 npm、不提交官方索引。

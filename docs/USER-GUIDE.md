@@ -1,6 +1,6 @@
-# Pinpoint 用户指南（v0.1.1）
+# Pinpoint 用户指南（v0.1.2）
 
-本文说明如何在 DSH Desktop 中安装和使用 Pinpoint 页面批注。当前实现版本为 `v0.1.1`；macOS 自测状态记录在 [VERIFICATION.md](./VERIFICATION.md)，Windows 实机验证暂按用户决定押后。
+本文说明如何在 DSH Desktop 中安装和使用 Pinpoint 页面批注。当前实现版本为 `v0.1.2`；macOS 自测、Windows 首轮实机报告与 PIN-WIN-01/02 修复后复测状态记录在 [VERIFICATION.md](./VERIFICATION.md)，Windows 全量验收的其余未验证项仍在其中保留。
 
 ## 1. 安装与启用
 

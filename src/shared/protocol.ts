@@ -1,4 +1,4 @@
-export const PINPOINT_VERSION = "0.1.1";
+export const PINPOINT_VERSION = "0.1.2";
 export const API_PREFIX = "/api/pinpoint";
 export const SOURCE_KIND = "dsh-pinpoint";
 export const CHAT_NODE_KIND = "pinpoint-annotations";

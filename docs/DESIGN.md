@@ -1,10 +1,10 @@
-# dsh-pinpoint 技术设计（v0.1.1）
+# dsh-pinpoint 技术设计（v0.1.2）
 
-- 状态：Review（按 v0.1.1 全量范围与 macOS / Windows 双平台要求修订）
-- 版本：v0.1.1
+- 状态：Review（按 v0.1.2 全量范围与 macOS / Windows 双平台要求修订）
+- 版本：v0.1.2
 - 日期：2026-12-28
 - 依据：DSH 0.4.0-rc.1 本机安装包源码/文档、Codex 2026-12-24 桌面版取证、[需求设计](./REQUIREMENTS.md)、[调研附录](./RESEARCH.md)、[开发规范](../AGENTS.md)
-- 范围：同一版本 `v0.1.1` 一次实现 FR-01 至 FR-21；不按功能分批发布。
+- 范围：同一版本 `v0.1.2` 一次实现 FR-01 至 FR-21；不按功能分批发布。
 
 ## 1. 约束与设计原则
 
@@ -12,7 +12,7 @@
 2. **不改核心**：只使用公开 slot 与服务；对 DSH 内部 DOM（浏览器 toolbar、webview 元素、右侧栏、聊天回复文本）的依赖全部集中在适配层，带能力探测和回退。
 3. **宿主渲染，页面只探测**：评论框、编号标记、模式条、选框、Adjust 与回复芯片增强尽量渲染在宿主 `shell.overlay` 中；注入网页的脚本只做元素查询、几何测量、样式探测和选区读取，不创建业务 UI DOM。这样可以避开页面 CSS/CSP 与原生 `<dialog>` 遮挡（`dsh-browser-mark-z` 已验证）。
 4. **会话日志是唯一事实源**：发出去的批注必须能从 DSH 会话日志的消息（文本/`source` 元数据）重建；不新增未知 Session 事件类型；发送前的待发状态才放插件存储。
-5. **全量范围，统一协议**：本期 `v0.1.1` 一次交付浏览器批注、Adjust、文字选区、成果物、回复文字与站点扩展；页面、成果物和回复文字共用队列、编号与 MessageBuilder。实现顺序按依赖拆分，但不拆版本、不延期需求。
+5. **全量范围，统一协议**：本期 `v0.1.2` 一次交付浏览器批注、Adjust、文字选区、成果物、回复文字与站点扩展；页面、成果物和回复文字共用队列、编号与 MessageBuilder。实现顺序按依赖拆分，但不拆版本、不延期需求。
 6. **单产品、单代码库、双平台**：默认交付一份纯 JavaScript/TypeScript 插件包；macOS 与 Windows 的差异集中在 `src/platform/` 和少量适配器中，不复制业务逻辑，不拆成两套产品。
 7. **安全失败**：任何增强都从降级开始设计；缺接口/无 WebView/无存储/无视觉模型/无转换引擎都有可理解的退化，不丢用户输入。
 
@@ -59,7 +59,7 @@
 ```text
 dsh-pinpoint/
   AGENTS.md                   # 项目级开发规范（版本、双平台、范围、安全、测试）
-  package.json                # name: dsh-pinpoint; version 0.1.1; type: module; dsh.bundle.patch; dsh.client
+  package.json                # name: dsh-pinpoint; version 0.1.2; type: module; dsh.bundle.patch; dsh.client
   cordis.patch.yml            # - insert: [{ id: dsh-pinpoint, name: dsh-pinpoint }]
   index.js                    # Host 构建产物（由 src/host 打包）
   client.js                   # Client 构建产物：window.__ModuleLoader__.load({ id: "dsh-pinpoint", factory(require) {...} })
@@ -133,7 +133,7 @@ dsh-pinpoint/
 ```json
 {
   "name": "dsh-pinpoint",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "private": true,
   "type": "module",
   "exports": {
@@ -156,7 +156,7 @@ dsh-pinpoint/
 ```
 
 - `engines.dsh` 需要按 dsh-doc 的 `references/dsh-version.md` 写兼容范围（预期 `^0.4.0-rc.1`；W1 中核对写法与当前 DSH 版本解析）。
-- 版本号固定为三段式：`package.json` 写 `0.1.1`，文档与发布标签写 `v0.1.1`；禁止两段式项目版本。后续按 [AGENTS.md](../AGENTS.md) 的 SemVer 规则递增。
+- 版本号固定为三段式：`package.json` 写 `0.1.2`，文档与发布标签写 `v0.1.2`；禁止两段式项目版本。后续按 [AGENTS.md](../AGENTS.md) 的 SemVer 规则递增。
 - 插件包不包含平台特定二进制；默认一份包同时服务 macOS 与 Windows。如果后续确需平台安装产物，仍使用同一包名、版本与核心代码，只改变平台打包/分发，不复制业务逻辑。
 - 命名定稿（2026-12-28）：项目/包名 `dsh-pinpoint`，显示名“Pinpoint 页面批注”，副标题“Codex 风格的内置浏览器批注”；README、`meta.title`、`meta.description`、插件详情与后续 npm 描述保持一致。
 - Host 侧的宿主服务用 `ctx.get(...)` 或声明 `export const inject = [...]`；`webServer`、`storageDomain`、`attachments`、`systemPrompt` 都是可选依赖时用安全检查降级。
@@ -509,7 +509,7 @@ async function onPreStep(payload, next) {
 
 ## 8. 模型上下文与提示词
 
-### 8.1 文本格式（v0.1.1）
+### 8.1 文本格式（v0.1.2）
 
 ```text
 ## Page annotations（dsh-pinpoint）
@@ -609,7 +609,7 @@ User note: 这句应改成“按年付费可节省 20%，随时可取消”。
 3. 观察模型请求：确认用户原文、批注上下文、Adjust before → after、成果物定位字段与图片块；用无视觉模型/切换模型验证降级；检查 token 预算。
 4. 检查会话日志重放：刷新页面/重启 DSH 后聊天卡与待发送恢复；切换会话/标签/成果物隔离；回复芯片可回跳且目标不存在时给出提示。
 5. 崩溃/错误检查：两端 DevTools console 均无未捕获异常；卸载后无残留监听、定时器、DOM 增强和临时文件。
-6. 兼容性矩阵：macOS 与 Windows 均为必须；DSH Web 仅验证禁用与不注入；任一必需平台未验证或未通过不得发布 `v0.1.1`。
+6. 兼容性矩阵：macOS 与 Windows 均为必须；DSH Web 仅验证禁用与不注入；任一必需平台未验证或未通过不得发布 `v0.1.2`。
 
 ### 11.3 可访问性与文案校验
 
@@ -618,21 +618,21 @@ User note: 这句应改成“按年付费可节省 20%，随时可取消”。
 
 ## 12. 里程碑与工作包
 
-以下工作包都在同一个 `v0.1.1` 发布前完成。它们是实现顺序与依赖分组，不是按功能分批交付；中间状态不对外发布。估算按单条主线的人工投入，Windows 验收环境准备与视觉走查另计；可并行项是 W5 与 W6 的独立适配器、W8 的自动化与文档。
+以下工作包都在同一个 `v0.1.2` 发布前完成。它们是实现顺序与依赖分组，不是按功能分批交付；中间状态不对外发布。估算按单条主线的人工投入，Windows 验收环境准备与视觉走查另计；可并行项是 W5 与 W6 的独立适配器、W8 的自动化与文档。
 
 | 工作包 | 内容 | 粗估（人日） | 产出 / 退出标准 |
 |---|---|---|---|
-| W0 需求与方案 | PRD v0.1.1、技术设计、README、`AGENTS.md`、双平台核对与排期 | 本轮完成 | 文档一致；FR-01～FR-21 全在本期；版本、范围、平台规则明确 |
+| W0 需求与方案 | PRD v0.1.2、技术设计、README、`AGENTS.md`、双平台核对与排期 | 本轮完成 | 文档一致；FR-01～FR-21 全在本期；版本、范围、平台规则明确 |
 | W1 双平台能力探针 | 在 macOS 与 Windows 的隔离 profile 验证 webview 发现、工具栏回退、executeJavaScript、capturePage、storageDomain、attachments、pre-step、documentPreviews、聊天文本交互、站点桥与 Office 引擎；核对公开助手回复渲染 hook | 2–3 | macOS/Windows 均有 GO/NO-GO 与选择器/API 记录；每个 NO-GO 有替代方案；修复平台环境门槛 |
-| W2 工程基线与共享协议 | package/manifest 0.1.1、构建/测试跨平台脚本、protocol/limits/sanitize/reply/artifacts/site-extension、平台适配骨架 | 2–3 | 纯 Node 构建、校验与单测通过；无平台专有脚本；协议测试覆盖边界与恶意输入 |
+| W2 工程基线与共享协议 | package/manifest 0.1.2、构建/测试跨平台脚本、protocol/limits/sanitize/reply/artifacts/site-extension、平台适配骨架 | 2–3 | 纯 Node 构建、校验与单测通过；无平台专有脚本；协议测试覆盖边界与恶意输入 |
 | W3 Host 核心与发送管线 | PendingStore、ShotStore、认证路由、MessageBuilder、Guidance、ReplyParser、pre-step 提交确认、站点授权 | 4–5 | 保存→发送→模型上下文→成功清理/失败保留闭环；多会话隔离与不重复附带通过测试 |
 | W4 浏览器批注主循环 | 控制器、webview/工具栏适配、PageProbe、元素/区域/文字选区、编辑器、编号标记、模式条、附件卡、截图、聊天卡、持久化、设置、i18n、a11y、插件元数据 | 6–8 | macOS 上 A1–A12、A16、A23、A24 通过；Windows 在 W8 复验；可本地安装 |
 | W5 Codex 对齐能力 | Adjust 实时样式与回滚/来源、文字选区收口、Space/隐藏/移动/丢弃确认、回复点名芯片与回跳 | 3–4 | A13–A15 通过；回滚完整、芯片解析安全；不依赖模型遵循格式才能使用 |
 | W6 成果物批注 | 统一成果物模型与队列、HTML 预览、PDF/Office 文本层、Excel 区域、图片灯箱 | 8–10 | A17–A20 通过；复用同一 MessageBuilder/编号/截图策略；Office 引擎在两端可用或有明确降级 |
 | W7 回复文字与站点扩展 | 旧回复选区批注、回复文字回跳、站点声明桥、逐站授权/撤销、默认关闭与安全校验 | 4–5 | A21 通过；未授权标准模式不受影响；声明不可执行、不可覆盖系统指令 |
-| W8 双平台适配、验收与发布 | 平台路径/原子写入/快捷键/IME/DPI 适配；macOS 与 Windows 全量 A1–A24；自动化、卸载清理、图标、详情、用户指南、最终发布 | 6–8 | DoD 全部勾选；两端证据齐全；产出可本地安装的 `v0.1.1` 插件与文档 |
+| W8 双平台适配、验收与发布 | 平台路径/原子写入/快捷键/IME/DPI 适配；macOS 与 Windows 全量 A1–A24；自动化、卸载清理、图标、详情、用户指南、最终发布 | 6–8 | DoD 全部勾选；两端证据齐全；产出可本地安装的 `v0.1.2` 插件与文档 |
 
-合计粗估约 35–46 人日（可并行项会缩短日历工期）。在确认可用人力与 Windows 验收环境前，不把该估算写成具体承诺日期。**工作包不改变需求优先级：W1–W8 全部完成才发布 `v0.1.1`。**
+合计粗估约 35–46 人日（可并行项会缩短日历工期）。在确认可用人力与 Windows 验收环境前，不把该估算写成具体承诺日期。**工作包不改变需求优先级：W1–W8 全部完成才发布 `v0.1.2`。**
 
 **下一步**：先执行 W1。在 macOS 与 Windows 各建一个隔离测试 profile，记录实际 DSH 0.4.0-rc.1 的 webview/slot/存储/文档预览/回复渲染/Office 引擎行为与 GO/NO-GO，再按 W2→W3→W4 的依赖开始编码；W5–W8 在各自依赖满足后并行推进，任何一项未完成都保持发布阻断状态。
 

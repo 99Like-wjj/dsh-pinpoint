@@ -1,4 +1,4 @@
-/* dsh-pinpoint host bundle v0.1.1 - built from src/host */
+/* dsh-pinpoint host bundle v0.1.2 - built from src/host */
 var __defProp = Object.defineProperty;
 var __export = (target, all) => {
   for (var name in all)
@@ -6,7 +6,7 @@ var __export = (target, all) => {
 };
 
 // src/shared/protocol.ts
-var PINPOINT_VERSION = "0.1.1";
+var PINPOINT_VERSION = "0.1.2";
 var API_PREFIX = "/api/pinpoint";
 var SOURCE_KIND = "dsh-pinpoint";
 var LIMITS = {
