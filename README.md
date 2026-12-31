@@ -2,7 +2,7 @@
 
 **Pinpoint 页面批注** · Codex 风格的内置浏览器批注 —— 为 DeepSeek Harness（DSH）Desktop 的侧栏内置浏览器、成果物预览和旧回复文字提供批注体验：指向元素、框选区域或选择文字，写清修改意图，必要时用 Adjust 临时预览样式，批注随下一条消息交给 Agent，并可在回复中按编号回跳。
 
-> 状态：`v0.1.3` 已落地，修复成果物批注按 HTML 页面视图/Excel 工作表绑定、侧栏收起与过渡后批注层残留、PDF 实时标记、异步旧结果回写、图片内容框映射等缺陷（详见 [VERIFICATION.md](./docs/VERIFICATION.md) 4.10）。自动化 85 项与 `verify` 通过；macOS 隔离 Desktop 已在 `0.4.1-alpha.1` 上完成多页 HTML/PDF/Excel/图片与收起生命周期自测，但本轮未在 `0.4.0-rc.1` 或 Windows 上重跑，Windows 全量 A1–A24 未验证项与全量 DoD 仍未完成。
+> 状态：`v0.1.3` 已落地，修复成果物批注按 HTML 页面视图/Excel 工作表绑定、侧栏收起与过渡后批注层残留、PDF 实时标记、异步旧结果回写、图片内容框映射等缺陷（详见 [VERIFICATION.md](./docs/VERIFICATION.md) 4.10），并修复常驻全屏 portal 根节点抵消 macOS 窗口拖动区域的问题（见 4.11）。自动化 86 项与 `verify` 通过；macOS 隔离 Desktop 已在 `0.4.1-alpha.1` 上完成多页 HTML/PDF/Excel/图片与收起生命周期自测，窗口拖动修复完成整窗 no-drag 覆盖与浮层几何核对（原生拖窗手势因主机缺少辅助功能权限未自动化），但本轮未在 `0.4.0-rc.1` 或 Windows 上重跑，Windows 全量 A1–A24 未验证项与全量 DoD 仍未完成。
 
 ## 功能范围
 
@@ -17,6 +17,7 @@
 - HTML、PDF、Word、PPT、Excel 与图片预览批注；
 - HTML 内部页面按稳定 viewKey 绑定、Excel 按工作表绑定：切页/切表/收起预览时旧选框与编号立即隐藏，不串页、不残留到聊天区；
 - 全屏切换与侧栏过渡期间批注层跟随可见区域，收起后立即清理，重新展开恢复当前视图标记；
+- 常驻批注浮层不覆盖 macOS 窗口拖动带，不阻断窗口拖动；
 - 受控、默认关闭、逐站授权的站点扩展 API；
 - macOS 与 Windows 共用的一份跨平台插件包、同一协议与同一业务代码。
 

@@ -56,7 +56,10 @@
 
 .pin-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
-.pin-portal-root { position: fixed; inset: 0; z-index: 1100; pointer-events: none; }
+/* DSH 在 macOS 上给 body 的直接子元素统一加 -webkit-app-region:no-drag，并按几何区域
+ * 扣除窗口拖动带。常驻 portal 根节点只能占 0×0，不能铺满视口；所有实际浮层子元素
+ * 都是 position:fixed 并自行定位，不依赖根节点的尺寸。 */
+.pin-portal-root { position: fixed; left: 0; top: 0; width: 0; height: 0; z-index: 1100; pointer-events: none; }
 
 /* ---------- stage, target highlights and markers ---------- */
 .pin-stage { position: fixed; z-index: 1; pointer-events: none; overflow: hidden; }

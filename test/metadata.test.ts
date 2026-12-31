@@ -22,6 +22,22 @@ test("package version, exports and DSH manifest are complete", async () => {
   }
 });
 
+test("overlay portal root stays zero-sized so macOS window drag regions remain usable", async () => {
+  const css = await read("src/client/styles.css");
+  const rule = css.match(/\.pin-portal-root\s*\{([^}]*)\}/);
+  assert.ok(rule, "missing .pin-portal-root rule");
+  const body = rule[1]!;
+  assert.match(body, /position:\s*fixed/);
+  assert.match(body, /left:\s*0\b/);
+  assert.match(body, /top:\s*0\b/);
+  assert.match(body, /width:\s*0(?:px)?\b/);
+  assert.match(body, /height:\s*0(?:px)?\b/);
+  assert.ok(!/\binset\s*:/.test(body), "portal root must not span the viewport");
+
+  const built = await read("client.js");
+  assert.match(built, /\.pin-portal-root\{position:fixed;left:0;top:0;width:0;height:0;z-index:1100;pointer-events:none\}/, "built client.js is stale or portal root spans the viewport");
+});
+
 test("PRD keeps FR-01..FR-21 and A1..A24 complete", async () => {
   const prd = await read("docs/REQUIREMENTS.md");
   const frs = new Set([...prd.matchAll(/\| FR-(\d{2}) \|/g)].map((m) => m[1]));

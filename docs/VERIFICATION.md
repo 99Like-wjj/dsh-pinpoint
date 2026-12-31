@@ -2,7 +2,7 @@
 
 本文件记录 `dsh-pinpoint` 的实际验证结果。未执行的场景保持未验证，不以代码审查、DOM 源码核对或平台推断代替真实交互验收。
 
-> 版本说明（2026-12-29）：当前补丁版本 `v0.1.3` 在 `v0.1.2` 基础上修复成果物批注跨页面/跨工作表混显、侧栏收起/过渡后批注层残留、HTML 探针失联与 View 绑定、PDF 选中文本标记随滚动漂移、异步旧结果回写、Excel 工作表与 PDF/图片定位等缺陷；本次自测见 4.10。下文 4.1–4.9 为 `v0.1.1`/`v0.1.2` 历史实测记录，原样保留。
+> 版本说明（2026-12-31）：当前补丁版本 `v0.1.3` 在 `v0.1.2` 基础上修复成果物批注跨页面/跨工作表混显、侧栏收起/过渡后批注层残留、HTML 探针失联与 View 绑定、PDF 选中文本标记随滚动漂移、异步旧结果回写、Excel 工作表与 PDF/图片定位等缺陷，并修复常驻全屏 portal 根节点抵消 macOS 窗口拖动区域的问题；本次自测见 4.10、4.11。下文 4.1–4.9 为 `v0.1.1`/`v0.1.2` 历史实测记录，原样保留。
 >
 > 历史版本说明（2026-12-29）：`v0.1.2` 沿用 `v0.1.1` 的全部功能范围，修复 Windows 首轮确认的 PIN-WIN-01（成果物批注入口越界）与 PIN-WIN-02（图片画笔未进入模型可见上下文），并同步版本号与文档。修复后的 macOS 与 Windows 隔离实例复测见 4.9。
 
@@ -13,9 +13,9 @@
 | 验证主机 | macOS 27.3（Build 26C62），arm64 |
 | Node / pnpm | Node v24.19.0 / pnpm 11.28.11 |
 | DSH | 本轮 v0.1.3 自测使用本机 Desktop 安装包 `0.4.1-alpha.1`（bundled runtime `0.4.1-alpha.1`）；4.1–4.9 历史记录环境为 `0.4.0-rc.1` |
-| 插件版本 | `v0.1.3`（`package.json` `0.1.3`；修复批注视图绑定与 surface 生命周期等，见 4.10） |
+| 插件版本 | `v0.1.3`（`package.json` `0.1.3`；修复批注视图绑定与 surface 生命周期等（见 4.10）及常驻全屏 portal 抵消 macOS 窗口拖动区域（见 4.11）） |
 | 隔离 Web profile | `.pinpoint-test-home`（`pinpoint-mac`，通过 Plugins → Add plugin 安装） |
-| 隔离 Desktop profile | `.pinpoint-desktop-home`（早期 Desktop 验证）；`.pinpoint-goal-home` + `.pinpoint-goal-userdata`（Codex 风格 UI 与成果物补充验证）；`.pinpoint-verify-home` + `.pinpoint-verify-userdata`（停用、卸载与 Office 原生恢复验证）；`.pinpoint-send-home` + `.pinpoint-send-userdata`（浏览器/回复文字批注本地模拟模型发送）；`.pinpoint-artifact-send-home` + `.pinpoint-artifact-send-userdata`（成果物批注本地模拟模型发送）；`.pinpoint-pdf-home` + `.pinpoint-pdf-userdata`（多页 PDF 验证）；`.pinpoint-static-home` + `.pinpoint-static-userdata`（静态安全 HTML 预览验证）；`.pinpoint-error-home` + `.pinpoint-error-userdata`（模型错误与重试验证）；`.pinpoint-textmodel-home` + `.pinpoint-textmodel-userdata`（纯文本模型降级验证）；`.pinpoint-remain-home` + `.pinpoint-remain-userdata`（PDF/DOCX/HTML 批注发送验证）；`.pinpoint-fix-home` + `.pinpoint-fix-userdata`（PIN-WIN-01/02 修复后的多页 PDF 与图片画笔自动化复测）；`.pinpoint-test-v013/home` + `.pinpoint-test-v013/userdata`（v0.1.3 多页 HTML/PDF/Excel/图片与收起生命周期隔离自测，位于项目外置盘忽略目录，测试后可清理） |
+| 隔离 Desktop profile | `.pinpoint-desktop-home`（早期 Desktop 验证）；`.pinpoint-goal-home` + `.pinpoint-goal-userdata`（Codex 风格 UI 与成果物补充验证）；`.pinpoint-verify-home` + `.pinpoint-verify-userdata`（停用、卸载与 Office 原生恢复验证）；`.pinpoint-send-home` + `.pinpoint-send-userdata`（浏览器/回复文字批注本地模拟模型发送）；`.pinpoint-artifact-send-home` + `.pinpoint-artifact-send-userdata`（成果物批注本地模拟模型发送）；`.pinpoint-pdf-home` + `.pinpoint-pdf-userdata`（多页 PDF 验证）；`.pinpoint-static-home` + `.pinpoint-static-userdata`（静态安全 HTML 预览验证）；`.pinpoint-error-home` + `.pinpoint-error-userdata`（模型错误与重试验证）；`.pinpoint-textmodel-home` + `.pinpoint-textmodel-userdata`（纯文本模型降级验证）；`.pinpoint-remain-home` + `.pinpoint-remain-userdata`（PDF/DOCX/HTML 批注发送验证）；`.pinpoint-fix-home` + `.pinpoint-fix-userdata`（PIN-WIN-01/02 修复后的多页 PDF 与图片画笔自动化复测）；`.pinpoint-test-v013/home` + `.pinpoint-test-v013/userdata`（v0.1.3 多页 HTML/PDF/Excel/图片与收起生命周期隔离自测，位于项目外置盘忽略目录，测试后可清理）；`.pinpoint-test-drag/home` + `.pinpoint-test-drag/userdata`（DSH 0.4.1-alpha.1 窗口拖动 portal 根节点修复的隔离核对，位于仓库忽略目录，测试后已清理） |
 
 所有隔离实例都使用同一安装包和独立数据目录，未改动用户的 `~/.dsh/profiles/desktop` 或正在使用的 DSH 进程。
 
@@ -31,13 +31,13 @@
 | 检查 | 结果 |
 |---|---|
 | `npm run typecheck`（`tsc --noEmit`） | 通过，0 error |
-| `node scripts/build.mjs` | 通过；v0.1.3 构建输出 `client.js` 468,710 字节（约 457.7 KiB，超过 400KB 参考目标，作为后续优化项），`index.js` 860,811 字节（约 840.6 KiB） |
-| `node scripts/test.mjs` | 85 tests / 85 pass / 0 fail（client 35、host 22、html-bridge 3、metadata 7、platform 4、shared 14） |
+| `node scripts/build.mjs` | 通过；v0.1.3 当前构建输出 `client.js` 468,732 字节（约 457.7 KiB，超过 400KB 参考目标，作为后续优化项），`index.js` 860,811 字节（约 840.6 KiB） |
+| `node scripts/test.mjs` | 86 tests / 86 pass / 0 fail（client 35、host 22、html-bridge 3、metadata 8、platform 4、shared 14） |
 | `node scripts/verify.mjs` | 通过（typecheck、manifest、产物格式、locale、图标与全部单测） |
 
 `client.js` 较 400KB 参考目标超出约 58 KiB（v0.1.3 新增视图指纹探针、surface 可见性/过渡运行时、实时文字矩形与定位器修复）；构建仍仅对嵌入的 CSS 文本做 esbuild 压缩，客户端 JavaScript 保持可读。此前隔离 Desktop 的冒烟测试确认编辑器圆角/内边距/颜色、模式条白字蓝底圆钮、待发胶囊 36px 高度与 13px 圆角、蓝色圆形 marker、待发弹层 18px 圆角与阴影均正常，并保留真实截图。
 
-测试覆盖：协议校验与截断、`artifact.viewKey/viewLabel` 清洗与旧数据兼容、HTML 视图绑定/旧条目保守隐藏、Excel 按当前工作表隔离、分组标签包含页面/工作表、图片 object-fit 内容框换算、编号重排、PendingStore CAS/并发/重开持久化/内存降级/存储提升、ShotStore magic/宽高/路径安全/孤儿清理、MessageBuilder 字段（含 HTML View/View key）与截图策略/无视觉降级、成果物入口位置计算、图片画笔上下文与条数/点数截断、pre-step 单次附带/CAS/失败保留、认证路由契约、站点授权与声明校验、Adjust 历史/回滚、聊天卡事件注册、API 错误与 CAS、HTML postMessage 桥（令牌、方法白名单、脚本语法与 textRects）、probe 源码在最小 DOM 环境下的 viewKey 稳定性/切页变化/view 事件/可见性过滤、平台路径/原子写入、Codex 类型 chip 映射、IME 组合态判定、回复节点选择器（assistant 与 assistant-step）、文档与版本一致性、插件可见性及夹具。
+测试覆盖：协议校验与截断、`artifact.viewKey/viewLabel` 清洗与旧数据兼容、HTML 视图绑定/旧条目保守隐藏、Excel 按当前工作表隔离、分组标签包含页面/工作表、图片 object-fit 内容框换算、编号重排、PendingStore CAS/并发/重开持久化/内存降级/存储提升、ShotStore magic/宽高/路径安全/孤儿清理、MessageBuilder 字段（含 HTML View/View key）与截图策略/无视觉降级、成果物入口位置计算、图片画笔上下文与条数/点数截断、pre-step 单次附带/CAS/失败保留、认证路由契约、站点授权与声明校验、Adjust 历史/回滚、聊天卡事件注册、API 错误与 CAS、HTML postMessage 桥（令牌、方法白名单、脚本语法与 textRects）、probe 源码在最小 DOM 环境下的 viewKey 稳定性/切页变化/view 事件/可见性过滤、平台路径/原子写入、Codex 类型 chip 映射、IME 组合态判定、回复节点选择器（assistant 与 assistant-step）、文档与版本一致性、插件可见性及夹具、portal 根节点零尺寸与构建产物窗口拖动回归。
 
 ## 4. 真实 macOS 宿主验证（隔离 profile）
 
@@ -157,6 +157,17 @@
   - 图片：`sample.png` 中拖出 `120×80` 区域并保存，region 框与 marker 均落在图片元素显示框内；图片内容框换算的 object-fit/object-position 单测同时通过。
 - **自动化与构建证据**：`pnpm typecheck` 0 error；`node scripts/test.mjs` 85/85 通过；`node scripts/verify.mjs` 通过（manifest、bundle 格式、locale、图标、测试）；`client.js` 468,710 字节、`index.js` 860,811 字节。
 - **未验证 / 诚实边界**：本轮实机自测在 **DSH Desktop 0.4.1-alpha.1** 上完成，未在本轮重新安装并复跑 **DSH 0.4.0-rc.1**（4.1–4.9 的历史记录仍为 0.4.0-rc.1）；Windows 端未在本轮复测（历史 A1–A24 未验证项仍保留）；分屏（split pane）焦点切换、同文件多 tab、reduced-motion 过渡、iframe 内部完整跳转后的探针恢复失败提示、object-fit 真实页面（仅单测）以及 100%/125%/150% 缩放/多显示器未在本轮实机逐项覆盖。测试结束后清理隔离 Desktop 进程与 `.pinpoint-test-v013` 测试目录。
+
+### 4.11 v0.1.3 macOS 窗口拖动失效修复验证（2026-12-31）
+
+- **问题与根因**：用户反馈 macOS Desktop 无法拖动窗口。检查用户插件与 DSH 安装包样式后确认：`dsh-pinpoint` 的 `ShellOverlay` 常驻把 `.pin-portal-root` portal 到 `document.body`，原样式为 `position:fixed;inset:0`，铺满整个视口；DSH 在 macOS 上用 `html[data-platform=darwin] body>:not(#root), html[data-platform=darwin] body>[data-document-portal]>* { -webkit-app-region:no-drag }` 把 body 直接子元素按几何区域计为不可拖动，而 `html[data-platform=darwin] [data-window-drag]` 才是可拖动带。Electron 计算拖动区域时按几何范围扣除 `no-drag` 区域，不看 `pointer-events` 或层级，因此整窗 no-drag 根节点抵消了所有 `[data-window-drag]` 拖动带。
+- **修复**：`src/client/styles.css` 将 `.pin-portal-root` 改为 `position:fixed;left:0;top:0;width:0;height:0;z-index:1100;pointer-events:none`，只保留堆叠上下文；所有实际浮层子元素原本就是 `position:fixed` 并自行定位，不依赖根节点尺寸。新增 `test/metadata.test.ts` 回归用例，同时校验源码规则与 `client.js` 构建产物不会回退为全屏 `inset:0`；`docs/DESIGN.md` 6.4 节补充该约束。
+- **隔离 Desktop 实机核对**：2026-12-31，macOS 27.3（Build 26C62）arm64，DSH Desktop `0.4.1-alpha.1`；使用隔离 `.pinpoint-test-drag/home` + `.pinpoint-test-drag/userdata`，通过插件页安装本地项目（`Pinpoint 页面批注 v0.1.3`）并点击“立即启用”，插件页显示“运行中”；隔离 fixture 浏览器打开 `http://127.0.0.1:4173/browser/main.html`。未修改用户 `~/.dsh/profiles/desktop` 或正在运行的 DSH 进程。
+  - 启用后 `#dsh-pinpoint-styles` 已挂载，`html[data-platform=darwin]`；`.pin-portal-root` 的 `getBoundingClientRect()` 为 `(x=0, y=0, 0×0)`，计算样式 `position:fixed`，`-webkit-app-region:no-drag` 覆盖面积为 0。右侧栏顶栏、`header` 等 `[data-window-drag]` 元素仍计算为 `drag`。
+  - 修复前几何对照：在运行页面临时插入 `.pin-portal-root{inset:0;width:auto;height:auto}` 后，根节点 rect 变为 `(x=0, y=0, 1280×820)`，覆盖整个 1280×820 视口；移除临时样式后恢复 `0×0`。这复现了修复前根节点被宿主规则标记为整窗 no-drag 的几何条件。
+  - 浮层回归：在 1280×820 视口打开右侧栏浏览器并点击工具栏批注按钮后，按钮切换为“退出批注模式”；`.pin-stage` rect 为 `(705,76,575×744)`、`.pin-modebar` 为 `(810.77,764,363.47×44)`，均为 `position:fixed` 并正常显示，说明零尺寸根节点不影响浮层布局与交互。
+  - 自动化与构建：`tsc --noEmit` 通过；`node scripts/verify.mjs` 通过（manifest、bundle 格式、locale、图标、全部单测）；`node scripts/test.mjs` 86/86 通过（新增 portal 根节点回归）；`client.js` 468,732 字节（约 457.7 KiB），`index.js` 860,811 字节（约 840.6 KiB）。
+- **未验证 / 诚实边界**：当前主机未授予 macOS 辅助功能权限（`AXIsProcessTrusted=false`、`CGPreflightPostEventAccess=false`），无法注入系统级鼠标拖窗手势；通过 CDP `Input.dispatchMouseEvent` 的拖拽也不会移动 Electron 原生窗口。因此本轮确认的是“整窗 no-drag 几何覆盖已消失、拖动带无遮挡且浮层仍正常”，**真实鼠标拖动窗口手势仍需用户在启用修复的桌面端最终确认**；该项不记为已实测通过。测试进程与 `.pinpoint-test-drag` 隔离目录在完成后清理。
 ## 5. 逐项验收状态（A1–A24）
 
 > Windows 列已纳入 2026-12-28 Windows 端首轮实机报告与 2026-12-29 修复后隔离复测（证据均经 UU 拉回；详见 4.9）。首轮结论为“部分可用”；PIN-WIN-01/02 修复后已在 macOS 与 Windows 隔离实例自动化复测通过，但仍未覆盖 Windows 全量 A1–A24 的其余未验证项，不将整机 Windows 标记为完全通过。
@@ -192,9 +203,10 @@
 
 - Windows 端已有首轮实机报告（部分可用，见 4.9）：PIN-WIN-01/02 已修复并在 macOS 与 Windows 隔离实例完成自动化端到端复测通过；Windows 仍有多项未验证（多显示器、物理中文输入法逐键、Space 暂停物理鼠标点击穿透、外部真实 provider 的错误/无视觉/策略矩阵、站点扩展授权/撤销、Office 原生预览恢复、卸载清理、A7 跨会话发送归属等）。FR-21 与 DoD 的 Windows 部分**未完成**。
 - macOS 未验证项：接入真实外部模型服务/凭据与真实供应商错误分类（本地 OpenAI 兼容模拟模型已验证成功发送、HTTP 400 错误与新消息重试）；IME、100%/125%/150% 缩放、图片标注后 PNG 导出、Office 多页/缩放、批注编辑后重新保存全部成果物类型。已补测英文界面与浅色主题下的 Pinpoint 批注界面（但未遍历全部弹层/成果物）、停用/卸载后的 UI 清理、Office 原生预览恢复、模式条拖动/Home、实际执行丢弃全部、PPTX/Excel/图片保存与本地模拟模型发送（含图片画笔与四类成果物批量发送）、页面/回复文字及 PDF/DOCX/PPTX/Excel/HTML/图片批注发送、截图策略发送筛除、纯文本模型降级、多页 PDF 第 2 页保存、静态安全 HTML 预览禁用、模型错误/重试去重与回复芯片回跳；仍未逐项探测监听器/定时器，且真实卸载后隔离 profile 的 `node_modules/dsh-pinpoint` 本地目录符号链接残留。
+- macOS 窗口拖动：v0.1.3 已将常驻 portal 根节点改为零尺寸，隔离 Desktop 中整窗 no-drag 覆盖已消失且批注浮层正常（见 4.11）；但当前主机缺少 macOS 辅助功能权限，真实鼠标拖窗手势未自动化，需用户在启用修复的桌面端做最终确认。
 - 本轮 Codex 风格视觉对齐在 DSH 深色主题、1280×781 隔离窗口下核对；随后在 4.6 补测了浅色主题与英文界面，窄窗口与 Windows 字体差异仍未复核。Codex 应用本身因 Computer Use 授权超时未实际操作，三张截图为视觉/交互参考。
 - 测试过程中发现并修复的真实问题：原胶囊固定定位在输入卡片上方会压住空会话标题，已改为进入 composer 卡片附件流；4 条待发时列表弹层顶部溢出视口（修复前 y=-104），已按可用高度限制并内部滚动；从列表编辑时弹层未关闭，已随编辑器/批注模式关闭；PDF 重新编辑时旧选区矩形随缩放/滚动错位，改为按页码+选中文字实时计算文本层 Range 矩形并瞬时滚动；Excel 编辑器原先只锚定预览左上角，改为读取 `.luckysheet-cell-selected` 选区；模式条在短预览（如图片）上被编辑器遮挡，改为固定在预览 pane 底部；超过 2 条时最新批注不显示在胶囊中，改为显示最新两条；Windows 首轮报告发现多页 PDF/Word 回退入口越界（PIN-WIN-01）与图片画笔上下文缺笔迹（PIN-WIN-02），两处已修复并在 macOS 隔离实例自动化复测，见 4.9。
 - 本轮通过本地模拟模型进一步发现并修复：发送后待发胶囊不随 Host 清空而更新（已发送卡挂载时刷新 pending 并重试）；DSH 助手节点使用 `assistant-step` 导致回复芯片与回复文字增强不生效（选择器同时支持两种 flow kind）；内置引用操作抢占选区导致 Pinpoint 批注动作不可见（改注册到公开 `conversation.chat.selection-actions` 子槽）；发送后截图缓存删除导致已发送卡片缩略图破图（改用占位图标）；已发送浏览器目标的芯片定位只有滚动没有高亮（新增 `highlightRect` 短暂描边）。
 - 早期修复记录仍然有效：存储领域名必须匹配 DSH `UNIT_NAME_RE`（`dsh_pinpoint`）；`storageDomain` 晚于插件 apply 就绪时需提升为 durable；`--dsw-alias-bg-overlay` 不适合做面板底色；门户层级提升避免编辑器被附件卡遮挡。
-- **v0.1.3 自测补充**：见 4.10。macOS 27.3 arm64 隔离 Desktop（DSH Desktop `0.4.1-alpha.1`）安装 v0.1.3 后，多页 HTML 视图绑定/收起清理 15/15 项通过，PDF/Excel/图片定位器 13/13 项通过，切换右侧栏 tab 与打开编辑器时收起均立即清理 overlay；自动化 85 项与 verify 通过。该轮未在 DSH `0.4.0-rc.1` 上重跑，也未在 Windows 上复测；分屏焦点、同文件多 tab、reduced-motion、iframe 内部完整导航后的探针恢复失败提示、object-fit 真实页面、缩放/多显示器仍未实机覆盖。
-- 结论：实现已落地，自动化 85 项与 verify 通过，macOS 的浏览器主循环、核心成果物（PDF/DOCX/PPTX/Excel/HTML/图片保存落盘与本地模拟模型发送）、站点扩展、Codex 风格待发与已发送卡片、截图策略设置与发送筛除、纯文本模型降级、模型错误/重试去重、页面/回复文字批注发送与回复芯片回跳、浅色主题与英文界面、停用/卸载 UI 清理与 Office 原生预览恢复已有实机证据（发送使用本地 OpenAI 兼容模拟模型）；Windows 端首轮报告与 252 个证据文件、修复后复测证据已通过 UU 远程同步回本机，PIN-WIN-01/02 修复后已在 macOS 与 Windows 隔离实例自动化复测通过；但 Windows 全量 A1–A24 仍有未验证项，且仍有真实外部模型等未验证项，不能声明 `v0.1.3` 全量 DoD 已完成。
+- **v0.1.3 自测补充**：见 4.10、4.11。macOS 27.3 arm64 隔离 Desktop（DSH Desktop `0.4.1-alpha.1`）安装 v0.1.3 后，多页 HTML 视图绑定/收起清理 15/15 项通过，PDF/Excel/图片定位器 13/13 项通过，切换右侧栏 tab 与打开编辑器时收起均立即清理 overlay；4.10 当时自动化 85 项，加入 4.11 窗口拖动 portal 回归后当前自动化 86 项与 verify 通过。4.11 完成了窗口拖动失效的根因修复、零尺寸 portal 根节点与浮层几何核对，但真实原生拖窗手势未自动化。这两轮均未在 DSH `0.4.0-rc.1` 上重跑，也未在 Windows 上复测；分屏焦点、同文件多 tab、reduced-motion、iframe 内部完整导航后的探针恢复失败提示、object-fit 真实页面、缩放/多显示器仍未实机覆盖。
+- 结论：实现已落地，自动化 86 项与 verify 通过，macOS 的浏览器主循环、核心成果物（PDF/DOCX/PPTX/Excel/HTML/图片保存落盘与本地模拟模型发送）、站点扩展、Codex 风格待发与已发送卡片、截图策略设置与发送筛除、纯文本模型降级、模型错误/重试去重、页面/回复文字批注发送与回复芯片回跳、浅色主题与英文界面、停用/卸载 UI 清理与 Office 原生预览恢复已有实机证据（发送使用本地 OpenAI 兼容模拟模型）；Windows 端首轮报告与 252 个证据文件、修复后复测证据已通过 UU 远程同步回本机，PIN-WIN-01/02 修复后已在 macOS 与 Windows 隔离实例自动化复测通过；窗口拖动失效已修复并在隔离 Desktop 中核对整窗 no-drag 覆盖消失、浮层正常，但原生拖窗手势未自动化；Windows 全量 A1–A24 仍有未验证项，且仍有真实外部模型等未验证项，不能声明 `v0.1.3` 全量 DoD 已完成。
